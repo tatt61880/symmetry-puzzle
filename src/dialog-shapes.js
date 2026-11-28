@@ -189,21 +189,7 @@
     if (!common.isTouchDevice() && iEnd > 0) {
       const selectCount = Math.max(firstIndex, Math.min(Number(elems.shapes.dialog.dataset.selectCount), iEnd - 1));
       elems.shapes.dialog.dataset.selectCount = selectCount;
-      const rect = app.svg.createRect(1, {
-        x: 1,
-        y: 1,
-        width: SELECT_WIDTH,
-        height: SELECT_HEIGHT,
-        fill: 'none',
-        stroke: app.colors.levelsDialogSelect,
-      });
-      rect.setAttribute('stroke-width', '2');
-      rect.setAttribute('rx', '5');
-      rect.setAttribute('ry', '5');
-
-      const g = app.svg.createG();
-      g.setAttribute('pointer-events', 'none');
-      g.appendChild(rect);
+      const g = common.createSelectionFrame(SELECT_WIDTH, SELECT_HEIGHT);
       elems.shapes.dialogSvg.appendChild(g);
 
       const { x, y } = getShapePosition(selectCount);

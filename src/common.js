@@ -46,6 +46,7 @@
     inactiveElem,
     getStepColor,
     createCrown,
+    createSelectionFrame,
     updateTitleSeqModeButton,
   };
 
@@ -162,6 +163,25 @@
         fill: getStepColor(step, bestStep),
       });
     }
+  }
+
+  function createSelectionFrame(width, height) {
+    const rect = app.svg.createRect(1, {
+      x: 1,
+      y: 1,
+      width,
+      height,
+      fill: 'none',
+      stroke: app.colors.levelsDialogSelect,
+      strokeWidth: 2,
+    });
+    rect.setAttribute('rx', '5');
+    rect.setAttribute('ry', '5');
+
+    const g = app.svg.createG();
+    g.setAttribute('pointer-events', 'none');
+    g.appendChild(rect);
+    return g;
   }
 
   // タイトル画面の連番モード用のボタンを表示するか否かを判定して更新します。

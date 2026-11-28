@@ -225,21 +225,7 @@
       }
 
       const selectCount = readIndex('selectCount');
-      const rect = app.svg.createRect(1, {
-        x: 1,
-        y: 1,
-        width: LEVEL_SELECT_WIDTH,
-        height: LEVEL_SELECT_HEIGHT,
-        fill: 'none',
-        stroke: app.colors.levelsDialogSelect,
-      });
-      rect.setAttribute('stroke-width', '2');
-      rect.setAttribute('rx', '5');
-      rect.setAttribute('ry', '5');
-
-      const g = app.svg.createG();
-      g.setAttribute('pointer-events', 'none');
-      g.appendChild(rect);
+      const g = app.common.createSelectionFrame(LEVEL_SELECT_WIDTH, LEVEL_SELECT_HEIGHT);
       elems.levels.dialogSvg.appendChild(g);
 
       const { x, y } = selectionPosition(selectCount);
