@@ -41,6 +41,13 @@
     return hint.stages ? { ...hint, stages: hint.stages.map(transform) } : transform(hint);
   }
 
+  function createTransformedLevelObj(source, board, position, direction) {
+    const levelObj = { ...board, shapes: source.shapes };
+    if (source.independent === true) levelObj.independent = true;
+    if (source.hint) levelObj.hint = transformHint(source.hint, position, direction);
+    return levelObj;
+  }
+
   function transformShape(shapeStr, mirrorFlag, rotateNum) {
     if (!shapeStr || (!mirrorFlag && rotateNum === 0)) return shapeStr;
     let rows = shapeStr.split('-');
@@ -1173,17 +1180,12 @@
       }
       const r = Level.transformReplay(levelObj.r, true, 0);
       const s = this.#getStateStrSub(statesTemp, 0, w, 0, h);
-      const newLevelObj = { w, h, s, r, shapes: levelObj.shapes };
-      if (levelObj.independent === true) newLevelObj.independent = true;
-      const hint = levelObj.hint;
-      if (hint) {
-        newLevelObj.hint = transformHint(
-          hint,
-          ({ x, y }) => ({ x: w - 1 - x, y }),
-          (dir) => (4 - dir) % 4
-        );
-      }
-      return newLevelObj;
+      return createTransformedLevelObj(
+        levelObj,
+        { w, h, s, r },
+        ({ x, y }) => ({ x: w - 1 - x, y }),
+        (dir) => (4 - dir) % 4
+      );
     }
 
     // 時計回りに90度×num回 回転する。
@@ -1217,17 +1219,12 @@
         }
         const r = Level.transformReplay(newLevelObj.r, false, 1);
         const s = this.#getStateStrSub(statesTemp, 0, w, 0, h);
-        const hint = newLevelObj.hint;
-        const independent = newLevelObj.independent;
-        newLevelObj = { w, h, s, r, shapes: newLevelObj.shapes };
-        if (independent === true) newLevelObj.independent = true;
-        if (hint) {
-          newLevelObj.hint = transformHint(
-            hint,
-            ({ x, y }) => ({ x: w - 1 - y, y: x }),
-            (dir) => (dir + 1) % 4
-          );
-        }
+        newLevelObj = createTransformedLevelObj(
+          newLevelObj,
+          { w, h, s, r },
+          ({ x, y }) => ({ x: w - 1 - y, y: x }),
+          (dir) => (dir + 1) % 4
+        );
       }
       return newLevelObj;
     }
