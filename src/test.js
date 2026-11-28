@@ -50,6 +50,7 @@
       testLevelRecordSelection();
       testRestoreBackup();
       testRestoreStorageFailure();
+      testCompletionStorage();
       testMirroredAxis();
       testInvalidQuarterTurnAxis();
       testReplayPrefix();
@@ -598,6 +599,38 @@
     const savedata = window.app.savedata;
     assert.throws(() => savedata.restoreBackupData({ version: 1, steps: {}, shapes: {} }), /Storage full/);
     assert.deepEqual(JSON.parse(JSON.stringify(savedata.getBackupData())), original);
+  }
+
+  function testCompletionStorage() {
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const vm = require('node:vm');
+    const window = { app: { Level: app.Level } };
+    const writes = [];
+    const localStorage = {
+      getItem: () => null,
+      setItem: (_key, value) => writes.push(JSON.parse(value)),
+    };
+    vm.runInNewContext(fs.readFileSync(require.resolve('./class-savedata.js'), 'utf8'), { window, localStorage });
+    const savedata = window.app.savedata;
+    const level = new app.Level({ levelObj: require('./levels-line.js')[1] });
+    const key = level.getRecordKey();
+    const shape = '##';
+    const replay = level.getR();
+    assert.equal(savedata.saveCompletion(level, shape, replay), true);
+    assert.deepEqual(writes, [{ version: 1, steps: { [key]: replay }, shapes: { [key]: { [shape]: replay } } }]);
+    assert.equal(savedata.saveCompletion(level, shape, replay), false);
+    assert.equal(writes.length, 1);
+
+    const write = localStorage.setItem;
+    localStorage.setItem = () => {
+      throw new Error('Storage full');
+    };
+    assert.throws(() => savedata.saveCompletion(level, '#', replay), /Storage full/);
+    assert.deepEqual(JSON.parse(JSON.stringify(savedata.getBackupData())), writes[0]);
+    localStorage.setItem = write;
+    assert.equal(savedata.saveCompletion(level, '#', replay), true);
+    assert.equal(writes.length, 2);
   }
 
   function testLevelRecordSelection() {

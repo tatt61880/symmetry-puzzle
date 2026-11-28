@@ -2418,16 +2418,9 @@
 
     const { level, levelNum } = common;
     const bestStep = level.getBestStep();
-    // 記録保存
     const highestScorePrev = app.savedata.getHighestScore(level, levelNum);
-    if (bestStep !== undefined) {
-      app.savedata.saveSteps(level, replayStr, levelNum);
-    }
-
-    // シルエットデータ保存
     const shapeStr = level.getTargetShapeForSavedata();
-    const isNewShape = app.savedata.getShapesObj(level, levelNum)?.[level.toSourceShape(shapeStr)] === undefined;
-    app.savedata.saveShape(level, shapeStr, replayStr, levelNum);
+    const isNewShape = app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
 
     // ログ出力
     {

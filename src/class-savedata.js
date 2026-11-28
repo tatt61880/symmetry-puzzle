@@ -21,6 +21,14 @@
     return typeof record === 'string' ? record.length : record;
   }
 
+  function isBetterRecord(previous, steps) {
+    return previous === undefined || steps < getRecordSteps(previous);
+  }
+
+  function createRecord(level, replay) {
+    return replay.length > maxReplaySteps ? replay.length : level.toSourceReplay(replay);
+  }
+
   function isObject(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
   }
@@ -107,13 +115,29 @@
     }
 
     #saveBest(records, key, level, replay) {
-      const steps = replay.length;
-      const previous = records[key];
-      if (previous !== undefined && steps >= getRecordSteps(previous)) return false;
-
-      records[key] = steps > maxReplaySteps ? steps : level.toSourceReplay(replay);
+      if (!isBetterRecord(records[key], replay.length)) return false;
+      records[key] = createRecord(level, replay);
       this.#save();
       return true;
+    }
+
+    // 手数と形状をまとめて保存し、初めて記録する形状なら true を返します。
+    saveCompletion(level, targetShape, replay, seqNum = null) {
+      const key = this.#getLevelKey(level, seqNum);
+      const shapeKey = level.toSourceShape(targetShape);
+      const shapes = this.data.shapes[key];
+      const previousShapeRecord = shapes?.[shapeKey];
+      const updateSteps = level.getBestStep() !== undefined && isBetterRecord(this.data.steps[key], replay.length);
+      const updateShape = isBetterRecord(previousShapeRecord, replay.length);
+      if (!updateSteps && !updateShape) return false;
+
+      const record = createRecord(level, replay);
+      const data = { ...this.data };
+      if (updateSteps) data.steps = { ...data.steps, [key]: record };
+      if (updateShape) data.shapes = { ...data.shapes, [key]: { ...shapes, [shapeKey]: record } };
+      this.#save(data);
+      this.data = data;
+      return previousShapeRecord === undefined;
     }
 
     saveSteps(level, replay, seqNum = null) {
