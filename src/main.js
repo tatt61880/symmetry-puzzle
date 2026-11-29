@@ -3163,21 +3163,21 @@
     const WINDOW_WIDTH = 500;
     const WINDOW_HEIGHT = 688;
     const root = document.documentElement;
-    const viewport = window.visualViewport;
-    let previousWindowWidth = 0;
+    const { visualViewport } = window;
+    let previousScaledWidth = 0;
     let fitTimer;
     let previousWidth;
     let previousHeight;
     let resizeTimer;
 
     function fitViewport() {
-      if (!viewport?.width || !viewport.height || !viewport.scale) return;
-      // 表示倍率を除いたウィンドウ幅は、viewport 自身の書き換えやピンチ操作では変わりません。
-      const windowWidth = viewport.width * viewport.scale;
-      if (Math.abs(windowWidth - previousWindowWidth) <= 1) return;
-      previousWindowWidth = windowWidth;
+      if (!visualViewport?.width || !visualViewport.height || !visualViewport.scale) return;
+      // ツールバーの開閉など、高さだけの変化ではページの表示倍率を保ちます。
+      const scaledWidth = visualViewport.width * visualViewport.scale;
+      if (Math.abs(scaledWidth - previousScaledWidth) <= 1) return;
+      previousScaledWidth = scaledWidth;
 
-      const width = Math.max(WINDOW_WIDTH, Math.round((WINDOW_HEIGHT * viewport.width) / viewport.height));
+      const width = Math.max(WINDOW_WIDTH, Math.round((WINDOW_HEIGHT * visualViewport.width) / visualViewport.height));
       const content = `width=${width}`;
       if (elems.viewport.content !== content) elems.viewport.content = content;
     }
@@ -3211,7 +3211,7 @@
     }
 
     fitViewport();
-    viewport?.addEventListener('resize', () => {
+    visualViewport?.addEventListener('resize', () => {
       clearTimeout(fitTimer);
       fitTimer = setTimeout(fitViewport, 100);
     });
