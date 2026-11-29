@@ -41,7 +41,7 @@
       checkLevels();
       testSpecialLevel1Hints();
       break;
-    default:
+    default: {
       testsOther();
       testSymmetryTypes();
       testAxisNormalization();
@@ -59,9 +59,19 @@
       testIndependentTargets();
       testIndependentUrlParameter();
       testEditedLevelTransforms();
-      testsSolve();
+      const warn = app.console.warn;
+      try {
+        app.console.warn = (message) => {
+          if (message.startsWith('[prefix-step:')) app.console.info(message);
+          else warn(message);
+        };
+        testsSolve();
+      } finally {
+        app.console.warn = warn;
+      }
       testInvalidSolverModePreservesBackup();
       testSolverCommandBackup();
+    }
   }
 
   return;
@@ -871,7 +881,7 @@
       execFileSync(
         process.execPath,
         [require.resolve('./solve.js'), ...args, '--prefixStep', moves.slice(0, -1), '--max', String(moves.length), '--backup'],
-        { cwd }
+        { cwd, stdio: 'pipe' }
       );
       const [filename] = fs.readdirSync(cwd);
       const backupPath = path.join(cwd, filename);
