@@ -1338,6 +1338,27 @@
   animation-fill-mode: none;
 }
 
+.title-icon-star {
+  /* createStar の外接円の中心に合わせます。 */
+  transform-origin: 50% 52.5%;
+  animation: title-icon-star calc(var(--animation-duration-symmetry) * 2.8) ease-in-out;
+}
+
+@keyframes title-icon-star {
+  0% {
+    transform: scaleX(1) rotate(0deg);
+  }
+
+  40%,
+  60% {
+    transform: scaleX(1) rotate(72deg);
+  }
+
+  100% {
+    transform: scaleX(-1) rotate(72deg);
+  }
+}
+
 @keyframes animation-axis-4mm {
   0% {
     transform: rotate(0deg) rotate3d(1, 0, 0, 0deg) rotate3d(1, 1, 0, 0deg);

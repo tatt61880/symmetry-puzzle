@@ -1847,6 +1847,7 @@
   // タイトル画面用
   function initElemsForTitle() {
     const { LINE, POINT, SPECIAL } = app.Level.CHECK_MODE;
+    initTitleIconSequence();
 
     // 線対称-通常モード
     elems.title.buttonNormalLine.addEventListener('click', () => startTitleLevel(LINE, false));
@@ -1868,6 +1869,83 @@
 
     elems.title.buttonToggleToNormal.addEventListener('click', toggleNormalSeqMode);
     elems.title.buttonToggleToSeq.addEventListener('click', toggleNormalSeqMode);
+  }
+
+  function initTitleIconSequence() {
+    const title = elems.category.title;
+    const icons = [...title.querySelectorAll('[data-title-animation]')];
+    const upperIcons = title.querySelectorAll('#button-normals-tr svg, #button-seqs-tr svg');
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    let next = 0;
+    let playing = null;
+    let nextAt = 0;
+    let timer;
+
+    function stop() {
+      clearTimeout(timer);
+      if (playing) playing.classList.remove(playing.dataset.titleAnimation);
+      playing = null;
+    }
+
+    function schedule(delay) {
+      clearTimeout(timer);
+      const now = performance.now();
+      // キー入力などがあっても、一巡後の休止は短縮しません。
+      nextAt = Math.max(nextAt, now + delay);
+      if (common.isShownElem(title) && !document.hidden && motion.matches) timer = setTimeout(playNext, nextAt - now);
+    }
+
+    function waitForIdle() {
+      stop();
+      schedule(3000);
+    }
+
+    function showTitleIcons() {
+      stop();
+      next = 0;
+      nextAt = 0;
+      // 表示時は従来どおり、上段の3個だけを同時に動かします。
+      for (const icon of upperIcons) {
+        icon.classList.toggle(icon.dataset.titleAnimation, motion.matches && icon.getClientRects().length > 0);
+      }
+      schedule(3000);
+    }
+
+    function playNext() {
+      if (!common.isShownElem(title) || document.hidden || !motion.matches || document.querySelector('dialog[open]')) return;
+      // 通常・連番の非表示の行と、解放前の切替ボタンは飛ばします。
+      while (next < icons.length && !icons[next].getClientRects().length) next++;
+      playing = icons[next];
+      if (playing) playing.classList.add(playing.dataset.titleAnimation);
+    }
+
+    title.addEventListener('animationend', (event) => {
+      const icon = event.target;
+      if (!icons.includes(icon) || !icon.classList.contains(icon.dataset.titleAnimation)) return;
+      icon.classList.remove(icon.dataset.titleAnimation);
+      if (icon !== playing) return;
+      playing = null;
+      next = (next + 1) % icons.length;
+      schedule(next === 0 ? 5000 : 250);
+    });
+
+    // タイトルへの再訪と通常・連番の切り替えでは、表示時の動きから始めます。
+    const observer = new MutationObserver((changes) => {
+      if (changes.some((change) => change.attributeName === 'class')) {
+        showTitleIcons();
+      } else {
+        waitForIdle();
+      }
+    });
+    for (const elem of [title, elems.title.buttonNormalsTr]) observer.observe(elem, { attributes: true, attributeFilter: ['class'] });
+    for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    document.addEventListener('pointerdown', stop, true);
+    document.addEventListener('pointerup', waitForIdle, true);
+    document.addEventListener('pointercancel', waitForIdle, true);
+    document.addEventListener('keydown', waitForIdle, true);
+    document.addEventListener('visibilitychange', waitForIdle);
+    motion.addEventListener('change', showTitleIcons);
+    showTitleIcons();
   }
 
   function startTitleLevel(checkMode, isSeqMode) {
