@@ -1,0 +1,89 @@
+window.addEventListener('load', async () => {
+  let result;
+  try {
+    result = await run();
+  } catch (error) {
+    result = { error: error.stack };
+  }
+  await fetch('/result', { method: 'POST', body: JSON.stringify(result) });
+});
+
+async function run() {
+  const frame = document.querySelector('iframe');
+  const game = frame.contentWindow;
+  const { app, document: doc } = game;
+  doc.querySelector('dialog[open]')?.close();
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const interval = app.common.MOVE_INTERVAL_MSEC;
+  const retry = location.search === '?retry';
+  const initial = app.common.level.getS();
+  const effects = retry ? null : observeCompletion(app, doc);
+
+  function press(key) {
+    for (const type of ['keydown', 'keyup']) {
+      doc.body.dispatchEvent(new game.KeyboardEvent(type, { key, code: key === 'r' ? 'KeyR' : key, bubbles: true, cancelable: true }));
+    }
+  }
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
+    const previous = app.common.level.getS();
+    const deadline = performance.now() + 5000;
+    press(key);
+    while (app.common.level.getS() === previous) {
+      if (performance.now() >= deadline) throw new Error(`移動できませんでした: ${key}`);
+      await wait(30);
+      press(key);
+    }
+  }
+  if (!app.common.level.isCompleted()) throw new Error('線対称1が4手で完成していません');
+
+  if (retry) {
+    // 最後の移動と同じタスク内でリトライし、完成演出のタイマーより先に操作します。
+    press('r');
+    const restarted = app.common.level.getS() === initial;
+    const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    game.location.reload();
+    await loaded;
+    const { steps, shapes } = frame.contentWindow.app.savedata.getBackupData();
+    const key = 'mode=line&w=5&h=3&s=00001-s0011-0002';
+    return { restarted, steps: steps[key], shapes: shapes[key] };
+  }
+
+  await wait(1500); // 紙吹雪が終わってから表示領域を縮めます。
+  const before = { ...effects };
+  const board = doc.getElementById('main-svg');
+  const initialHeight = board.height.baseVal.value;
+  frame.style.height = '600px';
+  const deadline = performance.now() + 5000;
+  while (!(board.height.baseVal.value > 0 && board.height.baseVal.value < initialHeight)) {
+    if (performance.now() > deadline) throw new Error('リサイズ後に盤面の高さが縮んでいません');
+    await wait(20);
+  }
+  await wait(2 * interval); // 再描画が予約した完成演出も検出します。
+  return { before, after: effects };
+}
+
+function observeCompletion(app, doc) {
+  const calls = { save: 0, sound: 0, confetti: 0 };
+  function countCalls(object, method, counter) {
+    const original = object[method];
+    object[method] = function (...args) {
+      calls[counter]++;
+      return original.apply(this, args);
+    };
+  }
+  countCalls(app.sound, 'playClear', 'sound');
+  // 同じ記録を保存しようとした場合も検出します。
+  for (const method of ['saveCompletion', 'saveSteps', 'saveShape']) {
+    if (app.savedata[method]) countCalls(app.savedata, method, 'save');
+  }
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        // 紙吹雪は盤面SVG直下に粒のrectをまとめたgとして追加されます。
+        if (node.localName === 'g' && node.firstElementChild?.localName === 'rect') calls.confetti++;
+      }
+    }
+  });
+  observer.observe(doc.getElementById('main-svg'), { childList: true });
+  return calls;
+}

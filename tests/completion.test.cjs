@@ -1,0 +1,101 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const fs = require('node:fs/promises');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const root = path.join(__dirname, '..');
+const chrome =
+  process.env.CHROME_BIN ||
+  {
+    win32: path.join(process.env.ProgramFiles || 'C:/Program Files', 'Google/Chrome/Application/chrome.exe'),
+    darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  }[process.platform] ||
+  'google-chrome';
+
+async function runInChrome(t, scenario) {
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+    const { pathname } = new URL(req.url, 'http://localhost');
+    if (req.method === 'POST' && pathname === '/result') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      res.writeHead(204).end();
+      server.emit('result', body);
+      return;
+    }
+    if (pathname === '/test') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(
+        '<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;id=1"></iframe><script src="/tests/completion.js"></script>'
+      );
+      return;
+    }
+    if (!/^\/(?:index\.html|tests\/completion\.js|(?:src|css|images|fonts)\/[\w./-]+)$/.test(pathname)) {
+      res.writeHead(404).end();
+      return;
+    }
+    try {
+      const file = await fs.readFile(path.join(root, pathname));
+      const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' };
+      res.setHeader('Content-Type', types[path.extname(pathname)] || 'application/octet-stream');
+      res.end(file);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'symmetry-puzzle-test-'));
+  t.after(() => fs.rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}/test?${scenario}`;
+  const child = spawn(
+    chrome,
+    [
+      '--headless',
+      '--no-first-run',
+      '--disable-background-networking',
+      '--proxy-server=http://127.0.0.1:9',
+      '--proxy-bypass-list=127.0.0.1',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+      '--window-size=1200,1000',
+      `--user-data-dir=${profile}`,
+      url,
+    ],
+    { stdio: 'ignore', windowsHide: true }
+  );
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  try {
+    const [body] = await Promise.race([
+      once(server, 'result', { signal: AbortSignal.timeout(30000) }),
+      once(child, 'exit').then(([code]) => {
+        throw new Error(`Chrome exited before reporting a result (${code})`);
+      }),
+    ]);
+    const result = JSON.parse(body);
+    if (result.error) throw new Error(result.error);
+    return result;
+  } finally {
+    child.kill();
+    await closed;
+    server.close();
+    server.closeAllConnections();
+  }
+}
+
+test('クリア直後にリトライしても手数と形状の記録が残る', async (t) => {
+  const { restarted, steps, shapes } = await runInChrome(t, 'retry');
+  assert.equal(restarted, true);
+  assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
+});
+
+test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さない', async (t) => {
+  const { before, after } = await runInChrome(t, 'resize');
+  assert.ok(before.save > 0);
+  assert.equal(before.sound, 1);
+  assert.equal(before.confetti, 1);
+  assert.deepEqual(after, before);
+});
