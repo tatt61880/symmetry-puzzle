@@ -25,7 +25,7 @@
   const moveKeys = new Set();
   const undoKeys = new Set();
   const redoKeys = new Map(); // キーコードごとに、Shift が必要かを記録します。
-  const heldGameKeys = new Set();
+  const heldKeyDialogs = new Map();
 
   let settings = {
     autoMode: false,
@@ -212,7 +212,7 @@
   function releaseGameInput() {
     drawingPointerId = null;
     stopAutoStepRepeat();
-    heldGameKeys.clear();
+    heldKeyDialogs.clear();
     moveKeys.clear();
     if (!settings.autoMode) input.update(app.Input.DIRS.NEUTRAL);
     undoEnd();
@@ -273,11 +273,11 @@
     }
   }
 
-  function handleTabKey(e) {
+  function handleTabKey(e, dialog) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
 
     const active = document.activeElement;
-    let scope = active.closest('dialog[open]') ?? document.querySelector('dialog[open]') ?? elems.contents;
+    let scope = dialog ?? elems.contents;
     if (scope === elems.records.dialog && elems.records.alert.backdrop.getClientRects().length > 0) {
       scope = elems.records.alert.backdrop;
     }
@@ -301,18 +301,14 @@
 
   async function keydown(e) {
     if (!e.repeat) stopAutoStepRepeat();
+    const openDialogs = document.querySelectorAll('dialog[open]');
+    // ダイアログが重なっている間は、フォーカスのあるダイアログだけを操作します。
+    const dialog = openDialogs.length > 1 ? document.activeElement?.closest('dialog[open]') : openDialogs[0] ?? null;
+    if (openDialogs.length && !dialog) return;
     if (e.key === 'Tab') {
-      handleTabKey(e);
+      handleTabKey(e, dialog);
       return;
     }
-    if (
-      elems.achievements.dialog.open ||
-      elems.auto.resultDialog.open ||
-      elems.menu.dialog.open ||
-      elems.edit.normalizeDialog.open ||
-      elems.credits.dialog.open
-    )
-      return;
     if (
       elems.console.log.contains(e.target) &&
       ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', ' '].includes(e.key)
@@ -329,9 +325,9 @@
     ) {
       return;
     }
-    // ダイアログを閉じた後、押したままのキーで盤面を操作しないようにします。
-    if (e.repeat && !heldGameKeys.has(e.code)) return;
-    heldGameKeys.add(e.code);
+    // 長押しは、キーを押し始めたダイアログ（通常画面なら null）でだけ受け付けます。
+    if (e.repeat && heldKeyDialogs.get(e.code) !== dialog) return;
+    heldKeyDialogs.set(e.code, dialog);
     if (e.altKey) return;
     if (
       (e.key === 'Enter' || e.key === ' ') &&
@@ -342,26 +338,8 @@
       return;
     }
 
-    // 記録ダイアログで有効
-    if (elems.records.dialog.open) {
-      return;
-    }
-
-    // ヘルプダイアログで有効
-    if (elems.help.dialog.open) {
-      if (!e.ctrlKey) app.dialog.help.handleKey(e.key);
-      return;
-    }
-
-    // レベル一覧ダイアログで有効
-    if (elems.levels.dialog.open) {
-      handleListDialogKey(e, app.dialog.levels);
-      return;
-    }
-
-    // 形状一覧ダイアログで有効
-    if (elems.shapes.dialog.open) {
-      handleListDialogKey(e, app.dialog.shapes);
+    if (dialog) {
+      handleDialogKey(e, dialog);
       return;
     }
 
@@ -575,7 +553,7 @@
 
   function keyup(e) {
     if (autoStepRepeat?.code !== undefined && (e.code === autoStepRepeat.code || (e.key === 'Shift' && !e.shiftKey))) stopAutoStepRepeat();
-    heldGameKeys.delete(e.code);
+    heldKeyDialogs.delete(e.code);
     if (common.isShownElem(elems.category.title)) return;
     // Shift などで文字が変わっても、押したときと同じ物理キーとして扱います。
     const releasedMove = moveKeys.delete(e.code);
@@ -601,8 +579,14 @@
     return false;
   }
 
-  function handleListDialogKey(e, dialog) {
+  function handleDialogKey(e, dialog) {
     if (e.ctrlKey) return;
+    if (dialog === elems.help.dialog) app.dialog.help.handleKey(e.key);
+    else if (dialog === elems.levels.dialog) handleListDialogKey(e, app.dialog.levels);
+    else if (dialog === elems.shapes.dialog) handleListDialogKey(e, app.dialog.shapes);
+  }
+
+  function handleListDialogKey(e, dialog) {
     switch (e.key) {
       case 'ArrowUp':
       case 'w':
@@ -2926,7 +2910,7 @@
   function stopAutoStepRepeat() {
     if (autoStepRepeat === null) return;
     clearInterval(autoStepRepeat.timerId);
-    if (autoStepRepeat.code !== undefined) heldGameKeys.delete(autoStepRepeat.code);
+    if (autoStepRepeat.code !== undefined) heldKeyDialogs.delete(autoStepRepeat.code);
     common.inactiveElem(autoStepRepeat.button);
     autoStepRepeat = null;
   }
