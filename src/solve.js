@@ -45,6 +45,8 @@
       .option('-s, --s <s>', 'levelObj.s')
       .option('--axis <axis>', 'levelObj.axis')
       .option('--independent', 'move each target cell independently')
+      .option('--mirror', 'mirror the input board before rotating it')
+      .addOption(new Option('--rotate <turns>', 'rotate the input board clockwise in quarter turns').choices(['0', '1', '2', '3']))
       .option('--reverse-rotation', 'use counterclockwise quarter-turn axis moves')
       .option('-p, --prefixStep <prefix-step>', 'start with these moves (0-3, or 4 for an axis move)')
       .option('-c, --console', 'console.info step')
@@ -64,6 +66,7 @@
     }
   }
 
+  const rotateNum = Number(options.rotate ?? 0);
   let savedata;
   if (!isBrowser) {
     savedata = new app.Savedata();
@@ -168,7 +171,13 @@
       process.exitCode = 1;
       return;
     }
-    const level = new app.Level({ levelObj, checkMode, reverseRotation: options.reverseRotation });
+    const level = new app.Level({
+      levelObj,
+      checkMode,
+      mirrorFlag: options.mirror,
+      rotateNum,
+      reverseRotation: options.reverseRotation,
+    });
 
     const maxStep = (() => {
       let res = options.max;
@@ -187,7 +196,7 @@
     const prefixStep = options.prefixStep;
     const timeLimit = options.time;
 
-    solveLevel(levelId, level, { maxStep, timeLimit, prefixStep });
+    solveLevel(levelId, level, { maxStep, timeLimit, prefixStep, sourceLevelObj: levelObj });
   }
 
   function solveLevel(levelId, level, params) {
@@ -195,7 +204,7 @@
     return searchLevel(levelId, level, params).next().value;
   }
 
-  function* searchLevel(levelId, level, { maxStep = 1000, timeLimit, prefixStep = '' }, sliceMs) {
+  function* searchLevel(levelId, level, { maxStep = 1000, timeLimit, prefixStep = '', sourceLevelObj = level.getLevelObj() }, sliceMs) {
     const validDirs = level.hasAxis() ? '01234' : '0123';
     for (const c of prefixStep) {
       if (!validDirs.includes(c)) {
@@ -221,7 +230,7 @@
         const completedLevelObj = getCompletedLevelObj(r);
         const completedLevelObjStr = levelObjToStr(completedLevelObj);
         app.console.log(`/* [LEVEL ${levelId}] */ ${completedLevelObjStr}`);
-        if (result.replayStr.length < level.getLevelObj().step) {
+        if (result.replayStr.length < sourceLevelObj.step) {
           app.console.log('===== New record! =====');
         }
       }
@@ -238,9 +247,10 @@
       const dxs = [0, 1, 0, -1, 0];
       const dys = [-1, 0, 1, 0, 0];
 
-      // --reverse-rotation の入力は鏡映後の盤面なので、バックアップの基準には鏡映前の盤面を使います。
+      // 従来の --reverse-rotation 単独指定では、入力はすでに鏡映済みです。
       let recordLevel = level;
-      if (options.backup && options.reverseRotation && level.getAxisType() === app.Level.SYMMETRY_TYPE.POINT2) {
+      const legacyMirror = options.reverseRotation && !options.mirror && rotateNum === 0;
+      if (options.backup && legacyMirror && level.getAxisType() === app.Level.SYMMETRY_TYPE.POINT2) {
         recordLevel = new app.Level({ levelObj: level.getSourceLevelObj(true, 0), checkMode: level.getCheckMode(), mirrorFlag: true });
       }
 
@@ -469,7 +479,7 @@
       const r = levelObj.r;
       const axis = level.hasAxis() ? ` axis: '${level.getA()}',` : '';
       const independent = levelObj.independent ? ' independent: true,' : '';
-      const subject = levelObj.subject !== undefined ? `, subject: '${levelObj.subject}'` : '';
+      const subject = sourceLevelObj.subject !== undefined ? `, subject: '${sourceLevelObj.subject}'` : '';
       const shapes = levelObj.shapes ? `, shapes: ${levelObj.shapes}` : '';
       const res = `{ w: ${w}, h: ${h}, s: '${s}',${axis}${independent} r: '${r}', step: ${r.length}${subject}${shapes} },`;
       return res;

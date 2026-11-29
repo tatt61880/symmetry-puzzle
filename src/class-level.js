@@ -93,6 +93,7 @@
     #checkMode;
     #levelObj;
     #recordSource;
+    #initialQuery;
     #states;
     #width;
     #height;
@@ -199,13 +200,21 @@
     }
 
     // URL 読み込み時とは逆の順に、回転、鏡映を戻します。
-    getSourceLevelObj(mirrorFlag, rotateNum) {
-      const levelObj = this.getCurrentLevelObj();
+    getSourceLevelObj(mirrorFlag, rotateNum, levelObj = this.getCurrentLevelObj()) {
       const inverseRotateNum = Level.getInverseRotateNum(rotateNum);
       if (!mirrorFlag && inverseRotateNum === 0) return levelObj;
       const source = new Level({ levelObj, rotateNum: inverseRotateNum });
       if (mirrorFlag) source.mirror();
       return source.getCurrentLevelObj();
+    }
+
+    getEditedSourceLevelObj() {
+      // 編集終了時の盤面を、表示中のブロック番号や軸の基準点を変えずに取り出します。
+      const copy = new Level({ levelObj: this.getCurrentLevelObj() });
+      copy.#axis = { ...this.#axis };
+      copy.normalize();
+      const { mirrorFlag, rotateNum } = this.#recordSource;
+      return copy.getSourceLevelObj(mirrorFlag, rotateNum);
     }
 
     getLevelObj() {
@@ -373,20 +382,38 @@
       return Object.values(Level.CHECK_MODE).find((mode) => Level.getCheckModeStr(mode) === name);
     }
 
-    getSolverCommand() {
-      const w = this.getW();
-      const h = this.getH();
-      const s = this.getS();
-
-      const checkModeStr = this.#getCheckModeStr();
-      const axis = this.hasAxis() ? ` --axis ${this.getA()}` : '';
-      const rotation = this.#reverseRotation && this.getAxisType() === Level.SYMMETRY_TYPE.POINT2 ? ' --reverse-rotation' : '';
-      const independent = this.hasIndependentTargets() ? ' --independent' : '';
-      return `node src/solve.js --mode ${checkModeStr} -w ${w} -h ${h} --s="${s}" --all --console --draw${axis}${rotation}${independent}`;
+    #getSolverBoard() {
+      const { levelObj, mirrorFlag, rotateNum } = this.#recordSource;
+      const current = this.getCurrentLevelObj();
+      // 初期局面では、記録キーに使った盤面と軸の表記を保ちます。
+      this.#initialQuery ??= new Level({
+        levelObj: { ...levelObj },
+        checkMode: this.#checkMode,
+        mirrorFlag,
+        rotateNum,
+      }).getCurrentUrlQuery();
+      // URL 由来の文字列をコマンドに使うのは、盤面と軸の文字だけで表されている場合に限ります。
+      const useOriginal =
+        this.getUrlQuery(current) === this.#initialQuery && !/[^a-z0-9#()-]/.test(levelObj.s) && !/[^a-z0-9-]/.test(levelObj.axis ?? '');
+      return useOriginal ? levelObj : this.getSourceLevelObj(mirrorFlag, rotateNum, current);
     }
 
-    printSolveJsStr() {
-      console.log(this.getSolverCommand());
+    getSolverCommand({ normalize = false } = {}) {
+      const { mirrorFlag, rotateNum } = this.#recordSource;
+      const board = normalize ? this.getEditedSourceLevelObj() : this.#getSolverBoard();
+      const checkModeStr = this.#getCheckModeStr();
+      const axis = board.axis === undefined ? '' : ` --axis ${board.axis}`;
+      const mirror = mirrorFlag ? ' --mirror' : '';
+      const turns = rotateNum > 0 ? Math.ceil(rotateNum) % 4 : 0;
+      const rotation = turns ? ` --rotate ${turns}` : '';
+      const reverse =
+        !mirrorFlag && this.#reverseRotation && this.getAxisType() === Level.SYMMETRY_TYPE.POINT2 ? ' --reverse-rotation' : '';
+      const independent = board.independent === true ? ' --independent' : '';
+      return `node src/solve.js --mode ${checkModeStr} -w ${board.w} -h ${board.h} --s="${board.s}" --all --console --draw${axis}${mirror}${rotation}${reverse}${independent}`;
+    }
+
+    printSolveJsStr(options) {
+      console.log(this.getSolverCommand(options));
     }
 
     getUrlQuery(levelObj = this.getLevelObj()) {
@@ -404,7 +431,7 @@
       return this.getUrlQuery(this.getCurrentLevelObj());
     }
 
-    printDebugInfo() {
+    printDebugInfo(options) {
       const w = this.getW();
       const h = this.getH();
       const s = this.getS();
@@ -412,7 +439,7 @@
 
       const independent = this.hasIndependentTargets() ? ', independent: true' : '';
       console.log(`{ w: ${w}, h: ${h}, s: '${s}'${axis}${independent} },`); // コピペ用
-      this.printSolveJsStr();
+      this.printSolveJsStr(options);
     }
 
     getCenter(isX) {
@@ -1441,6 +1468,7 @@
 
     setCheckMode(mode) {
       this.#setCheckMode(mode);
+      this.#initialQuery = undefined;
     }
 
     #setState(x, y, state) {

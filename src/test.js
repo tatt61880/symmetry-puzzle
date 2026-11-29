@@ -61,6 +61,7 @@
       testEditedLevelTransforms();
       testsSolve();
       testInvalidSolverModePreservesBackup();
+      testSolverCommandBackup();
   }
 
   return;
@@ -822,6 +823,63 @@
       assert.equal(fs.readFileSync(path.join(cwd, filename), 'utf8'), backup);
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+
+  function testSolverCommandBackup() {
+    const assert = require('node:assert/strict');
+    const { execFileSync } = require('node:child_process');
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path = require('node:path');
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'symmetry-puzzle-orientation-'));
+    const levelObj = { w: 5, h: 3, s: 's0010-x211x-', axis: 'p2-x03-y03' };
+    const level = new app.Level({ levelObj, checkMode: app.Level.CHECK_MODE.POINT, mirrorFlag: true, rotateNum: 1 });
+    const replay = level.fromSourceReplay('1201441');
+    try {
+      checkBackup(level, level.getRecordKey(), replay);
+      const pointCommand = level.getSolverCommand();
+      level.setCheckMode(app.Level.CHECK_MODE.LINE);
+      assert.equal(level.getSolverCommand(), pointCommand.replace('--mode point', '--mode line'));
+      level.setCheckMode(app.Level.CHECK_MODE.POINT);
+
+      assert.equal(replay[0], '0');
+      assert.ok(level.move(0, -1));
+      const movedKey = level.getUrlQuery(level.getSourceLevelObj(true, 1));
+      assert.notEqual(movedKey, level.getRecordKey());
+      checkBackup(level, movedKey, replay.slice(1));
+
+      const editView = { checkMode: app.Level.CHECK_MODE.POINT, mirrorFlag: true, rotateNum: 1.5 };
+      const edited = new app.Level({ levelObj, ...editView });
+      const displayed = edited.getCurrentLevelObj();
+      const editCommand = edited.getSolverCommand({ normalize: true });
+      assert.deepEqual(edited.getCurrentLevelObj(), displayed);
+      edited.normalize();
+      assert.notEqual(edited.getS(), displayed.s);
+      const exitSource = edited.getSourceLevelObj(editView.mirrorFlag, editView.rotateNum);
+      const play = new app.Level({ levelObj: exitSource, ...editView });
+      checkBackup(play, play.getRecordKey(), play.fromSourceReplay('1201441'), editCommand);
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true });
+    }
+
+    function checkBackup(board, key, moves, command = board.getSolverCommand()) {
+      const args = command
+        .split(' ')
+        .slice(2)
+        .map((arg) => arg.replaceAll('"', ''));
+      execFileSync(
+        process.execPath,
+        [require.resolve('./solve.js'), ...args, '--prefixStep', moves.slice(0, -1), '--max', String(moves.length), '--backup'],
+        { cwd }
+      );
+      const [filename] = fs.readdirSync(cwd);
+      const backupPath = path.join(cwd, filename);
+      const { steps, shapes } = JSON.parse(fs.readFileSync(backupPath, 'utf8')).backupData;
+      fs.unlinkSync(backupPath);
+      const sourceMoves = board.toSourceReplay(moves);
+      assert.deepEqual(steps, { [key]: sourceMoves });
+      assert.ok(Object.values(shapes[key]).includes(sourceMoves));
     }
   }
 

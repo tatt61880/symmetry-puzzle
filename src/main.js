@@ -898,7 +898,7 @@
 
     loadLevelObj(levelObj, replayStr);
     if (isLocalhost()) {
-      common.level.printSolveJsStr();
+      common.level.printSolveJsStr({ normalize: editMode });
     }
 
     updateLevelVisibility();
@@ -1125,9 +1125,7 @@
       updateEditAxisButton();
       updateEditElems();
     } else {
-      common.level.normalize();
-      const { mirrorFlag, rotateNum } = settings;
-      sourceLevelObj = common.level.getSourceLevelObj(mirrorFlag, rotateNum);
+      sourceLevelObj = common.level.getEditedSourceLevelObj();
       common.level = createLevel(sourceLevelObj);
       updateEditMode(false);
       replaceUrl();
@@ -1497,7 +1495,7 @@
     }
 
     elems.top.addEventListener('click', gotoTitlePage);
-    elems.console.copySolver.addEventListener('click', () => copyTextToClipboard(common.level.getSolverCommand()));
+    elems.console.copySolver.addEventListener('click', () => copyTextToClipboard(common.level.getSolverCommand({ normalize: editMode })));
     // コンソールを再表示しても重複しないよう、画像のクリック処理は初期化時に一度だけ登録します。
     elems.console.image.addEventListener('click', () => {
       const image = elems.console.image;
@@ -1794,8 +1792,8 @@
           break;
       }
 
-      const levelObj = common.level.getCurrentLevelObj();
-      common.level = new app.Level({ levelObj, checkMode: common.checkMode, reverseRotation: common.level.isReverseRotation() });
+      const { mirrorFlag, rotateNum } = settings;
+      common.level = createLevel(common.level.getSourceLevelObj(mirrorFlag, rotateNum));
       updateEditElems();
       completeCheck();
       addUndo(null);
@@ -2649,7 +2647,7 @@
       undoInfo.pushData(data);
     }
 
-    common.level.printDebugInfo();
+    common.level.printDebugInfo({ normalize: editMode });
     updateUndoRedoButton();
   }
 
