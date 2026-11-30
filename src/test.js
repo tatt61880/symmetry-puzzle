@@ -48,25 +48,34 @@ const registerGameTests = (mode) => {
       test('リプレイと操作履歴の先頭手順の照合', testReplayPrefix);
       test('探索用の盤面の符号化と復元', testSearchStateCodec);
       test('大きな連番のレベル番号', testUnboundedSequence);
-      test('各ターゲットを独立して動かす盤面', testIndependentTargets);
+      testWithSolverLogs('各ターゲットを独立して動かす盤面', testIndependentTargets);
       test('独立移動のURLパラメーター', testIndependentUrlParameter);
       test('編集した盤面の鏡映・回転', testEditedLevelTransforms);
-      test('ソルバーの解答手順', () => {
-        const warn = app.console.warn;
-        try {
-          app.console.warn = (message) => {
-            if (message.startsWith('[prefix-step:')) app.console.info(message);
-            else warn(message);
-          };
-          testsSolve();
-        } finally {
-          app.console.warn = warn;
-        }
-      });
+      testWithSolverLogs('ソルバーの解答手順', testsSolve);
       test('無効なモードを指定したときのバックアップの保護', testInvalidSolverModePreservesBackup);
       test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
   }
   // -------------------------------------------------------------------------
+
+  function testWithSolverLogs(name, run) {
+    test(name, async (t) => {
+      const messages = [];
+      const capture = (message) => messages.push(message);
+      const { warn } = app.console;
+      t.mock.method(app.console, 'log', capture);
+      t.mock.method(app.console, 'info', capture);
+      t.mock.method(app.console, 'warn', (message) => {
+        if (String(message).startsWith('[prefix-step:')) capture(message);
+        else warn(message);
+      });
+      try {
+        await run();
+      } catch (error) {
+        if (messages.length > 0) t.diagnostic(messages.join('\n'));
+        throw error;
+      }
+    });
+  }
 
   function testUnboundedSequence() {
     const assert = require('node:assert/strict');
