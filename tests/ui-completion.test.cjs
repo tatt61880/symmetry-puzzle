@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { test } = require('node:test');
+const { describe, test } = require('node:test');
 
 const root = path.join(__dirname, '..');
 const chrome =
@@ -86,16 +86,20 @@ async function runInChrome(t, scenario) {
   }
 }
 
-test('クリア直後にリトライしても手数と形状の記録が残る', async (t) => {
-  const { restarted, steps, shapes } = await runInChrome(t, 'retry');
-  assert.equal(restarted, true);
-  assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
-});
+describe('UI', () => {
+  describe('クリア後の画面動作', () => {
+    test('クリア直後にリトライしても手数と形状の記録が残る', async (t) => {
+      const { restarted, steps, shapes } = await runInChrome(t, 'retry');
+      assert.equal(restarted, true);
+      assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
+    });
 
-test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さない', async (t) => {
-  const { before, after } = await runInChrome(t, 'resize');
-  assert.ok(before.save > 0);
-  assert.equal(before.sound, 1);
-  assert.equal(before.confetti, 1);
-  assert.deepEqual(after, before);
+    test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さない', async (t) => {
+      const { before, after } = await runInChrome(t, 'resize');
+      assert.ok(before.save > 0);
+      assert.equal(before.sound, 1);
+      assert.equal(before.confetti, 1);
+      assert.deepEqual(after, before);
+    });
+  });
 });

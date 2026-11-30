@@ -1,6 +1,6 @@
 'use strict';
 
-const { test } = require('node:test');
+const { describe, test } = require('node:test');
 
 const registerGameTests = (mode) => {
   const app = {};
@@ -15,45 +15,59 @@ const registerGameTests = (mode) => {
       checkMode = app.Level.CHECK_MODE.LINE;
       app.levels = require('./levels-line.js');
       app.levelsEx = require('./levels-line-ex.js');
-      test('線対称の通常面と追加面のデータ・解答手順', checkLevels);
-      test('線対称レベル6のヒント', testLineLevel6Hints);
-      test('線対称レベル9のヒント', testLineLevel9Hints);
+      describe('線対称', () => {
+        test('通常面と追加面のデータ・解答手順', checkLevels);
+        test('レベル6のヒント', testLineLevel6Hints);
+        test('レベル9のヒント', testLineLevel9Hints);
+      });
       break;
     case 'point':
       checkMode = app.Level.CHECK_MODE.POINT;
       app.levels = require('./levels-point.js');
       app.levelsEx = require('./levels-point-ex.js');
-      test('点対称の通常面と追加面のデータ・解答手順', checkLevels);
-      test('点対称レベル6のヒント', testPointLevel6Hints);
+      describe('点対称', () => {
+        test('通常面と追加面のデータ・解答手順', checkLevels);
+        test('レベル6のヒント', testPointLevel6Hints);
+      });
       break;
     case 'special':
       checkMode = app.Level.CHECK_MODE.SPECIAL;
       app.levels = require('./levels-special.js');
       app.levelsEx = require('./levels-special-ex.js');
-      test('線対称＆点対称の通常面と追加面のデータ・解答手順', checkLevels);
-      test('線対称＆点対称レベル1のヒント', testSpecialLevel1Hints);
+      describe('線対称＆点対称', () => {
+        test('通常面と追加面のデータ・解答手順', checkLevels);
+        test('レベル1のヒント', testSpecialLevel1Hints);
+      });
       break;
     default:
-      test('ブロックの状態値の範囲', testsOther);
-      test('図形の対称性と連結性', testSymmetryTypes);
-      test('対称軸の正規化', testAxisNormalization);
-      test('鏡映・回転した盤面の記録', testOrientedRecords);
-      test('長いリプレイの保存', testLongReplayRecords);
-      test('盤面と連番モードの記録の選択', testLevelRecordSelection);
-      test('バックアップの復元', testRestoreBackup);
-      test('復元時のストレージ書き込み失敗', testRestoreStorageFailure);
-      test('クリア時の記録の保存', testCompletionStorage);
-      test('鏡映した盤面の回転軸', testMirroredAxis);
-      test('90度回転できない軸での操作', testInvalidQuarterTurnAxis);
-      test('リプレイと操作履歴の先頭手順の照合', testReplayPrefix);
-      test('探索用の盤面の符号化と復元', testSearchStateCodec);
-      test('大きな連番のレベル番号', testUnboundedSequence);
-      testWithSolverLogs('各ターゲットを独立して動かす盤面', testIndependentTargets);
-      test('独立移動のURLパラメーター', testIndependentUrlParameter);
-      test('編集した盤面の鏡映・回転', testEditedLevelTransforms);
-      testWithSolverLogs('ソルバーの解答手順', testsSolve);
-      test('無効なモードを指定したときのバックアップの保護', testInvalidSolverModePreservesBackup);
-      test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
+      describe('盤面のルールと操作', () => {
+        test('ブロックの状態値の範囲', testsOther);
+        test('図形の対称性と連結性', testSymmetryTypes);
+        test('対称軸の正規化', testAxisNormalization);
+        test('鏡映した盤面の回転軸', testMirroredAxis);
+        test('90度回転できない軸での操作', testInvalidQuarterTurnAxis);
+        test('リプレイと操作履歴の先頭手順の照合', testReplayPrefix);
+        testWithSolverLogs('各ターゲットを独立して動かす盤面', testIndependentTargets);
+        test('独立移動のURLパラメーター', testIndependentUrlParameter);
+        test('編集した盤面の鏡映・回転', testEditedLevelTransforms);
+      });
+      describe('連番モードのレベル生成', () => {
+        test('大きな連番のレベル番号', testUnboundedSequence);
+      });
+      describe('クリア記録の保存と復元', () => {
+        test('鏡映・回転した盤面の記録', testOrientedRecords);
+        test('長いリプレイの保存', testLongReplayRecords);
+        test('盤面と連番モードの記録の選択', testLevelRecordSelection);
+        test('クリア時の記録の保存', testCompletionStorage);
+        test('バックアップの復元', testRestoreBackup);
+        test('復元時のストレージ書き込み失敗', testRestoreStorageFailure);
+      });
+      describe('ソルバーの探索と解答手順', () => {
+        test('探索用の盤面の符号化と復元', testSearchStateCodec);
+        testWithSolverLogs('ソルバーの解答手順', testsSolve);
+        test('無効なモードを指定したときのバックアップの保護', testInvalidSolverModePreservesBackup);
+        test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
+      });
   }
   // -------------------------------------------------------------------------
 
