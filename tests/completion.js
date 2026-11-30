@@ -52,10 +52,15 @@ async function run() {
   const before = { ...effects };
   const board = doc.getElementById('main-svg');
   const initialHeight = board.height.baseVal.value;
-  frame.style.height = '600px';
+  // 表示倍率の推定後も、横幅いっぱいの盤面が縦に収まらない高さまで縮めます。
+  frame.style.height = '300px';
   const deadline = performance.now() + 5000;
   while (!(board.height.baseVal.value > 0 && board.height.baseVal.value < initialHeight)) {
-    if (performance.now() > deadline) throw new Error('リサイズ後に盤面の高さが縮んでいません');
+    if (performance.now() > deadline) {
+      throw new Error(
+        `リサイズ後に盤面の高さが縮んでいません（盤面: ${initialHeight} → ${board.height.baseVal.value}px、表示領域: ${game.innerWidth}×${game.innerHeight}px）`
+      );
+    }
     await wait(20);
   }
   await wait(2 * interval); // 再描画が予約した完成演出も検出します。
