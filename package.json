@@ -20,7 +20,7 @@
     "stylelint": "stylelint ./css/*.css --fix",
     "test": "node ./src/test.js",
     "test-all": "node --test --test-concurrency=1 \"./tests/*.test.cjs\"",
-    "test-completion": "node --test ./tests/completion.test.cjs",
+    "test-completion": "node --test ./tests/ui-completion.test.cjs",
     "test-line": "node ./src/test.js --mode line",
     "test-point": "node ./src/test.js --mode point",
     "test-special": "node ./src/test.js --mode special",
