@@ -1,80 +1,71 @@
-(function () {
-  'use strict';
-  const isBrowser = typeof window !== 'undefined';
-  console.assert(!isBrowser);
+'use strict';
 
-  const program = require('commander');
-  program.version('3.0.0').option('--mode <check-mode>', 'check mode');
+const { test } = require('node:test');
 
-  program.parse();
-  const options = program.opts();
-
+const registerGameTests = (mode) => {
   const app = {};
   app.console = require('./console.js');
   app.states = require('./states.js');
   app.Level = require('./class-level.js');
   app.solveLevel = require('./solve.js');
 
-  process.exitCode = 0;
-
   let checkMode = null;
-  switch (options.mode) {
+  switch (mode) {
     case 'line':
       checkMode = app.Level.CHECK_MODE.LINE;
       app.levels = require('./levels-line.js');
       app.levelsEx = require('./levels-line-ex.js');
-      checkLevels();
-      testLineLevel6Hints();
-      testLineLevel9Hints();
+      test('線対称の通常面と追加面のデータ・解答手順', checkLevels);
+      test('線対称レベル6のヒント', testLineLevel6Hints);
+      test('線対称レベル9のヒント', testLineLevel9Hints);
       break;
     case 'point':
       checkMode = app.Level.CHECK_MODE.POINT;
       app.levels = require('./levels-point.js');
       app.levelsEx = require('./levels-point-ex.js');
-      checkLevels();
-      testPointLevel6Hints();
+      test('点対称の通常面と追加面のデータ・解答手順', checkLevels);
+      test('点対称レベル6のヒント', testPointLevel6Hints);
       break;
     case 'special':
       checkMode = app.Level.CHECK_MODE.SPECIAL;
       app.levels = require('./levels-special.js');
       app.levelsEx = require('./levels-special-ex.js');
-      checkLevels();
-      testSpecialLevel1Hints();
+      test('線対称＆点対称の通常面と追加面のデータ・解答手順', checkLevels);
+      test('線対称＆点対称レベル1のヒント', testSpecialLevel1Hints);
       break;
-    default: {
-      testsOther();
-      testSymmetryTypes();
-      testAxisNormalization();
-      testOrientedRecords();
-      testLongReplayRecords();
-      testLevelRecordSelection();
-      testRestoreBackup();
-      testRestoreStorageFailure();
-      testCompletionStorage();
-      testMirroredAxis();
-      testInvalidQuarterTurnAxis();
-      testReplayPrefix();
-      testSearchStateCodec();
-      testUnboundedSequence();
-      testIndependentTargets();
-      testIndependentUrlParameter();
-      testEditedLevelTransforms();
-      const warn = app.console.warn;
-      try {
-        app.console.warn = (message) => {
-          if (message.startsWith('[prefix-step:')) app.console.info(message);
-          else warn(message);
-        };
-        testsSolve();
-      } finally {
-        app.console.warn = warn;
-      }
-      testInvalidSolverModePreservesBackup();
-      testSolverCommandBackup();
-    }
+    default:
+      test('ブロックの状態値の範囲', testsOther);
+      test('図形の対称性と連結性', testSymmetryTypes);
+      test('対称軸の正規化', testAxisNormalization);
+      test('鏡映・回転した盤面の記録', testOrientedRecords);
+      test('長いリプレイの保存', testLongReplayRecords);
+      test('盤面と連番モードの記録の選択', testLevelRecordSelection);
+      test('バックアップの復元', testRestoreBackup);
+      test('復元時のストレージ書き込み失敗', testRestoreStorageFailure);
+      test('クリア時の記録の保存', testCompletionStorage);
+      test('鏡映した盤面の回転軸', testMirroredAxis);
+      test('90度回転できない軸での操作', testInvalidQuarterTurnAxis);
+      test('リプレイと操作履歴の先頭手順の照合', testReplayPrefix);
+      test('探索用の盤面の符号化と復元', testSearchStateCodec);
+      test('大きな連番のレベル番号', testUnboundedSequence);
+      test('各ターゲットを独立して動かす盤面', testIndependentTargets);
+      test('独立移動のURLパラメーター', testIndependentUrlParameter);
+      test('編集した盤面の鏡映・回転', testEditedLevelTransforms);
+      test('ソルバーの解答手順', () => {
+        const warn = app.console.warn;
+        try {
+          app.console.warn = (message) => {
+            if (message.startsWith('[prefix-step:')) app.console.info(message);
+            else warn(message);
+          };
+          testsSolve();
+        } finally {
+          app.console.warn = warn;
+        }
+      });
+      test('無効なモードを指定したときのバックアップの保護', testInvalidSolverModePreservesBackup);
+      test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
   }
-
-  return;
   // -------------------------------------------------------------------------
 
   function testUnboundedSequence() {
@@ -365,17 +356,10 @@
       const levelObj = level.levelObj;
       const key = `w=${levelObj.w}, h=${levelObj.h}, s=${levelObj.s}, axis=${levelObj.axis}`;
       if (levelSet.has(key)) {
-        app.console.error(`Error: There are same levels. [${key}]`);
-        process.exitCode = 1;
-        return;
+        throw new Error(`Duplicate level: ${key}`);
       }
       levelSet.add(key);
-      const res = testLevel(levelId, levelObj);
-      if (!res) {
-        app.console.error('Error: Test failed.');
-        process.exitCode = 1;
-        return;
-      }
+      if (!testLevel(levelId, levelObj)) throw new Error(`Level ${levelId} failed`);
     }
   }
 
@@ -559,8 +543,7 @@
       app.states.userMin <= app.states.otherMax ||
       app.states.userMax < app.states.userMin
     ) {
-      app.console.error('Error: Invalid states setting.');
-      process.exitCode = 1;
+      throw new Error('Invalid states setting.');
     }
   }
 
@@ -919,6 +902,7 @@
   }
 
   function testsSolve() {
+    const assert = require('node:assert/strict');
     {
       const levelObj = {
         w: 5,
@@ -931,10 +915,7 @@
         maxStep: 1000,
         timeLimit: 10,
       });
-      if (result.replayStr !== '1123211') {
-        app.console.error(`Error: Unexpected solve function's result. result.replayStr = ${result.replayStr}`);
-        process.exitCode = 1;
-      }
+      assert.equal(result.replayStr, '1123211');
     }
     {
       const levelObj = {
@@ -948,20 +929,15 @@
         maxStep: 1000,
         timeLimit: 10,
       });
-      if (result.replayStr !== '12210') {
-        app.console.error(`Error: Unexpected solve function's result. result.replayStr = ${result.replayStr}`);
-        process.exitCode = 1;
-      }
+      assert.equal(result.replayStr, '12210');
     }
     {
-      const assert = require('node:assert/strict');
       const levelObj = require('./levels-line.js')[6];
       const level = new app.Level({ levelObj, checkMode: app.Level.CHECK_MODE.LINE });
       const result = app.solveLevel('Line-6', level, { prefixStep: '24' });
       assert.equal(result?.replayStr, '241');
     }
     {
-      const assert = require('node:assert/strict');
       const levelObj = require('./levels-line.js')[1];
       const level = new app.Level({ levelObj, checkMode: app.Level.CHECK_MODE.LINE });
       // 4手目で先頭手順の2手目と同じ盤面に戻ると、8手でクリアできます。
@@ -969,4 +945,12 @@
       assert.equal(result.replayStr, '10311221');
     }
   }
-})();
+};
+
+module.exports = registerGameTests;
+if (require.main === module) {
+  const program = require('commander');
+  program.version('3.0.0').option('--mode <check-mode>', 'check mode');
+  program.parse();
+  registerGameTests(program.opts().mode);
+}

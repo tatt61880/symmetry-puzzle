@@ -13,11 +13,7 @@ node_modules/.package-lock.json: package.json package-lock.json
 	npm ci
 
 test:
-	npm run test
-	npm run test-line
-	npm run test-point
-	npm run test-special
-	npm run test-completion
+	npm run test-all
 
 test-line:
 	npm run test-line
