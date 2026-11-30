@@ -1338,10 +1338,16 @@
   animation-fill-mode: none;
 }
 
-.title-icon-star {
-  /* createStar の外接円の中心に合わせます。 */
-  transform-origin: 50% 52.5%;
-  animation: title-icon-star calc(var(--animation-duration-symmetry) * 2) ease-in-out;
+@media (prefers-reduced-motion: no-preference) {
+  .title-icon-star,
+  .animating-achievement-stars > svg {
+    --star-duration: calc(var(--animation-duration-symmetry) * 2);
+
+    /* createStar の外接円の中心に合わせます。 */
+    transform-origin: 50% 52.5%;
+    animation: title-icon-star var(--star-duration) ease-in-out;
+    animation-delay: calc(var(--star-duration) / 2 * var(--star-start-step, 0));
+  }
 }
 
 @keyframes title-icon-star {

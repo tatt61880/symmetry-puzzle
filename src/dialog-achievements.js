@@ -28,11 +28,31 @@
   ];
 
   function show() {
-    updateTable();
+    const completedStarRows = updateTable();
     app.sound.playUiOpen();
     elems.achievements.dialog.showModal();
     elems.achievements.dialog.focus({ preventScroll: true });
     elems.achievements.dialog.scrollTop = 0;
+    animateCompletedStarRows(completedStarRows);
+  }
+
+  function animateCompletedStarRows(rows) {
+    if (rows.length === 0) return;
+    rows.forEach((row, rowIndex) => {
+      // 1刻みは星の動きの半分。前の行の最後の星が動き終わってから次の行を始めます。
+      Array.from(row.children).forEach((star, i) => {
+        star.style.setProperty('--star-start-step', rowIndex * (starsPerMode + 1) + i);
+      });
+    });
+
+    const play = () => rows.forEach((row) => row.classList.add('animating-achievement-stars'));
+    let timer;
+    rows.at(-1).lastElementChild.addEventListener('animationend', () => {
+      rows.forEach((row) => row.classList.remove('animating-achievement-stars'));
+      timer = setTimeout(play, 3000);
+    });
+    elems.achievements.dialog.addEventListener('close', () => clearTimeout(timer), { once: true });
+    play();
   }
 
   function getModeProgress({ checkMode, levelsList, levelsListEx }) {
@@ -66,11 +86,11 @@
 
   function updateTable() {
     const lang = app.savedata.getLang();
-    let allStarsLit = true;
     let crowns = 0;
     let total = 0;
     const modeCounts = [];
     const characters = [];
+    const completedStarRows = [];
     getModes().forEach((mode) => {
       const { ja, en, checkMode } = mode;
       const elem = elems.achievements[app.Level.getCheckModeStr(checkMode)].solved;
@@ -89,7 +109,7 @@
       const stars = document.createElement('span');
       const starNum = Math.floor(num / levelsPerStar);
       const remainder = num % levelsPerStar;
-      if (starNum < starsPerMode) allStarsLit = false;
+      if (starNum >= starsPerMode) completedStarRows.push(stars);
       for (let i = 0; i < starsPerMode; i++) {
         const size = 30;
         const svg = app.svg.createSvg();
@@ -133,8 +153,10 @@
     crownIcon.setAttribute('aria-label', lang === 'ja' ? '金の王冠' : 'Gold crowns');
     crownIcon.appendChild(app.common.createCrown(100, 0, 0, 1, 1));
     elems.achievements.crownCount.replaceChildren(crownIcon, `${crowns}/${total}${breakdown}`);
+    const allStarsLit = completedStarRows.length === modeCounts.length;
     elems.achievements.completeTitle.classList.toggle('hide', !allStarsLit);
     elems.achievements.complete.classList.toggle('hide', !allStarsLit);
+    return completedStarRows;
   }
 
   function createCharacterButton(checkMode, crowned, lang) {
