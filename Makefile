@@ -3,12 +3,9 @@ all: node_modules/.package-lock.json
 	npm run htmlhint
 	npm run stylelint
 	$(MAKE) font
-	npm run test
-	npm run test-line
-	npm run test-point
-	npm run test-special
+	$(MAKE) test
 
-.PHONY: all font
+.PHONY: all font test
 font: node_modules/.package-lock.json
 	npm run font
 
@@ -20,6 +17,7 @@ test:
 	npm run test-line
 	npm run test-point
 	npm run test-special
+	npm run test-completion
 
 test-line:
 	npm run test-line
