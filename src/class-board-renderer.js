@@ -1580,6 +1580,10 @@
     const leftOverlap = flags[dirs.l] ? eps : 0;
     const left = x - leftOverlap;
     const width = 1 + leftOverlap;
+    // 左右の縦枠は、上のマスとつながるときだけ上へ延ばします。
+    const topOverlap = flags[dirs.u] ? eps : 0;
+    const top = y - topOverlap;
+    const height = 1 + topOverlap;
 
     // 中央
     {
@@ -1609,23 +1613,12 @@
     if (!flags[dirs.r]) {
       const line = app.svg.createRect(blockSize, {
         x: x + 1 - blockBorderWidth,
-        y,
+        y: top,
         width: blockBorderWidth,
-        height: 1,
+        height,
         fill: color.stroke,
       });
       gElem.appendChild(line);
-      if (flags[dirs.u]) {
-        // eps 上 右 stroke
-        const line = app.svg.createRect(blockSize, {
-          x: x + 1 - blockBorderWidth,
-          y: y - eps,
-          width: blockBorderWidth,
-          height: eps2,
-          fill: color.stroke,
-        });
-        gElem.appendChild(line);
-      }
     }
 
     // 下側の境界枠
@@ -1644,23 +1637,12 @@
     if (!flags[dirs.l]) {
       const line = app.svg.createRect(blockSize, {
         x,
-        y,
+        y: top,
         width: blockBorderWidth,
-        height: 1,
+        height,
         fill: color.stroke,
       });
       gElem.appendChild(line);
-      if (flags[dirs.u]) {
-        // eps 上 左 stroke
-        const line = app.svg.createRect(blockSize, {
-          x,
-          y: y - eps,
-          width: blockBorderWidth,
-          height: eps2,
-          fill: color.stroke,
-        });
-        gElem.appendChild(line);
-      }
     }
 
     // 上側の継ぎ目と凹角の枠
