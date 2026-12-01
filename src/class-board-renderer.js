@@ -1576,13 +1576,17 @@
   function drawNonPlayerBlock(gElem, { x, y, blockSize, color, flags, isOther }) {
     const eps = blockOverlap;
     const eps2 = eps * 2;
+    // 左のマスとつながる部分では、塗りと上下の枠を同じ幅だけ重ねます。
+    const leftOverlap = flags[dirs.l] ? eps : 0;
+    const left = x - leftOverlap;
+    const width = 1 + leftOverlap;
 
     // 中央
     {
       const rect = app.svg.createRect(blockSize, {
-        x,
+        x: left,
         y,
-        width: 1,
+        width,
         height: 1,
         fill: color.fill,
       });
@@ -1592,24 +1596,13 @@
     // 上側の境界枠
     if (!flags[dirs.u]) {
       const line = app.svg.createRect(blockSize, {
-        x,
+        x: left,
         y,
-        width: 1,
+        width,
         height: blockBorderWidth,
         fill: color.stroke,
       });
       gElem.appendChild(line);
-      if (flags[dirs.l]) {
-        // eps 左 上 stroke
-        const line = app.svg.createRect(blockSize, {
-          x: x - eps,
-          y,
-          width: eps2,
-          height: blockBorderWidth,
-          fill: color.stroke,
-        });
-        gElem.appendChild(line);
-      }
     }
 
     // 右側の境界枠
@@ -1638,24 +1631,13 @@
     // 下側の境界枠
     if (!flags[dirs.d]) {
       const line = app.svg.createRect(blockSize, {
-        x,
+        x: left,
         y: y + 1 - blockBorderWidth,
-        width: 1,
+        width,
         height: blockBorderWidth,
         fill: color.stroke,
       });
       gElem.appendChild(line);
-      if (flags[dirs.l]) {
-        // eps 左 下 stroke
-        const line = app.svg.createRect(blockSize, {
-          x: x - eps,
-          y: y + 1 - blockBorderWidth,
-          width: eps2,
-          height: blockBorderWidth,
-          fill: color.stroke,
-        });
-        gElem.appendChild(line);
-      }
     }
 
     // 左側の境界枠
@@ -1678,45 +1660,6 @@
           fill: color.stroke,
         });
         gElem.appendChild(line);
-      }
-    }
-
-    // 左側の境界線上
-    if (flags[dirs.l]) {
-      if (flags[dirs.u] && flags[dirs.ul]) {
-        // eps 左 上 fill
-        const rect = app.svg.createRect(blockSize, {
-          x: x - eps,
-          y,
-          width: eps2,
-          height: blockBorderWidth,
-          fill: color.fill,
-        });
-        gElem.appendChild(rect);
-      }
-
-      {
-        // eps 左 中 fill
-        const rect = app.svg.createRect(blockSize, {
-          x: x - eps,
-          y: y + blockBorderWidth,
-          width: eps2,
-          height: 1 - blockBorderWidth * 2,
-          fill: color.fill,
-        });
-        gElem.appendChild(rect);
-      }
-
-      if (flags[dirs.d] && flags[dirs.dl]) {
-        // eps 左 下 fill
-        const rect = app.svg.createRect(blockSize, {
-          x: x - eps,
-          y: y + 1 - blockBorderWidth,
-          width: eps2,
-          height: blockBorderWidth,
-          fill: color.fill,
-        });
-        gElem.appendChild(rect);
       }
     }
 
