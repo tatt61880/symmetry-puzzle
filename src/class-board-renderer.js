@@ -1834,39 +1834,28 @@
   }
 
   function drawDotLines(mainSvgG, level, { blockSize, frameSizeW, frameSizeH }) {
-    const dotRatio = 1 / 40;
-    const strokeWidth = 0.02;
-    const size = blockSize * dotRatio;
-    const strokeDasharray = `${size} ${4 * size}`;
-    const g = app.svg.createG('group-dot-lines');
-    mainSvgG.appendChild(g);
+    const dotSize = blockSize / 40;
+    const start = -dotSize / 2;
+    const width = level.getWidth();
+    const height = level.getHeight();
+    const lines = [];
     // 横線
-    for (let y = 1; y < level.getHeight(); ++y) {
-      const line = app.svg.createLine(blockSize, {
-        x1: -0.5 * dotRatio,
-        y1: y,
-        x2: level.getWidth(),
-        y2: y,
-        stroke: app.colors.line,
-        strokeWidth,
-      });
-      line.setAttribute('stroke-dasharray', strokeDasharray);
-      g.appendChild(line);
+    for (let y = 1; y < height; ++y) {
+      lines.push(`M ${start} ${y * blockSize} H ${width * blockSize}`);
     }
     // 縦線
-    for (let x = 1; x < level.getWidth(); ++x) {
-      const line = app.svg.createLine(blockSize, {
-        x1: x,
-        y1: -0.5 * dotRatio,
-        x2: x,
-        y2: level.getHeight(),
-        stroke: app.colors.line,
-        strokeWidth,
-      });
-      line.setAttribute('stroke-dasharray', strokeDasharray);
-      g.appendChild(line);
+    for (let x = 1; x < width; ++x) {
+      lines.push(`M ${x * blockSize} ${start} V ${height * blockSize}`);
     }
+
+    const path = app.svg.createPath({ d: lines.join(' '), fill: 'none' });
+    path.setAttribute('stroke', app.colors.line);
+    path.setAttribute('stroke-width', blockSize * 0.02);
+    path.setAttribute('stroke-dasharray', `${dotSize} ${4 * dotSize}`);
+    const g = app.svg.createG('group-dot-lines');
     g.setAttribute('transform', `translate(${frameSizeW},${frameSizeH})`);
+    g.appendChild(path);
+    mainSvgG.appendChild(g);
   }
 
   function drawFrame(g, level, { blockSize, frameSizeW, frameSizeH }, frameColor, isSeqMode) {
