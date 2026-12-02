@@ -44,10 +44,13 @@
   }
 
   function selectionPosition(count) {
-    const index = Number(count % BigInt(LEVEL_SELECT_NUM_PER_PAGE));
+    return getLevelPosition(Number(count % BigInt(LEVEL_SELECT_NUM_PER_PAGE)));
+  }
+
+  function getLevelPosition(indexOnPage) {
     return {
-      x: (index % LEVEL_SELECT_COLS) * LEVEL_SELECT_WIDTH,
-      y: Math.floor(index / LEVEL_SELECT_COLS) * LEVEL_SELECT_HEIGHT,
+      x: (indexOnPage % LEVEL_SELECT_COLS) * LEVEL_SELECT_WIDTH,
+      y: Math.floor(indexOnPage / LEVEL_SELECT_COLS) * LEVEL_SELECT_HEIGHT,
     };
   }
 
@@ -276,11 +279,8 @@
         }
       }
 
-      {
-        const x = (indexOnPage % LEVEL_SELECT_COLS) * LEVEL_SELECT_WIDTH + 1;
-        const y = Math.floor(indexOnPage / LEVEL_SELECT_COLS) * LEVEL_SELECT_HEIGHT + 1;
-        g.setAttribute('transform', `translate(${x},${y})`);
-      }
+      const { x, y } = getLevelPosition(indexOnPage);
+      g.setAttribute('transform', `translate(${x + 1},${y + 1})`);
 
       g.dataset.id = num;
       g.classList.add('button', 'active-hover', 'button-press');
@@ -428,11 +428,8 @@
         g.appendChild(levelSvgG);
       }
 
-      {
-        const x = (indexOnPage % LEVEL_SELECT_COLS) * LEVEL_SELECT_WIDTH + 1;
-        const y = Math.floor(indexOnPage / LEVEL_SELECT_COLS) * LEVEL_SELECT_HEIGHT + 1;
-        g.setAttribute('transform', `translate(${x},${y})`);
-      }
+      const { x, y } = getLevelPosition(indexOnPage);
+      g.setAttribute('transform', `translate(${x + 1},${y + 1})`);
 
       g.dataset.id = id;
       g.classList.add('button', 'active-hover', 'button-press');
