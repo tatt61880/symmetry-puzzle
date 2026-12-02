@@ -21,7 +21,7 @@
     let lastUiAt = -1;
     let lastButtonAt = -1;
 
-    function playStep() {
+    function playStep(axisMove) {
       if (audioCtx.state !== 'running') return;
       const t0 = audioCtx.currentTime;
 
@@ -29,12 +29,20 @@
       lastStepAt = t0;
       const oscHi = audioCtx.createOscillator();
       oscHi.type = 'triangle';
-      oscHi.frequency.setValueAtTime(1050, t0);
-      oscHi.frequency.exponentialRampToValueAtTime(820, t0 + 0.06);
-
       const hiGain = audioCtx.createGain();
       hiGain.gain.setValueAtTime(0.0001, t0);
-      hiGain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.009);
+      if (axisMove) {
+        // 対称移動では高音が完全5度を往復し、元の高さに戻ってから余韻が消えます。
+        oscHi.frequency.setValueAtTime(660, t0);
+        oscHi.frequency.exponentialRampToValueAtTime(990, t0 + 0.045);
+        oscHi.frequency.exponentialRampToValueAtTime(660, t0 + 0.09);
+        hiGain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.009);
+        hiGain.gain.exponentialRampToValueAtTime(0.04, t0 + 0.09);
+      } else {
+        oscHi.frequency.setValueAtTime(1050, t0);
+        oscHi.frequency.exponentialRampToValueAtTime(820, t0 + 0.06);
+        hiGain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.009);
+      }
       hiGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
       const hiLP = audioCtx.createBiquadFilter();
       hiLP.type = 'lowpass';
@@ -1248,9 +1256,9 @@
       if (!enabled) return Promise.resolve();
       return resumeCore(fromGesture);
     }
-    function playStep() {
+    function playStep(axisMove = false) {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
-      sfx.playStep();
+      sfx.playStep(axisMove);
     }
     function playBump() {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;

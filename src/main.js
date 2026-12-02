@@ -108,7 +108,8 @@
     const dy = dys[dir];
 
     if (!level.move(dx, dy)) return false;
-    app.sound.playStep();
+    const axisMove = dx === 0 && dy === 0;
+    app.sound.playStep(axisMove);
     elem.style.setProperty('--animation-move-transform', `translate(${-dx * blockSize}px, ${-dy * blockSize}px)`);
     return true;
   }
