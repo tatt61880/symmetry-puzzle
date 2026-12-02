@@ -55,8 +55,9 @@
     play();
   }
 
-  function getModeProgress({ checkMode, levelsList, levelsListEx }) {
-    const levels = new app.Levels({ levelsList, levelsListEx });
+  function getModeProgress(checkMode) {
+    const lists = app.common.getLevelLists(checkMode);
+    const levels = new app.Levels(lists);
     let solved = 0;
     let crowns = 0;
     for (const { levelId, levelObj } of levels.getListedLevels()) {
@@ -64,23 +65,23 @@
       const score = app.savedata.getHighestScore(level);
       if (score === null) continue;
       solved++;
-      if (levelsList[levelId] && score <= levelObj.step) crowns++;
+      if (lists.levelsList[levelId] && score <= levelObj.step) crowns++;
     }
-    const total = levelsList.length - 1;
+    const total = lists.levelsList.length - 1;
     return { solved, crowns, total, crowned: crowns === total };
   }
 
   function getModes() {
     const { LINE, POINT, SPECIAL } = app.Level.CHECK_MODE;
     return [
-      { checkMode: LINE, levelsList: app.levelsLine, levelsListEx: app.levelsLineEx, ja: '線', en: 'Line:' },
-      { checkMode: POINT, levelsList: app.levelsPoint, levelsListEx: app.levelsPointEx, ja: '点', en: 'Point:' },
-      { checkMode: SPECIAL, levelsList: app.levelsSpecial, levelsListEx: app.levelsSpecialEx, ja: '線対称＆点', en: 'Line & Point:' },
+      { checkMode: LINE, ja: '線', en: 'Line:' },
+      { checkMode: POINT, ja: '点', en: 'Point:' },
+      { checkMode: SPECIAL, ja: '線対称＆点', en: 'Line & Point:' },
     ];
   }
 
   function getCrownedModes() {
-    const crowned = getModes().filter((mode) => getModeProgress(mode).crowned);
+    const crowned = getModes().filter((mode) => getModeProgress(mode.checkMode).crowned);
     return new Set(crowned.map((mode) => mode.checkMode));
   }
 
@@ -94,7 +95,7 @@
     getModes().forEach((mode) => {
       const { ja, en, checkMode } = mode;
       const elem = elems.achievements[app.Level.getCheckModeStr(checkMode)].solved;
-      const progress = getModeProgress(mode);
+      const progress = getModeProgress(checkMode);
       const num = progress.solved;
       crowns += progress.crowns;
       total += progress.total;

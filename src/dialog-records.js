@@ -40,9 +40,9 @@
     drawCrown(uncleared, null, 1);
 
     const { LINE, POINT, SPECIAL } = app.Level.CHECK_MODE;
-    updateModeColumn(LINE, app.levelsLine, app.levelsLineEx);
-    updateModeColumn(POINT, app.levelsPoint, app.levelsPointEx);
-    updateModeColumn(SPECIAL, app.levelsSpecial, app.levelsSpecialEx);
+    for (const checkMode of [LINE, POINT, SPECIAL]) {
+      updateModeColumn(checkMode);
+    }
   }
 
   function drawCrown(th, step, bestStep) {
@@ -54,9 +54,9 @@
     th.replaceChildren(svg);
   }
 
-  function countModeRecords(checkMode, levelsList, levelsListEx) {
+  function countModeRecords(checkMode) {
     const counts = { shortest: 0, cleared: 0, uncleared: 0, shapes: 0, knownShapeTotal: 0, hasUnknownShapes: false };
-    const levels = new app.Levels({ levelsList, levelsListEx });
+    const levels = new app.Levels(app.common.getLevelLists(checkMode));
     for (const { levelObj } of levels.getListedLevels()) {
       const level = new app.Level({ levelObj, checkMode });
       const playerScore = app.savedata.getHighestScore(level);
@@ -79,9 +79,9 @@
     return counts;
   }
 
-  function updateModeColumn(checkMode, levelsList, levelsListEx) {
+  function updateModeColumn(checkMode) {
     const cells = elems.records[app.Level.getCheckModeStr(checkMode)];
-    const counts = countModeRecords(checkMode, levelsList, levelsListEx);
+    const counts = countModeRecords(checkMode);
     const total = counts.shortest + counts.cleared + counts.uncleared;
     updateCountCell(cells.shortest, counts.shortest, total);
     updateCountCell(cells.cleared, counts.cleared, total);

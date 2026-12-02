@@ -44,6 +44,7 @@
     hideElem,
     activeElem,
     inactiveElem,
+    getLevelLists,
     getStepColor,
     createCrown,
     createSelectionFrame,
@@ -128,6 +129,19 @@
   function inactiveElem(elem) {
     if (!elem) return;
     elem.classList.remove('active-elem');
+  }
+
+  function getLevelLists(checkMode) {
+    switch (checkMode) {
+      case app.Level.CHECK_MODE.LINE:
+        return { levelsList: app.levelsLine, levelsListEx: app.levelsLineEx };
+      case app.Level.CHECK_MODE.POINT:
+        return { levelsList: app.levelsPoint, levelsListEx: app.levelsPointEx };
+      case app.Level.CHECK_MODE.SPECIAL:
+        return { levelsList: app.levelsSpecial, levelsListEx: app.levelsSpecialEx };
+      default:
+        return null;
+    }
   }
 
   function getStepColor(yourStep, bestStep) {
