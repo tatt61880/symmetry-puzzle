@@ -9,9 +9,9 @@
   max-height: 618px;
   padding: 0;
   margin: auto;
+  outline: none;
   background-color: #f8f8ff;
   border: none;
-  outline: none;
 
   #dialog-records-div {
     padding: 5px;

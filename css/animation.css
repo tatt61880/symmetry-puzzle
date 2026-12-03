@@ -99,8 +99,8 @@
 }
 
 .player-sleep-z {
-  stroke-linejoin: round;
   stroke-width: 0.14em;
+  stroke-linejoin: round;
   animation: player-sleep-z 2.4s ease-in-out var(--player-sleep-delay) infinite;
 }
 
@@ -1177,8 +1177,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .shape-count-bounce {
-    transform-box: fill-box;
     transform-origin: center;
+    transform-box: fill-box;
     animation: shape-count-bounce 280ms ease-out;
   }
 }
@@ -1211,9 +1211,9 @@
 /* icon animation */
 .sound-toggle {
   & > svg {
-    transition: transform 250ms ease;
     transform: scaleY(1);
     transform-origin: center;
+    transition: transform 250ms ease;
   }
 
   &[aria-pressed='true'] > svg {
@@ -1235,8 +1235,8 @@
     --auto-search-cycle: 2.4s;
 
     .auto-search-hourglass {
-      transform-box: fill-box;
       transform-origin: center;
+      transform-box: fill-box;
       animation: auto-search-hourglass var(--auto-search-cycle) ease-in-out infinite;
     }
 
@@ -1405,21 +1405,21 @@
   width: 48px;
   height: 48px;
   transform-origin: center;
-  perspective: 800px;
   transform-style: preserve-3d;
+  perspective: 800px;
   animation-name: animation-tatt61880;
   animation-duration: calc(var(--animation-duration-symmetry) * 1.4);
   animation-timing-function: linear;
   animation-fill-mode: none;
 
   img {
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
   }
 
   .front {

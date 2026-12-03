@@ -179,9 +179,9 @@ text {
     padding: 0;
     margin: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     overscroll-behavior-y: contain;
     outline-offset: -2px;
-    scrollbar-gutter: stable;
   }
 
   & li {

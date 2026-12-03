@@ -10,9 +10,9 @@
   padding: 0;
   margin: auto;
   overflow-y: auto;
+  outline: none;
   background-color: #f8f8ff;
   border: none;
-  outline: none;
 
   #dialog-achievements-div {
     padding: 5px;

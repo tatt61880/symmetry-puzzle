@@ -9,8 +9,8 @@
   max-height: 540px;
   padding: 0;
   margin: auto;
-  border: none;
   outline: none;
+  border: none;
 
   .toggle-label svg {
     width: 100%;

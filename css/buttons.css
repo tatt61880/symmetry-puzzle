@@ -21,9 +21,9 @@
   padding: 0;
   vertical-align: middle;
   cursor: pointer;
+  outline: none;
   background: transparent;
   border: 0;
-  outline: none;
 }
 
 /* SNS シェアボタン */
@@ -108,9 +108,9 @@
 
     width: calc(var(--svg-button-width) + var(--frame-outset) * 2);
     height: calc(var(--svg-button-height) + var(--frame-outset) * 2);
-    rx: calc(var(--svg-button-radius) + var(--frame-outset));
     x: calc(var(--svg-button-width) / -2 - var(--frame-outset));
     y: calc(var(--svg-button-height) / -2 - var(--frame-outset));
+    rx: calc(var(--svg-button-radius) + var(--frame-outset));
   }
 
   .svg-button-face {

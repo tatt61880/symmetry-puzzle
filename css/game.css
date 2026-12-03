@@ -439,8 +439,8 @@
         align-items: center;
         justify-content: center;
         margin: 0 auto;
-        list-style: none;
         user-select: none;
+        list-style: none;
 
         &::-webkit-details-marker {
           display: none;

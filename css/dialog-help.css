@@ -10,9 +10,9 @@
   max-height: calc(100dvh - 0.5rem);
   padding: 0;
   margin: auto;
+  outline: none;
   background-color: #f8f8ff;
   border: none;
-  outline: none;
 
   #dialog-help-version {
     margin-left: 10px;
@@ -46,10 +46,10 @@
       text-shadow: var(--pseudo-bold-shadow);
       cursor: pointer;
       user-select: none;
+      outline: none;
       background-color: #f8f8f8;
       border: 4px solid #cccccc;
       border-radius: 15px;
-      outline: none;
 
       &.setting-lang-button-left {
         margin-right: 0;
@@ -256,8 +256,8 @@
 
     &:checked + .tab {
       background-color: #ffeedd;
-      filter: none;
       border: 4px solid #ffbb77;
+      filter: none;
     }
   }
 
@@ -406,10 +406,10 @@
   padding: 0;
   color: #333388;
   text-align: center;
+  outline: none;
   background-color: #f8f8ff;
   border: 2px solid #aaaaff;
   border-radius: 12px;
-  outline: none;
 
   &[open] {
     display: flex;
