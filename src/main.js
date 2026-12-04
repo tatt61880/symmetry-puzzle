@@ -44,6 +44,8 @@
 
   let redrawTimerId = null;
   let replayTimerId = null;
+  let playbackWakeLock = null;
+  let playbackWakeLockRequest = null;
   let completedReplayData = null;
   let cornerGlowStart = null;
 
@@ -1041,6 +1043,7 @@
   function gotoLevelAfterCompletion() {
     const levelId = getLevelIdAfterCompletion();
     if (levelId !== null) loadLevelById(levelId);
+    else if (isAutoPlaying()) pauseAuto();
   }
 
   function gotoNextLevelButton() {
@@ -1060,6 +1063,7 @@
   function updateEditMode(isEditMode, resetFlag = true) {
     drawingPointerId = null;
     editMode = isEditMode;
+    updatePlaybackWakeLock();
     elems.level.edit.classList.toggle('editing', editMode);
 
     if (editMode) {
@@ -1487,6 +1491,7 @@
     });
 
     initElemsForAuto();
+    initPlaybackWakeLock();
     initElemsForEdit();
     elems.hint.toggle.addEventListener('click', () => {
       releaseGameInput();
@@ -1604,7 +1609,7 @@
 
     function updateAutoForMenu() {
       if (!settings.autoMode) return;
-      updateAutoStartPauseButtons();
+      updateAutoPlaybackState();
       if (elems.menu.dialog.open) {
         cancelAutoPlaybackTimers();
       } else if (displayedCompletion !== null) {
@@ -2802,7 +2807,7 @@
 
       input.update(app.Input.DIRS.NEUTRAL);
     }
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
     updateController();
     draw();
     if (layout.length) {
@@ -2821,7 +2826,44 @@
     return settings.autoMode && !autoPaused && !elems.menu.dialog.open;
   }
 
-  function updateAutoStartPauseButtons() {
+  function initPlaybackWakeLock() {
+    if (!navigator.wakeLock) return;
+    document.addEventListener('visibilitychange', updatePlaybackWakeLock);
+    window.addEventListener('pagehide', releasePlaybackWakeLock);
+    window.addEventListener('pageshow', updatePlaybackWakeLock);
+    const observer = new MutationObserver(updatePlaybackWakeLock);
+    for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog, { attributeFilter: ['open'] });
+  }
+
+  async function updatePlaybackWakeLock() {
+    if (!navigator.wakeLock) return;
+    const playing = !editMode && (isAutoPlaying() || replayTimerId !== null);
+    if (!playing || document.hidden || document.querySelector('dialog[open]')) {
+      releasePlaybackWakeLock();
+      return;
+    }
+    if (playbackWakeLockRequest !== null || (playbackWakeLock && !playbackWakeLock.released)) return;
+
+    const request = navigator.wakeLock.request('screen').catch(() => null);
+    playbackWakeLockRequest = request;
+    const lock = await request;
+    if (playbackWakeLockRequest !== request) {
+      // 取得を待つ間に再生を止めたり、別の画面に移ったりした場合。
+      await lock?.release();
+      return;
+    }
+    playbackWakeLockRequest = null;
+    playbackWakeLock = lock;
+  }
+
+  function releasePlaybackWakeLock() {
+    playbackWakeLockRequest = null;
+    playbackWakeLock?.release();
+    playbackWakeLock = null;
+  }
+
+  function updateAutoPlaybackState() {
+    updatePlaybackWakeLock();
     const searching = autoSearchFrameId !== null;
     const playing = isAutoPlaying();
     elems.auto.buttonStop.ownerSVGElement.classList.toggle('hide', urlReplay !== null);
@@ -2836,7 +2878,7 @@
     if (autoSearchFrameId === null) return;
     cancelAnimationFrame(autoSearchFrameId);
     autoSearchFrameId = null;
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
   }
 
   function onButtonStop() {
@@ -2868,7 +2910,7 @@
       // 短い探索でも、開始前に「探索中」を一度描画します。
       autoSearchFrameId = requestAnimationFrame(findSolution);
     });
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
 
     function findSolution() {
       if (elems.menu.dialog.open) {
@@ -2913,7 +2955,7 @@
 
   function onButtonStartSub() {
     autoPaused = false;
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
     if (common.level.isCompleted()) {
       if (displayedCompletion !== null) scheduleAutoNextLevel();
       else completeCheck();
@@ -2932,7 +2974,7 @@
 
   function pauseAuto() {
     autoPaused = true;
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
     cancelAutoPlaybackTimers();
   }
 
@@ -3030,6 +3072,7 @@
     setReplayVisible(true);
     let step = 0;
     drawStep();
+    updatePlaybackWakeLock();
 
     function drawStep() {
       drawBoard(svg, level, step);
@@ -3057,6 +3100,7 @@
     if (replayTimerId === null) return;
     clearTimeout(replayTimerId);
     replayTimerId = null;
+    updatePlaybackWakeLock();
     elems.main.replaySvg.replaceChildren();
     setReplayVisible(false);
   }
@@ -3096,7 +3140,7 @@
     if (autoSeekPointerId !== null) return;
     clearTimeout(autoIntervalId);
     autoPaused = true;
-    updateAutoStartPauseButtons();
+    updateAutoPlaybackState();
   }
 
   function intervalFuncAuto() {
@@ -3119,7 +3163,7 @@
           }
         } else {
           autoPaused = true;
-          updateAutoStartPauseButtons();
+          updateAutoPlaybackState();
         }
       }
     }
