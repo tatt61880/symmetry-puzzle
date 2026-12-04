@@ -183,10 +183,8 @@
     padding-bottom: 1px; /* 押下時に沈むボタンの下端が切れないようにします。 */
 
     .auto-speed-control {
-      box-sizing: border-box;
       display: grid;
       gap: 2px;
-      width: 126px;
       padding-inline: 8px;
       font-size: 14px;
       color: #205d30;
@@ -197,16 +195,10 @@
         font: inherit;
         font-size: 16px;
         color: inherit;
-        text-align: center;
-        text-align-last: center;
+        text-align: start;
         background-color: #ffffff;
         border: 2px solid green;
         border-radius: 6px;
-
-        option {
-          text-align: start;
-          text-align-last: auto;
-        }
       }
     }
 
