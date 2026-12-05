@@ -42,6 +42,11 @@
     }
   }
 
+  #completion-save-warning {
+    color: #402000;
+    background-color: #ffddbb;
+  }
+
   #edit-widget {
     position: relative;
 

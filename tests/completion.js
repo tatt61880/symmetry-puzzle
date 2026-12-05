@@ -48,13 +48,17 @@ async function run() {
     const warning = doc.getElementById('completion-save-warning');
     const next = doc.getElementById('next-level');
     const deadline = performance.now() + 5000;
-    while (!warning.getClientRects().length || !next.getBoundingClientRect().width || Number(game.getComputedStyle(next).opacity) <= 0.5) {
+    function centerElement(element) {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return doc.elementFromPoint(left + width / 2, top + height / 2);
+    }
+    while (centerElement(warning) !== warning || !next.contains(centerElement(next)) || Number(game.getComputedStyle(next).opacity) <= 0.5) {
       if (performance.now() >= deadline) throw new Error('保存失敗の通知または次のレベルへ進むボタンが表示されません');
       await wait(30);
     }
     const completed = !!doc.querySelector('#main-svg .animation-congratulations');
     const score = app.savedata.getHighestScore(app.common.level, app.common.levelNum);
-    next.dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
+    centerElement(next).dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
     return { saveAttempts, completed, score, levelId: app.common.levelId, warningHidden: !warning.getClientRects().length };
   }
 
