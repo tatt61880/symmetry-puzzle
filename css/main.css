@@ -72,6 +72,12 @@ header {
   }
 }
 
+#save-load-warning {
+  padding: 3px 8px;
+  color: #402000;
+  background-color: #ffddbb;
+}
+
 footer {
   position: relative;
   display: flex;

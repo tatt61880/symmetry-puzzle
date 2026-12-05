@@ -61,6 +61,7 @@ const registerGameTests = (mode) => {
         test('盤面と連番モードの記録の選択', testLevelRecordSelection);
         test('クリア時の記録の保存', testCompletionStorage);
         test('バックアップの復元', testRestoreBackup);
+        test('読み込み失敗時の元データの保護と復元後の保存再開', testLoadRecovery);
         test('復元時のストレージ書き込み失敗', testRestoreStorageFailure);
       });
       describe('ソルバーの探索と解答手順', () => {
@@ -599,6 +600,62 @@ const registerGameTests = (mode) => {
     const records = { steps: { [key]: '' }, shapes: { [key]: { '#': '' } } };
     assert.equal(savedata.restoreBackupData(records), true);
     assert.deepEqual(savedata.getBackupData(), { version: 1, lang: 'en', ...records });
+  }
+
+  function testLoadRecovery() {
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const vm = require('node:vm');
+    const source = fs.readFileSync(require.resolve('./class-savedata.js'), 'utf8');
+    const level = new app.Level({ levelObj: require('./levels-line.js')[1] });
+    function load(localStorage) {
+      const window = { app: { Level: app.Level } };
+      vm.runInNewContext(source, { window, localStorage });
+      return window.app.savedata;
+    }
+
+    for (const raw of ['{', 'null', '[]', '{"steps":null}', '{"version":3}', '{"shapes":{"a":{"#":-1}}}']) {
+      let stored = raw;
+      const storage = {
+        getItem: () => stored,
+        setItem: (_key, value) => {
+          stored = value;
+        },
+      };
+      const savedata = load(storage);
+      assert.equal(savedata.loadFailed, true);
+      savedata.saveLang('ja');
+      savedata.saveCompletion(level, '#', '1121');
+      assert.equal(savedata.getHighestScore(level), 4);
+      assert.equal(stored, raw);
+      assert.equal(savedata.restoreBackupData({ steps: [] }), false);
+      assert.equal(savedata.loadFailed, true);
+      const backup = { lang: 'en', steps: {}, shapes: {} };
+      const write = storage.setItem;
+      storage.setItem = () => {
+        throw new Error('Storage full');
+      };
+      assert.throws(() => savedata.restoreBackupData(backup), /Storage full/);
+      assert.equal(savedata.loadFailed, true);
+      assert.equal(stored, raw);
+      storage.setItem = write;
+      assert.ok(savedata.restoreBackupData(backup));
+      assert.equal(savedata.loadFailed, false);
+      assert.deepEqual(JSON.parse(stored), { ...backup, version: 1 });
+      savedata.saveCompletion(level, '#', '1121');
+      assert.equal(load(storage).getHighestScore(level), 4);
+    }
+
+    const unavailable = load({
+      getItem() {
+        throw new Error('Storage unavailable');
+      },
+    });
+    assert.equal(unavailable.loadFailed, true);
+    unavailable.saveLang('en');
+    const legacy = load({ getItem: () => '{"version":2,"steps":{"level":12}}' });
+    assert.equal(legacy.loadFailed, false);
+    assert.deepEqual(JSON.parse(JSON.stringify(legacy.getBackupData())), { version: 1, steps: { level: 12 }, shapes: {} });
   }
 
   function testRestoreStorageFailure() {

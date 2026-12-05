@@ -9,6 +9,7 @@
   const elems = new app.Elems({
     viewport: 'viewport',
     header: 'header',
+    saveLoadWarning: 'save-load-warning',
     footer: 'footer',
     top: 'top',
 

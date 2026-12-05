@@ -733,6 +733,7 @@
         [
           //
           elems.header,
+          elems.saveLoadWarning,
           elems.level.widget,
           elems.controller.widget,
           elems.edit.widget,
@@ -912,7 +913,7 @@
     if (id_ === 1 && common.levelNum === null) {
       // 通常モードのレベル1をロード時、レベル1を未クリアのときはヘルプ画面を表示する。
       const playerScore = app.savedata.getHighestScore(common.level);
-      if (playerScore === null) {
+      if (playerScore === null && !app.savedata.loadFailed) {
         app.dialog.help.show(false);
       }
     }
@@ -1269,6 +1270,7 @@
   }
 
   function initLang() {
+    elems.saveLoadWarning.classList.toggle('hide', !app.savedata.loadFailed);
     let lang = app.savedata.getLang();
     if (lang === undefined) {
       const userLang = window.navigator.language;
@@ -1281,7 +1283,7 @@
           lang = 'en';
       }
       app.savedata.saveLang(lang);
-      app.dialog.help.show(false);
+      if (!app.savedata.loadFailed) app.dialog.help.show(false);
     }
     common.applyLangAll(lang);
   }

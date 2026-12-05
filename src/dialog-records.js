@@ -178,6 +178,7 @@
     }
 
     try {
+      app.common.hideElem(elems.saveLoadWarning);
       app.common.applyLangAll(app.savedata.getLang());
       app.common.updateTitleSeqModeButton();
       updateTable();

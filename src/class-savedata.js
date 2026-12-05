@@ -54,9 +54,23 @@
   }
 
   class Savedata {
+    loadFailed = false;
+
     constructor() {
-      this.data = null;
-      this.#load();
+      this.data = { version: 1, steps: {}, shapes: {} };
+      if (!isBrowser) return;
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw === null) return;
+        const stored = JSON.parse(raw);
+        // 旧形式では version・steps・shapes が省略されていることがあります。
+        const data = { ...this.data, ...stored };
+        if (!isObject(stored) || !isValidBackup(data)) throw new Error('Invalid save data');
+        this.data = { ...data, version: 1 };
+      } catch (error) {
+        this.loadFailed = true;
+        console.warn('Could not load saved records', error);
+      }
     }
 
     getBackupData() {
@@ -76,32 +90,15 @@
       const restored = { ...data, version: 1 };
       if (restored.lang === undefined && this.data.lang !== undefined) restored.lang = this.data.lang;
       // 保存に失敗したときは、プレイ中の記録も元のままにします。
-      this.#save(restored);
+      this.#save(restored, { restore: true });
+      this.loadFailed = false;
       this.data = restored;
       return true;
     }
 
-    #load() {
-      if (isBrowser) {
-        this.data = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
-      }
-
-      if (this.data === null) {
-        this.data = {};
-      }
-      if (this.data.version === undefined || this.data.version === 2) {
-        this.data.version = 1;
-      }
-      if (this.data.steps === undefined) {
-        this.data.steps = {};
-      }
-      if (this.data.shapes === undefined) {
-        this.data.shapes = {};
-      }
-    }
-
-    #save(data = this.data) {
-      if (!isBrowser) return;
+    #save(data = this.data, { restore = false } = {}) {
+      // 読み込めなかった元データは、明示的に復元するまで上書きしません。
+      if (!isBrowser || (this.loadFailed && !restore)) return;
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
     }
 
