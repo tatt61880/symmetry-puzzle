@@ -344,7 +344,9 @@
             const completedFlag = level.isCompleted();
             if (completedFlag) {
               const steps = [dir];
-              for (let node = parent; node !== 0; node = parents[node]) steps.push(moves[node]);
+              for (let node = parent; node !== 0; node = parents[node]) {
+                steps.push(moves[node]);
+              }
               const replayStr = prefixStep + steps.reverse().join('');
               if (options.all) {
                 solutionNum++;

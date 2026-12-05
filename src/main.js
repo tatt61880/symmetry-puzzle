@@ -1115,7 +1115,9 @@
       app.sound.playBump();
       const warning = elems.main.svg.querySelector('.split-block-warning');
       if (warning) {
-        for (const animation of warning.getAnimations()) animation.cancel();
+        for (const animation of warning.getAnimations()) {
+          animation.cancel();
+        }
         const fill = app.colors[app.states.shape].error;
         warning.animate(
           [
@@ -1947,7 +1949,9 @@
     function playNext() {
       if (!common.isShownElem(title) || document.hidden || !motion.matches || document.querySelector('dialog[open]')) return;
       // 通常・連番の非表示の行と、解放前の切替ボタンは飛ばします。
-      while (next < icons.length && !icons[next].getClientRects().length) next++;
+      while (next < icons.length && !icons[next].getClientRects().length) {
+        next++;
+      }
       playing = icons[next];
       if (playing) playing.classList.add(playing.dataset.titleAnimation);
     }
@@ -1970,8 +1974,12 @@
         waitForIdle();
       }
     });
-    for (const elem of [title, elems.title.buttonNormalsTr]) observer.observe(elem, { attributes: true, attributeFilter: ['class'] });
-    for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    for (const elem of [title, elems.title.buttonNormalsTr]) {
+      observer.observe(elem, { attributes: true, attributeFilter: ['class'] });
+    }
+    for (const dialog of document.querySelectorAll('dialog')) {
+      observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    }
     document.addEventListener('pointerdown', stop, true);
     document.addEventListener('pointerup', waitForIdle, true);
     document.addEventListener('pointercancel', waitForIdle, true);
@@ -2839,7 +2847,9 @@
         ? [elems.auto.widget, elems.main.div, board].map((elem) => ({ elem, bounds: elem.getBoundingClientRect() }))
         : [];
     if (modeChanged) {
-      for (const animation of autoLayoutAnimations) animation.cancel();
+      for (const animation of autoLayoutAnimations) {
+        animation.cancel();
+      }
       autoLayoutAnimations = [];
     }
     elems.auto.widget.inert = !isAutoMode;
@@ -2893,7 +2903,9 @@
     window.addEventListener('pagehide', releasePlaybackWakeLock);
     window.addEventListener('pageshow', updatePlaybackWakeLock);
     const observer = new MutationObserver(updatePlaybackWakeLock);
-    for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog, { attributeFilter: ['open'] });
+    for (const dialog of document.querySelectorAll('dialog')) {
+      observer.observe(dialog, { attributeFilter: ['open'] });
+    }
   }
 
   async function updatePlaybackWakeLock() {

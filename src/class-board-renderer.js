@@ -109,7 +109,9 @@
           { duration: sweepDuration, delay, fill: 'backwards' }
         ).startTime = startTime;
 
-        for (const to of fromCenter ? [0, 100] : [100 - from]) sweep(arc, from, to, delay);
+        for (const to of fromCenter ? [0, 100] : [100 - from]) {
+          sweep(arc, from, to, delay);
+        }
       }
 
       function sweep(arc, from, to, delay) {
@@ -748,7 +750,9 @@
                 startTime ??= now;
                 const progress = Math.min(1, (now - startTime) / app.common.MOVE_INTERVAL_MSEC);
                 const currentRadii = radii.map((r, i) => startRadii[i] + (r - startRadii[i]) * progress);
-                for (const { path, createD } of outlines) path.setAttribute('d', createD(currentRadii));
+                for (const { path, createD } of outlines) {
+                  path.setAttribute('d', createD(currentRadii));
+                }
                 if (progress < 1) requestAnimationFrame(updateOutline);
               });
             }

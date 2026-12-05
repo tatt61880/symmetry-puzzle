@@ -22,7 +22,9 @@ async function runInChrome(t, scenario) {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (req.method === 'POST' && pathname === '/result') {
       let body = '';
-      for await (const chunk of req) body += chunk;
+      for await (const chunk of req) {
+        body += chunk;
+      }
       res.writeHead(204).end();
       server.emit('result', body);
       return;

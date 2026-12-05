@@ -173,12 +173,12 @@
 
     getHighestScore(level, seqNum = null) {
       const key = this.#getLevelKey(level, seqNum);
-      return getRecordSteps(this.data.steps[key]) ?? this.#getMinStepsinShapes(key);
+      return getRecordSteps(this.data.steps[key]) ?? this.#getMinStepsInShapes(key);
     }
 
     getHighestScoreForSeqMode(num, mode) {
       const key = this.#getSeqModeKey(num, mode);
-      return this.#getMinStepsinShapes(key);
+      return this.#getMinStepsInShapes(key);
     }
 
     getUnsolvedMinNum(checkMode) {
@@ -199,7 +199,7 @@
       return `mode=${mode}&num=${num}`;
     }
 
-    #getMinStepsinShapes(key) {
+    #getMinStepsInShapes(key) {
       let best = null;
       for (const record of Object.values(this.data.shapes[key] ?? {})) {
         const steps = getRecordSteps(record);

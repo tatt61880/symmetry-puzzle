@@ -54,7 +54,9 @@
     const lerp = (a, b, t) => a + (b - a) * t;
 
     // 念のため中身は空にしておく
-    while (gConfetti.firstChild) gConfetti.removeChild(gConfetti.firstChild);
+    while (gConfetti.firstChild) {
+      gConfetti.removeChild(gConfetti.firstChild);
+    }
     gConfetti.setAttribute('pointer-events', 'none');
 
     const render = (p, seconds) => {

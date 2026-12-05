@@ -94,7 +94,9 @@
 
   function show(sound = true) {
     const smallJumpFlag = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    for (const redraw of redrawBlocks) redraw(smallJumpFlag);
+    for (const redraw of redrawBlocks) {
+      redraw(smallJumpFlag);
+    }
 
     const input = tabs.find((tab) => tab.mode === app.common.checkMode)?.input ?? help.tabApp;
     input.checked = true;

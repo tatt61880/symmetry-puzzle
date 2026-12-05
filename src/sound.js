@@ -168,7 +168,7 @@
       setTimeout(() => {
         try {
           bumpGain.disconnect();
-        } catch (_) {}
+        } catch {}
       }, 200);
     }
 
@@ -320,13 +320,13 @@
       setTimeout(() => {
         try {
           delay.disconnect();
-        } catch (_) {}
+        } catch {}
         try {
           fb.disconnect();
-        } catch (_) {}
+        } catch {}
         try {
           mix.disconnect();
-        } catch (_) {}
+        } catch {}
       }, 750);
     }
 
@@ -585,7 +585,7 @@
     function disconnect(node) {
       try {
         node.disconnect();
-      } catch (_) {
+      } catch {
         // 既に閉じられた AudioContext の後片付けも許容します。
       }
     }
@@ -677,7 +677,9 @@
       const voice = { sources, nodes, start, end };
       s.voices.add(voice);
       sources[0].onended = () => {
-        for (const node of nodes) disconnect(node);
+        for (const node of nodes) {
+          disconnect(node);
+        }
         s.voices.delete(voice);
       };
       for (const source of sources) {
@@ -826,15 +828,19 @@
         for (const source of voice.sources) {
           try {
             source.stop();
-          } catch (_) {
+          } catch {
             // 既に終了済みの音源は無視します。
           }
           source.onended = null;
         }
-        for (const node of voice.nodes) disconnect(node);
+        for (const node of voice.nodes) {
+          disconnect(node);
+        }
       }
       s.voices.clear();
-      for (const node of s.nodes) disconnect(node);
+      for (const node of s.nodes) {
+        disconnect(node);
+      }
       retired.delete(s);
     }
 
@@ -854,7 +860,7 @@
         for (const source of voice.sources) {
           try {
             source.stop(end);
-          } catch (_) {
+          } catch {
             // 終了と停止要求の競合を許容します。
           }
         }
@@ -963,7 +969,9 @@
       clearTimer();
       if (session) destroySession(session);
       session = null;
-      for (const old of retired) destroySession(old);
+      for (const old of retired) {
+        destroySession(old);
+      }
       disconnect(comp);
       disconnect(volume);
       disposed = true;
@@ -1024,7 +1032,7 @@
         // 途中位置からの復帰用（別画面/バックグラウンドから戻るとき）
         try {
           bgm && bgm.setCursorStep && bgm.setCursorStep(bgmCursorStep);
-        } catch (_) {}
+        } catch {}
 
         // 状態が落ちたら次のユーザー操作で復帰できるようにする
         audioCtx.onstatechange = () => {
@@ -1039,7 +1047,7 @@
       if (bgm && typeof bgm.dispose === 'function') bgm.dispose();
       try {
         if (master) master.disconnect();
-      } catch (_) {}
+      } catch {}
       master = null;
       sfx = null;
       bgm = null;
@@ -1048,7 +1056,7 @@
         try {
           // close は Promise ですが await 不要（失敗しても握りつぶす）
           audioCtx.close?.();
-        } catch (_) {}
+        } catch {}
       }
       audioCtx = null;
     }
@@ -1072,12 +1080,12 @@
         setTimeout(() => {
           try {
             src.disconnect();
-          } catch (_) {}
+          } catch {}
           try {
             g.disconnect();
-          } catch (_) {}
+          } catch {}
         }, 50);
-      } catch (_) {}
+      } catch {}
     }
 
     async function resumeWithTimeout(ms) {
@@ -1085,7 +1093,7 @@
       if (audioCtx.state === 'running') return true;
       try {
         await Promise.race([audioCtx.resume(), new Promise((resolve) => setTimeout(resolve, ms))]);
-      } catch (_) {
+      } catch {
         // resume が例外を投げる場合は false 扱い
         return false;
       }
@@ -1154,7 +1162,7 @@
           staleAfterBackground = false;
           try {
             teardownContext();
-          } catch (_) {}
+          } catch {}
         }
 
         const shouldStartBgm = bgmWasPlaying;
@@ -1166,11 +1174,11 @@
           if (shouldStartBgm && bgm && audioCtx && audioCtx.state === 'running') {
             try {
               bgm.stop && bgm.stop();
-            } catch (_) {}
+            } catch {}
             bgm.start(bgmVolume, false);
             bgmWasPlaying = true;
           }
-        } catch (_) {
+        } catch {
           // 失敗したら次の操作で再チャレンジ
           installUnlockHook();
         }
@@ -1196,7 +1204,7 @@
               bgm.stop && bgm.stop();
               bgmCursorStep = 0;
             }
-          } catch (_) {}
+          } catch {}
           return;
         }
 
@@ -1215,7 +1223,7 @@
             bgm.stop && bgm.stop();
             bgmCursorStep = 0;
           }
-        } catch (_) {}
+        } catch {}
       });
 
       window.addEventListener('pageshow', () => {
@@ -1302,7 +1310,7 @@
       // 明示的に開始する場合は先頭から
       try {
         bgm.setCursorStep?.(0);
-      } catch (_) {}
+      } catch {}
       bgmCursorStep = 0;
 
       bgm.start(bgmVolume);
@@ -1314,14 +1322,14 @@
         if (bgm.isPlaying && bgm.isPlaying()) bgmWasPlaying = true;
         bgm.pause?.();
         bgmCursorStep = bgm.getCursorStep?.() ?? bgmCursorStep;
-      } catch (_) {}
+      } catch {}
     }
 
     function resumeBgm() {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !bgm) return;
       try {
         bgm.setCursorStep?.(bgmCursorStep);
-      } catch (_) {}
+      } catch {}
       if (bgm.resume) {
         bgm.resume(bgmVolume);
       } else {

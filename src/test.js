@@ -225,7 +225,9 @@ const registerGameTests = (mode) => {
         const independent = new app.Level({ levelObj: obj, checkMode });
         const original = new app.Level({ levelObj: numbered(obj), checkMode });
         const replay = solutions[digit - 1];
-        for (const dir of replay) step(independent, original, Number(dir));
+        for (const dir of replay) {
+          step(independent, original, Number(dir));
+        }
         assert.ok(independent.isCompleted());
         const savedata = new Savedata();
         savedata.saveSteps(original, replay, digit);
@@ -270,7 +272,9 @@ const registerGameTests = (mode) => {
     const mixed = { w: 6, h: 3, s: 'ss1-001-00aa', independent: true };
     const mixedLevel = new app.Level({ levelObj: mixed });
     const mixedOriginal = new app.Level({ levelObj: numbered(mixed) });
-    for (const dir of '11223300112233') step(mixedLevel, mixedOriginal, Number(dir));
+    for (const dir of '11223300112233') {
+      step(mixedLevel, mixedOriginal, Number(dir));
+    }
 
     const history = new UndoInfo();
     history.pushData(level.getCurrentLevelObj());
@@ -356,8 +360,12 @@ const registerGameTests = (mode) => {
     ]) {
       const history = new UndoInfo();
       history.pushData({ dir: null });
-      for (const dir of directions) history.pushData({ dir });
-      while (history.getIndex() > target) history.undo();
+      for (const dir of directions) {
+        history.pushData({ dir });
+      }
+      while (history.getIndex() > target) {
+        history.undo();
+      }
       const snapshot = history.seekReplayPrefix(replay, target);
       assert.equal(history.getIndex(), expected);
       assert.equal(snapshot, history.undoArray[expected]);
@@ -552,7 +560,9 @@ const registerGameTests = (mode) => {
     }
 
     checkArrow(4, 0, 2);
-    for (let i = 0; i < 4; i++) assert.ok(level.move(1, 0));
+    for (let i = 0; i < 4; i++) {
+      assert.ok(level.move(1, 0));
+    }
     assert.ok(level.move(0, 1)); // 小さいブロックを隅に押します。
     checkArrow(1, 1, 1);
 
@@ -760,7 +770,9 @@ const registerGameTests = (mode) => {
         for (let rotateNum = 0; rotateNum < 4; rotateNum++) {
           const level = new app.Level({ levelObj, checkMode, mirrorFlag, rotateNum });
           const replay = app.Level.transformReplay(solution, mirrorFlag, rotateNum);
-          for (const dir of replay) assert.ok(level.move(dx[dir], dy[dir]));
+          for (const dir of replay) {
+            assert.ok(level.move(dx[dir], dy[dir]));
+          }
           assert.ok(level.isCompleted());
           views.push({ level, replay, shapeStr: level.getTargetShapeForSavedata() });
         }

@@ -271,7 +271,9 @@
       if (replay === undefined) return undefined;
       let result = replay;
       if (mirrorFlag) result = mapDirections(result, (dir) => (4 - dir) % 4);
-      for (let i = 0; i < rotateNum; i++) result = mapDirections(result, (dir) => (dir + 1) % 4);
+      for (let i = 0; i < rotateNum; i++) {
+        result = mapDirections(result, (dir) => (dir + 1) % 4);
+      }
       return result;
 
       function mapDirections(steps, transform) {
@@ -329,11 +331,15 @@
           entries.length = offset;
           if (wide) return JSON.stringify(entries);
           let key = '';
-          for (let i = 0; i < entries.length; i += 4096) key += String.fromCharCode(...entries.slice(i, i + 4096));
+          for (let i = 0; i < entries.length; i += 4096) {
+            key += String.fromCharCode(...entries.slice(i, i + 4096));
+          }
           return key;
         },
         restore(key) {
-          for (const { row, x } of cells) row[x] = app.states.none;
+          for (const { row, x } of cells) {
+            row[x] = app.states.none;
+          }
           const values = wide ? JSON.parse(key) : null;
           const length = wide ? values.length : key.length;
           for (let i = 0; i < length; i += 2) {
@@ -884,7 +890,9 @@
     #resetMoveFlags(holdBumpFace = false) {
       this.#pushingUsers.clear();
       if (!holdBumpFace) this.#bumpDirections.clear();
-      for (const row of this.#moveFlags) row.fill(false);
+      for (const row of this.#moveFlags) {
+        row.fill(false);
+      }
     }
 
     #updateMoveFlags(dx, dy, userMax) {
@@ -954,7 +962,9 @@
             if (moving.has(y * this.#width + x)) return;
             const state = this.#states[y][x];
             const cells = groups.get(state) ?? [{ x, y }];
-            for (const cell of cells) moving.set(cell.y * this.#width + cell.x, cell);
+            for (const cell of cells) {
+              moving.set(cell.y * this.#width + cell.x, cell);
+            }
             pending.push(cells);
           };
           const first = groups.get(i)[0];
@@ -1287,11 +1297,15 @@
       for (let y = this.#yMin; y < this.#yMax; ++y) {
         const row = this.#states[y];
         let left = this.#xMin;
-        while (left < this.#xMax && !isX(row[left])) ++left;
+        while (left < this.#xMax && !isX(row[left])) {
+          ++left;
+        }
         if (left === this.#xMax) continue;
 
         let right = this.#xMax - 1;
-        while (right > left && !isX(row[right])) --right;
+        while (right > left && !isX(row[right])) {
+          --right;
+        }
         minX = Math.min(minX, left);
         maxX = Math.max(maxX, right);
         minY = Math.min(minY, y);

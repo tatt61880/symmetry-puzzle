@@ -68,10 +68,14 @@ function addSubsetDescription(font) {
 async function main() {
   const { decodeHTML } = await import('entities');
   const characters = new Set();
-  for (let n = 0x20; n <= 0x7e; n++) characters.add(String.fromCodePoint(n));
+  for (let n = 0x20; n <= 0x7e; n++) {
+    characters.add(String.fromCodePoint(n));
+  }
   for (const file of fs.globSync(['index.html', 'src/*.js', 'css/*.css'], { cwd: root })) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
-    for (const character of decodeHTML(source)) characters.add(character);
+    for (const character of decodeHTML(source)) {
+      characters.add(character);
+    }
   }
   const text = [...characters].sort().join('');
   const inputsHash = createHash('sha256')
