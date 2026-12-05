@@ -1195,6 +1195,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(#main-svg, #replay-svg) .animation-jump-small,
   .animation-congratulations,
   .animation-new-record,
   .animation-new-record-crown {
@@ -1217,6 +1218,13 @@
 }
 
 /* icon animation */
+@media (prefers-reduced-motion: reduce) {
+  .icon-animation-button > * {
+    /* 明示的に押したときだけ再生します。 */
+    animation-play-state: paused;
+  }
+}
+
 .sound-toggle {
   & > svg {
     transform: scaleY(1);

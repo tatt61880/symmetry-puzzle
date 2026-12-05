@@ -1158,6 +1158,7 @@
   }
 
   function animateIcons() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (elems.help.dialog.open) return; // ダイアログ表示中にアニメーションするとSafariで画面がちらつく問題があるため。
 
     addAnimationClass(elems.iconTitle, 'animation-icon-title');

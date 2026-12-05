@@ -352,11 +352,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .icon-animation-button > * {
-      /* 明示的に押したときだけ再生します。 */
-      animation-play-state: paused;
-    }
-
     input:checked + .tab > svg,
     .share-button-div svg {
       animation-name: none;
