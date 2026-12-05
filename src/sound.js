@@ -468,7 +468,9 @@
     const pitches = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
     function midi(note) {
       const match = /^([A-G])([#b]?)([0-8])$/.exec(note);
-      if (!match) throw new Error(`Invalid BGM note: ${note}`);
+      if (!match) {
+        throw new Error(`Invalid BGM note: ${note}`);
+      }
       const accidental = match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0;
       return (Number(match[3]) + 1) * 12 + pitches[match[1]] + accidental;
     }
@@ -543,7 +545,9 @@
         if (note !== 'R') events[pos].push({ note: midi(note), beats });
         pos += beats * 2;
       }
-      if (pos !== 8) throw new Error(`BGM bar ${barIndex + 1} must have four beats`);
+      if (pos !== 8) {
+        throw new Error(`BGM bar ${barIndex + 1} must have four beats`);
+      }
       return { chord: chords[name], events };
     });
     const length = bars.length * 8;

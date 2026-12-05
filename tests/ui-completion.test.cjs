@@ -76,7 +76,9 @@ async function runInChrome(t, scenario) {
       }),
     ]);
     const result = JSON.parse(body);
-    if (result.error) throw new Error(result.error);
+    if (result.error) {
+      throw new Error(result.error);
+    }
     return result;
   } finally {
     child.kill();

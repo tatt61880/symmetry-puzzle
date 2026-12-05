@@ -37,12 +37,16 @@ async function run() {
     const deadline = performance.now() + 5000;
     press(key);
     while (app.common.level.getS() === previous) {
-      if (performance.now() >= deadline) throw new Error(`移動できませんでした: ${key}`);
+      if (performance.now() >= deadline) {
+        throw new Error(`移動できませんでした: ${key}`);
+      }
       await wait(30);
       press(key);
     }
   }
-  if (!app.common.level.isCompleted()) throw new Error('線対称1が4手で完成していません');
+  if (!app.common.level.isCompleted()) {
+    throw new Error('線対称1が4手で完成していません');
+  }
 
   if (saveFailure) {
     const warning = doc.getElementById('completion-save-warning');
@@ -57,14 +61,18 @@ async function run() {
       !next.contains(centerElement(next)) ||
       Number(game.getComputedStyle(next).opacity) <= 0.5
     ) {
-      if (performance.now() >= deadline) throw new Error('保存失敗の通知または次のレベルへ進むボタンが表示されません');
+      if (performance.now() >= deadline) {
+        throw new Error('保存失敗の通知または次のレベルへ進むボタンが表示されません');
+      }
       await wait(30);
     }
     const controls = doc.getElementById('controller-widget');
     const footer = doc.querySelector('footer');
     const controlsTop = controls.getBoundingClientRect().top;
     const footerBottom = footer.getBoundingClientRect().bottom;
-    if (Math.abs(warning.getBoundingClientRect().bottom - controlsTop) > 1) throw new Error('保存失敗の通知が操作欄の上端に接していません');
+    if (Math.abs(warning.getBoundingClientRect().bottom - controlsTop) > 1) {
+      throw new Error('保存失敗の通知が操作欄の上端に接していません');
+    }
     warning.classList.add('hide');
     if (controls.getBoundingClientRect().top !== controlsTop || footer.getBoundingClientRect().bottom !== footerBottom) {
       throw new Error('保存失敗の通知によって操作欄またはフッターが移動しました');

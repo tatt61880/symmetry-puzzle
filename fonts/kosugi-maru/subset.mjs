@@ -35,9 +35,13 @@ async function sourceFont() {
 
   console.log('Downloading Kosugi Maru...');
   const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`Could not download Kosugi Maru (HTTP ${response.status}).`);
+  if (!response.ok) {
+    throw new Error(`Could not download Kosugi Maru (HTTP ${response.status}).`);
+  }
   const data = Buffer.from(await response.arrayBuffer());
-  if (sha256(data) !== sourceHash) throw new Error('Downloaded font does not match the expected SHA-256.');
+  if (sha256(data) !== sourceHash) {
+    throw new Error('Downloaded font does not match the expected SHA-256.');
+  }
   fs.mkdirSync(cacheDir, { recursive: true });
   replaceFile(cache, data);
   return data;

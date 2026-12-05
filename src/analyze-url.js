@@ -53,7 +53,9 @@
           res.levelObj.s = paramVal;
           break;
         case 'independent':
-          if (paramVal !== 'target') throw new RangeError('Invalid independent value. Use independent=target.');
+          if (paramVal !== 'target') {
+            throw new RangeError('Invalid independent value. Use independent=target.');
+          }
           res.levelObj.independent = true;
           break;
         case 'axis':

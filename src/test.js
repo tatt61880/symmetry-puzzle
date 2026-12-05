@@ -387,7 +387,9 @@ const registerGameTests = (mode) => {
         throw new Error(`Duplicate level: ${key}`);
       }
       levelSet.add(key);
-      if (!testLevel(levelId, levelObj)) throw new Error(`Level ${levelId} failed`);
+      if (!testLevel(levelId, levelObj)) {
+        throw new Error(`Level ${levelId} failed`);
+      }
     }
   }
 

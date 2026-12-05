@@ -16,7 +16,9 @@
 
   function createLevel(value) {
     const num = parseNumber(value);
-    if (typeof num !== 'bigint' || num === 0n) throw new RangeError('Expected a nonzero sequence number.');
+    if (typeof num !== 'bigint' || num === 0n) {
+      throw new RangeError('Expected a nonzero sequence number.');
+    }
     const digits = String(num);
     const rows = digitRows.map((row) => {
       let result = '0';

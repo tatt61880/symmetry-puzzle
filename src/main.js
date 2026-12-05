@@ -230,7 +230,9 @@
 
   function parseClipboardLevel(text) {
     const start = text.indexOf('{');
-    if (start < 0) throw new SyntaxError('盤面のオブジェクトがありません。');
+    if (start < 0) {
+      throw new SyntaxError('盤面のオブジェクトがありません。');
+    }
 
     // 文字列とコメントをひとまとまりにし、説明文に含まれる括弧やカンマはそのまま扱います。
     const tokens = text.slice(start).match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[\w$]+|[^\s]/g);
@@ -268,7 +270,9 @@
       return JSON.parse(parts.join(''));
     } catch (error) {
       // 組み込み面のヒントには map やスプレッド構文もあるため、該当面の登録済みデータを使います。
-      if (hintEnd === undefined) throw error;
+      if (hintEnd === undefined) {
+        throw error;
+      }
       parts.splice(hintStart, hintEnd - hintStart, 'null');
       const levelObj = JSON.parse(parts.join(''));
       delete levelObj.hint;
@@ -1332,7 +1336,9 @@
       queryParams = app.analyzeUrl();
       settings = queryParams.settings;
     } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
       console.warn('Invalid level URL', error);
     }
 

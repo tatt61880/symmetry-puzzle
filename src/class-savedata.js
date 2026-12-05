@@ -73,7 +73,9 @@
         const stored = JSON.parse(raw);
         // 旧形式では version・steps・shapes が省略されていることがあります。
         const data = { ...this.data, ...stored };
-        if (!isObject(stored) || !isValidBackup(data)) throw new Error('Invalid save data');
+        if (!isObject(stored) || !isValidBackup(data)) {
+          throw new Error('Invalid save data');
+        }
         this.data = { ...data, version: 1 };
       } catch (error) {
         this.loadError = 'invalid';
