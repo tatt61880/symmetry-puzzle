@@ -43,8 +43,13 @@
   }
 
   #completion-save-warning {
+    /* 通常の配置位置を基準に、操作欄の上へ重ねます。 */
+    position: absolute;
+    z-index: 1;
+    width: var(--game-width);
     color: #402000;
     background-color: #ffddbb;
+    transform: translateY(-100%);
   }
 
   #edit-widget {

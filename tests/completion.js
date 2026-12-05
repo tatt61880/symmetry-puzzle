@@ -52,10 +52,24 @@ async function run() {
       const { left, top, width, height } = element.getBoundingClientRect();
       return doc.elementFromPoint(left + width / 2, top + height / 2);
     }
-    while (centerElement(warning) !== warning || !next.contains(centerElement(next)) || Number(game.getComputedStyle(next).opacity) <= 0.5) {
+    while (
+      centerElement(warning) !== warning ||
+      !next.contains(centerElement(next)) ||
+      Number(game.getComputedStyle(next).opacity) <= 0.5
+    ) {
       if (performance.now() >= deadline) throw new Error('保存失敗の通知または次のレベルへ進むボタンが表示されません');
       await wait(30);
     }
+    const controls = doc.getElementById('controller-widget');
+    const footer = doc.querySelector('footer');
+    const controlsTop = controls.getBoundingClientRect().top;
+    const footerBottom = footer.getBoundingClientRect().bottom;
+    if (Math.abs(warning.getBoundingClientRect().bottom - controlsTop) > 1) throw new Error('保存失敗の通知が操作欄の上端に接していません');
+    warning.classList.add('hide');
+    if (controls.getBoundingClientRect().top !== controlsTop || footer.getBoundingClientRect().bottom !== footerBottom) {
+      throw new Error('保存失敗の通知によって操作欄またはフッターが移動しました');
+    }
+    warning.classList.remove('hide');
     const completed = !!doc.querySelector('#main-svg .animation-congratulations');
     const score = app.savedata.getHighestScore(app.common.level, app.common.levelNum);
     centerElement(next).dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
