@@ -623,24 +623,24 @@ const registerGameTests = (mode) => {
         },
       };
       const savedata = load(storage);
-      assert.equal(savedata.loadFailed, true);
+      assert.equal(savedata.loadError, 'invalid');
       savedata.saveLang('ja');
       savedata.saveCompletion(level, '#', '1121');
       assert.equal(savedata.getHighestScore(level), 4);
       assert.equal(stored, raw);
       assert.equal(savedata.restoreBackupData({ steps: [] }), false);
-      assert.equal(savedata.loadFailed, true);
+      assert.equal(savedata.loadError, 'invalid');
       const backup = { lang: 'en', steps: {}, shapes: {} };
       const write = storage.setItem;
       storage.setItem = () => {
         throw new Error('Storage full');
       };
       assert.throws(() => savedata.restoreBackupData(backup), /Storage full/);
-      assert.equal(savedata.loadFailed, true);
+      assert.equal(savedata.loadError, 'invalid');
       assert.equal(stored, raw);
       storage.setItem = write;
       assert.ok(savedata.restoreBackupData(backup));
-      assert.equal(savedata.loadFailed, false);
+      assert.equal(savedata.loadError, null);
       assert.deepEqual(JSON.parse(stored), { ...backup, version: 1 });
       savedata.saveCompletion(level, '#', '1121');
       assert.equal(load(storage).getHighestScore(level), 4);
@@ -651,10 +651,10 @@ const registerGameTests = (mode) => {
         throw new Error('Storage unavailable');
       },
     });
-    assert.equal(unavailable.loadFailed, true);
+    assert.equal(unavailable.loadError, 'unavailable');
     unavailable.saveLang('en');
     const legacy = load({ getItem: () => '{"version":2,"steps":{"level":12}}' });
-    assert.equal(legacy.loadFailed, false);
+    assert.equal(legacy.loadError, null);
     assert.deepEqual(JSON.parse(JSON.stringify(legacy.getBackupData())), { version: 1, steps: { level: 12 }, shapes: {} });
   }
 

@@ -54,21 +54,29 @@
   }
 
   class Savedata {
-    loadFailed = false;
+    loadError = null;
 
     constructor() {
       this.data = { version: 1, steps: {}, shapes: {} };
       if (!isBrowser) return;
+      let raw;
       try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw === null) return;
+        raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      } catch (error) {
+        this.loadError = 'unavailable';
+        console.warn('Could not access saved records', error);
+        return;
+      }
+      if (raw === null) return;
+
+      try {
         const stored = JSON.parse(raw);
         // 旧形式では version・steps・shapes が省略されていることがあります。
         const data = { ...this.data, ...stored };
         if (!isObject(stored) || !isValidBackup(data)) throw new Error('Invalid save data');
         this.data = { ...data, version: 1 };
       } catch (error) {
-        this.loadFailed = true;
+        this.loadError = 'invalid';
         console.warn('Could not load saved records', error);
       }
     }
@@ -91,14 +99,14 @@
       if (restored.lang === undefined && this.data.lang !== undefined) restored.lang = this.data.lang;
       // 保存に失敗したときは、プレイ中の記録も元のままにします。
       this.#save(restored, { restore: true });
-      this.loadFailed = false;
+      this.loadError = null;
       this.data = restored;
       return true;
     }
 
     #save(data = this.data, { restore = false } = {}) {
       // 読み込めなかった元データは、明示的に復元するまで上書きしません。
-      if (!isBrowser || (this.loadFailed && !restore)) return;
+      if (!isBrowser || (this.loadError && !restore)) return;
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
     }
 

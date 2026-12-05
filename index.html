@@ -187,9 +187,12 @@
         </g>
       </svg>
     </header>
-    <div id="save-load-warning" class="translatable-toggle hide" role="alert"
-      data-ja="記録を読み込めませんでした。このまま遊べますが、記録は保存されません。"
-      data-en="Your records could not be loaded. You can still play, but your progress will not be saved."></div>
+    <div id="save-load-warning" class="hide" role="alert">
+      <span class="translatable-toggle" data-reason="unavailable" data-ja="現在のブラウザー設定では記録を保存できません。このまま遊ぶことはできます。"
+        data-en="Your current browser settings prevent saving. You can still play."></span>
+      <span class="translatable-toggle" data-reason="invalid" data-ja="記録を読み込めませんでした。このまま遊べますが、記録は保存されません。記録画面でバックアップを復元すると、保存を再開できます。"
+        data-en="Your records could not be loaded. You can still play, but progress will not be saved. Restore a backup from Records to resume saving."></span>
+    </div>
 
     <span id="sound-toggle-label" class="translatable-toggle" data-ja="サウンド" data-en="Sound" hidden></span>
     <template id="sound-toggle-icon">

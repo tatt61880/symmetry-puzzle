@@ -1,19 +1,16 @@
 @charset "UTF-8";
 
+#contents:has(> #title:not(.hide)) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
 #title {
   box-sizing: border-box;
-
-  #title-inner {
-    display: table;
-    width: 100%;
-    height: calc(100svh - 68px);
-    background-color: #f1f8ff;
-  }
-
-  #title-inner-sub {
-    display: table-cell;
-    vertical-align: middle;
-  }
+  flex: 1;
+  align-content: center;
+  background-color: #f1f8ff;
 
   .logo-line-s,
   .logo-point-s,
