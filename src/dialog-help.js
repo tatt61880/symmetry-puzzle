@@ -46,19 +46,19 @@
 
   function initBlockExamples(selector, char, checkMode) {
     for (const svg of help.dialog.querySelectorAll(selector)) {
-      const redraw = () => drawBlock(svg, char, checkMode);
+      const redraw = (smallJumpFlag) => drawBlock(svg, char, checkMode, smallJumpFlag);
       redrawBlocks.push(redraw);
       if (char === 's') {
         // スワイプ操作を妨げないよう、指を離したときにもう一度跳ねます。
-        svg.addEventListener('pointerup', redraw);
+        svg.addEventListener('pointerup', () => redraw(true));
       }
     }
   }
 
-  function drawBlock(svg, char, checkMode) {
+  function drawBlock(svg, char, checkMode, smallJumpFlag) {
     const level = new app.Level({ levelObj: { w: 1, h: 1, s: char }, checkMode });
     const blockSize = 32;
-    const g = level.createSvgG({ blockSize, smallJumpFlag: true, drawBackground: false, x0: 1, y0: 1, width: 1, height: 1 });
+    const g = level.createSvgG({ blockSize, smallJumpFlag, drawBackground: false, x0: 1, y0: 1, width: 1, height: 1 });
     const marginTop = blockSize / 4;
     g.setAttribute('transform', `translate(0, ${marginTop})`);
     svg.setAttribute('width', blockSize);
@@ -93,7 +93,8 @@
   }
 
   function show(sound = true) {
-    for (const redraw of redrawBlocks) redraw();
+    const smallJumpFlag = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    for (const redraw of redrawBlocks) redraw(smallJumpFlag);
 
     const input = tabs.find((tab) => tab.mode === app.common.checkMode)?.input ?? help.tabApp;
     input.checked = true;

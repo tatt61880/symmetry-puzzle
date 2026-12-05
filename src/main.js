@@ -641,7 +641,9 @@
     clearTimeout(redrawTimerId);
 
     animateIcons();
-    addAnimationClass(elems.level.retryArrow, 'rotate-ccw');
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      addAnimationClass(elems.level.retryArrow, 'rotate-ccw');
+    }
 
     app.sound.playStart();
 
@@ -2001,6 +2003,9 @@
         // 停止をスタイルに反映してから、表示時と同じCSSアニメーションを先頭から再生します。
         icon.getAnimations();
         icon.style.removeProperty('animation-name');
+        for (const animation of icon.getAnimations()) {
+          if (animation.playState === 'paused') animation.play();
+        }
       });
     }
   }

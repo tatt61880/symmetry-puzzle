@@ -1194,6 +1194,14 @@
   animation-duration: calc(var(--animation-duration-symmetry) * 4);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animation-congratulations,
+  .animation-new-record,
+  .animation-new-record-crown {
+    animation: none;
+  }
+}
+
 @keyframes animation-new-record-crown {
   0%,
   100% {
@@ -1213,7 +1221,10 @@
   & > svg {
     transform: scaleY(1);
     transform-origin: center;
-    transition: transform 250ms ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 250ms ease;
+    }
   }
 
   &[aria-pressed='true'] > svg {
