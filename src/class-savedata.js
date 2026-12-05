@@ -140,8 +140,12 @@
 
       const record = createRecord(level, replay);
       const data = { ...this.data };
-      if (updateSteps) data.steps = { ...data.steps, [key]: record };
-      if (updateShape) data.shapes = { ...data.shapes, [key]: { ...shapes, [shapeKey]: record } };
+      if (updateSteps) {
+        data.steps = { ...data.steps, [key]: record };
+      }
+      if (updateShape) {
+        data.shapes = { ...data.shapes, [key]: { ...shapes, [shapeKey]: record } };
+      }
       this.#save(data);
       this.data = data;
       return previousShapeRecord === undefined;

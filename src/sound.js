@@ -1031,7 +1031,7 @@
 
         // 途中位置からの復帰用（別画面/バックグラウンドから戻るとき）
         try {
-          bgm && bgm.setCursorStep && bgm.setCursorStep(bgmCursorStep);
+          bgm.setCursorStep(bgmCursorStep);
         } catch {}
 
         // 状態が落ちたら次のユーザー操作で復帰できるようにする
@@ -1044,7 +1044,7 @@
       }
     }
     function teardownContext() {
-      if (bgm && typeof bgm.dispose === 'function') bgm.dispose();
+      bgm?.dispose();
       try {
         if (master) master.disconnect();
       } catch {}
@@ -1173,7 +1173,7 @@
           // BGMを最初から再開（必要な場合のみ）
           if (shouldStartBgm && bgm && audioCtx && audioCtx.state === 'running') {
             try {
-              bgm.stop && bgm.stop();
+              bgm.stop();
             } catch {}
             bgm.start(bgmVolume, false);
             bgmWasPlaying = true;
@@ -1194,17 +1194,20 @@
       if (hooksInstalled) return;
       hooksInstalled = true;
 
-      // 別タブ/別アプリへ：BGMは停止（最初からでOK）
+      // 別タブ/別アプリへ：再生中なら停止し、復帰後は先頭から再開する
+      function handlePageHidden() {
+        staleAfterBackground = true;
+        try {
+          if (!bgm?.isPlaying()) return;
+          bgmWasPlaying = true;
+          bgm.stop();
+          bgmCursorStep = 0;
+        } catch {}
+      }
+
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
-          staleAfterBackground = true;
-          try {
-            if (bgm && bgm.isPlaying && bgm.isPlaying()) {
-              bgmWasPlaying = true; // 戻ったら再開する意思だけ覚える
-              bgm.stop && bgm.stop();
-              bgmCursorStep = 0;
-            }
-          } catch {}
+          handlePageHidden();
           return;
         }
 
@@ -1214,18 +1217,7 @@
         }
       });
       // Safari(iOS)では pagehide/pageshow も拾っておくと安定
-      window.addEventListener('pagehide', () => {
-        staleAfterBackground = true;
-
-        try {
-          if (bgm && bgm.isPlaying && bgm.isPlaying()) {
-            bgmWasPlaying = true;
-            bgm.stop && bgm.stop();
-            bgmCursorStep = 0;
-          }
-        } catch {}
-      });
-
+      window.addEventListener('pagehide', handlePageHidden);
       window.addEventListener('pageshow', () => {
         if (enabled) {
           installUnlockHook();
@@ -1309,7 +1301,7 @@
 
       // 明示的に開始する場合は先頭から
       try {
-        bgm.setCursorStep?.(0);
+        bgm.setCursorStep(0);
       } catch {}
       bgmCursorStep = 0;
 
@@ -1319,22 +1311,20 @@
     function pauseBgm() {
       if (!bgm) return;
       try {
-        if (bgm.isPlaying && bgm.isPlaying()) bgmWasPlaying = true;
-        bgm.pause?.();
-        bgmCursorStep = bgm.getCursorStep?.() ?? bgmCursorStep;
+        if (bgm.isPlaying()) {
+          bgmWasPlaying = true;
+        }
+        bgm.pause();
+        bgmCursorStep = bgm.getCursorStep();
       } catch {}
     }
 
     function resumeBgm() {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !bgm) return;
       try {
-        bgm.setCursorStep?.(bgmCursorStep);
+        bgm.setCursorStep(bgmCursorStep);
       } catch {}
-      if (bgm.resume) {
-        bgm.resume(bgmVolume);
-      } else {
-        bgm.start(bgmVolume, true);
-      }
+      bgm.resume(bgmVolume);
       bgmWasPlaying = true;
     }
     function stopBgm() {
@@ -1361,7 +1351,7 @@
           `state=${audioCtx?.state}\n` +
           `masterGain=${master?.gain?.value}\n` +
           `bgm=${bgm}\n` +
-          `playing=${bgm?.isPlaying?.()}\n` +
+          `playing=${bgm?.isPlaying()}\n` +
           `bgmVol=${bgmVolume}\n`
       );
     }

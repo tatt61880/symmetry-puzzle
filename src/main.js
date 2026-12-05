@@ -658,7 +658,7 @@
     clearTimeout(redrawTimerId);
 
     animateIcons();
-    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (!reducedMotion.matches) {
       addAnimationClass(elems.level.retryArrow, 'rotate-ccw');
     }
 
@@ -890,7 +890,7 @@
     cancelAutoNextLevel();
     clearTimeout(redrawTimerId);
     const id = common.isSeqMode ? app.sequence.parseNumber(id_) : Number(id_);
-    const animate = fade && id !== common.levelId && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const animate = fade && id !== common.levelId && !reducedMotion.matches;
     const previous = animate ? capturePreviousBoard() : null;
     common.levelId = id;
     common.levelNum = null;
@@ -1181,7 +1181,7 @@
   }
 
   function animateIcons() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion.matches) return;
     if (elems.help.dialog.open) return; // ダイアログ表示中にアニメーションするとSafariで画面がちらつく問題があるため。
 
     addAnimationClass(elems.iconTitle, 'animation-icon-title');
@@ -1910,7 +1910,6 @@
     const title = elems.category.title;
     const icons = [...title.querySelectorAll('[data-title-animation]')];
     const upperIcons = title.querySelectorAll('#button-normals-tr svg, #button-seqs-tr svg');
-    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     let next = 0;
     let playing = null;
     let nextAt = 0;
@@ -1927,7 +1926,7 @@
       const now = performance.now();
       // キー入力などがあっても、一巡後の休止は短縮しません。
       nextAt = Math.max(nextAt, now + delay);
-      if (common.isShownElem(title) && !document.hidden && motion.matches) timer = setTimeout(playNext, nextAt - now);
+      if (common.isShownElem(title) && !document.hidden && !reducedMotion.matches) timer = setTimeout(playNext, nextAt - now);
     }
 
     function waitForIdle() {
@@ -1941,13 +1940,13 @@
       nextAt = 0;
       // 表示時は従来どおり、上段の3個だけを同時に動かします。
       for (const icon of upperIcons) {
-        icon.classList.toggle(icon.dataset.titleAnimation, motion.matches && icon.getClientRects().length > 0);
+        icon.classList.toggle(icon.dataset.titleAnimation, !reducedMotion.matches && icon.getClientRects().length > 0);
       }
       schedule(3000);
     }
 
     function playNext() {
-      if (!common.isShownElem(title) || document.hidden || !motion.matches || document.querySelector('dialog[open]')) return;
+      if (!common.isShownElem(title) || document.hidden || reducedMotion.matches || document.querySelector('dialog[open]')) return;
       // 通常・連番の非表示の行と、解放前の切替ボタンは飛ばします。
       while (next < icons.length && !icons[next].getClientRects().length) {
         next++;
@@ -1985,7 +1984,7 @@
     document.addEventListener('pointercancel', waitForIdle, true);
     document.addEventListener('keydown', waitForIdle, true);
     document.addEventListener('visibilitychange', waitForIdle);
-    motion.addEventListener('change', showTitleIcons);
+    reducedMotion.addEventListener('change', showTitleIcons);
     showTitleIcons();
   }
 
@@ -2840,7 +2839,7 @@
     autoSeekPointerId = null;
     settings.autoMode = isAutoMode;
     const modeChanged = elems.controller.playControls.inert !== isAutoMode;
-    const animate = modeChanged && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const animate = modeChanged && !reducedMotion.matches;
     const board = common.isShownElem(elems.main.replaySvg) ? elems.main.replaySvg : elems.main.svg;
     const layout =
       animate && common.isShownElem(elems.category.game)
