@@ -909,12 +909,11 @@
               for (let x = this.#xMin; x < this.#xMax; ++x) {
                 if (this.#states[y][x] !== state) continue;
                 const { dstX, dstY } = this.#getDst(x, y);
-                if (dstX < this.#xMin || this.#xMax <= dstX) continue loop;
-                if (dstY < this.#yMin || this.#yMax <= dstY) continue loop;
-                const dstState = this.#states[dstY][dstX];
+                const dstState = this.isInsideInnerArea(dstX, dstY) ? this.#states[dstY][dstX] : app.states.wall;
                 if (dstState === app.states.none) continue;
 
                 if (dstState < app.states.userMin || userMax < dstState) {
+                  this.#bumpDirections.set(i, { dx, dy });
                   continue loop;
                 } else if (!moveState.has(dstState)) {
                   moveState.add(dstState);

@@ -46,6 +46,7 @@ const registerGameTests = (mode) => {
         test('対称軸の正規化', testAxisNormalization);
         test('鏡映した盤面の回転軸', testMirroredAxis);
         test('90度回転できない軸での操作', testInvalidQuarterTurnAxis);
+        test('一部のキャラだけが軸移動できるときの衝突判定', testPartialAxisMove);
         test('リプレイと操作履歴の先頭手順の照合', testReplayPrefix);
         testWithSolverLogs('各ターゲットを独立して動かす盤面', testIndependentTargets);
         test('独立移動のURLパラメーター', testIndependentUrlParameter);
@@ -815,7 +816,19 @@ const registerGameTests = (mode) => {
       const before = level.getS();
       assert.equal(level.move(0, 0), false);
       assert.equal(level.getS(), before);
+      assert.deepEqual(level.getMoveInfo(3, 3).bump, { dx: 0, dy: 0 });
     }
+  }
+
+  function testPartialAxisMove() {
+    const assert = require('node:assert/strict');
+    const level = new app.Level({ levelObj: { w: 4, h: 2, s: 't-s00x', axis: 'l1-x4' } });
+    assert.ok(level.move(0, 0));
+    assert.equal(level.getS(), '000t-s00x');
+    assert.equal(level.getMoveInfo(4, 1).bump, undefined);
+    assert.deepEqual(level.getMoveInfo(1, 2).bump, { dx: 0, dy: 0 });
+    level.releaseBumpFaces();
+    assert.equal(level.getMoveInfo(1, 2).bump, undefined);
   }
 
   function testInvalidSolverModePreservesBackup() {

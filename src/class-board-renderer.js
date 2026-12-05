@@ -1248,7 +1248,7 @@
             if (isCompleted && !showCharsFlag && !reducedMotion.matches) {
               BoardRenderer.addPlayerSmile(eyeLeft, blockSize);
             }
-            if (move.bump && !showCharsFlag && !reducedMotion.matches) {
+            if (move.bump && !showCharsFlag && (!reducedMotion.matches || (move.bump.dx === 0 && move.bump.dy === 0))) {
               showBumpFace(eyeLeft, eyeRight, this.#heldBumpAnimations);
             }
             if (showPushMotion && !showCharsFlag) gElem.appendChild(createSweatDrop());
@@ -1335,10 +1335,10 @@
       }
 
       function showBumpFace(eyeLeft, eyeRight, heldAnimations) {
-        // 上下の衝突では両目をぎゅっと閉じ、左右ではぶつかった側の目を閉じます。
+        // 軸移動の失敗と上下の衝突では両目を閉じ、左右ではぶつかった側の目を閉じます。
         const { dx, dy } = move.bump;
         const closedEye = 'M .23 .42 L .37 .50 L .23 .58';
-        const otherEye = dy !== 0 ? 'M .77 .42 L .63 .50 L .77 .58' : 'M .63 .52 Q .69 .45 .77 .49';
+        const otherEye = dx === 0 ? 'M .77 .42 L .63 .50 L .77 .58' : 'M .63 .52 Q .69 .45 .77 .49';
         const face = app.svg.createPath({ d: `${closedEye} ${otherEye}`, fill: 'none' });
         const mirror = dx > 0;
         const originX = (mirror ? x + 1 : x) * blockSize;
@@ -1376,30 +1376,22 @@
           fill: color.stroke,
         });
         eyeElem.classList.add('player-eye');
+        eyeElem.setAttribute('transform-origin', `${cx * blockSize} ${cy * blockSize}`);
 
-        // 目の移動アニメーション
-        {
-          const mag = dx + dy === 0 ? 1.2 : 1;
-          const ddx0 = -(dx - prevDx) * blockSize;
-          const ddy0 = -(dy - prevDy) * blockSize;
-          const ddx1 = ddx0 * (1 - mag);
-          const ddy1 = ddy0 * (1 - mag);
-          const translate0 = `translate(${ddx0}px, ${ddy0}px)`;
-          const translate1 = `translate(${ddx1}px, ${ddy1}px)`;
-          const keyframes = [{ transform: `scale(1) ${translate0}`, offset: 0 }];
-          if (showPushMotion) {
-            const squint = `rotate(${pushAngle}deg) scale(1.32, 0.32)`;
-            keyframes.push({ transform: squint, offset: pushSquintOffset }, { transform: squint, offset: 0.7 });
-          } else {
-            keyframes.push({ transform: `scale(${mag}) ${translate1}`, offset: 0.5 });
-          }
-          keyframes.push({ transform: 'scale(1) translate(0px, 0px)', offset: 1 });
-          const options = {
-            duration: app.common.MOVE_INTERVAL_MSEC * (showPushMotion ? 1.5 : 1),
-          };
-
-          eyeElem.setAttribute('transform-origin', `${cx * blockSize} ${cy * blockSize}`);
-          eyeElem.animate(keyframes, options);
+        const from = `translate(${(prevDx - dx) * blockSize}px, ${(prevDy - dy) * blockSize}px)`;
+        if (showPushMotion) {
+          const squint = `rotate(${pushAngle}deg) scale(1.32, 0.32)`;
+          eyeElem.animate(
+            [
+              { transform: from },
+              { transform: squint, offset: pushSquintOffset },
+              { transform: squint, offset: 0.7 },
+              { transform: 'none' },
+            ],
+            app.common.MOVE_INTERVAL_MSEC * 1.5
+          );
+        } else if (prevDx !== dx || prevDy !== dy) {
+          eyeElem.animate([{ transform: from }, { transform: 'none' }], app.common.MOVE_INTERVAL_MSEC / 2);
         }
 
         return eyeElem;

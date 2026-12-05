@@ -7,6 +7,7 @@
 
   const elems = app.elems;
   const common = app.common;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // この値を変更するときは、iOSの省電力モード時の setInterval の動作を確認した上で変更してください。
   // 詳細: https://github.com/tatt61880/symmetry-puzzle/issues/38
@@ -2193,6 +2194,8 @@
       completeCheck();
     } else {
       drawMainSvg(); // 目の向きをリセットするために、描画し直します。
+      app.sound.playBump();
+      if (reducedMotion.matches) return;
 
       if (input.inputDir !== app.Input.DIRS.AXIS) {
         const dx = dxs[input.inputDir];
@@ -2203,7 +2206,6 @@
 
         // 動けないときは盤面を振動させます。
         addAnimationClass(elems.main.svg, 'animation-illegal-move');
-        app.sound.playBump();
       } else {
         const className = (() => {
           switch (common.level.getAxisType()) {
@@ -2231,7 +2233,6 @@
         const { cx, cy } = common.level.getAxisCenter();
         elems.main.svg.style.setProperty('--animation-origin-illegal', `${(blockSize * cx) / 2}px ${(blockSize * cy) / 2}px`);
         addAnimationClass(elems.main.svg, className);
-        app.sound.playBump();
       }
     }
   }
