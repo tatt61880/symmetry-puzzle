@@ -82,6 +82,10 @@
 
         svg {
           transform: scale(0.5);
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition: transform 250ms ease;
+          }
         }
       }
 
@@ -95,7 +99,7 @@
         opacity: 0;
 
         &:checked + .toggle-label > svg {
-          transform: scale(1);
+          transform: scale(-1, 1);
         }
       }
     }
