@@ -585,6 +585,12 @@
 
   function handleDialogKey(e, dialog) {
     if (e.ctrlKey) return;
+    if (dialog === elems.records.dialog && e.key === 'Escape') {
+      // 確認画面のEscは、記録ダイアログの標準の閉じる処理より先に扱います。
+      if (e.repeat) e.preventDefault();
+      else app.dialog.records.cancel(e);
+      return;
+    }
     if (dialog === elems.help.dialog) app.dialog.help.handleKey(e.key);
     else if (dialog === elems.levels.dialog) handleListDialogKey(e, app.dialog.levels);
     else if (dialog === elems.shapes.dialog) handleListDialogKey(e, app.dialog.shapes);
