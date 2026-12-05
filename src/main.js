@@ -1305,15 +1305,22 @@
 
     initViewport();
 
-    const queryParams = app.analyzeUrl();
-    settings = queryParams.settings;
+    let queryParams;
+    try {
+      queryParams = app.analyzeUrl();
+      settings = queryParams.settings;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      console.warn('Invalid level URL', error);
+    }
 
     setInterval(intervalFunc, INPUT_INTERVAL_MSEC);
 
-    const id = queryParams.id;
-    const num = queryParams.num;
-
-    if (id === null && num === null && queryParams.levelObj.s === null) {
+    if (
+      !queryParams ||
+      settings.mode === undefined ||
+      (queryParams.id === null && queryParams.num === null && queryParams.levelObj.s === null)
+    ) {
       gotoTitlePage();
       initLang();
       return;
@@ -1322,6 +1329,7 @@
     updateCheckMode(settings.mode);
     initLang();
 
+    const { id, num } = queryParams;
     if (id !== null) {
       onloadId(id, true, queryParams.replayStr);
     } else if (num !== null) {
