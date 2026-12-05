@@ -29,8 +29,20 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linters
+        run: |
+          npm exec -- eslint eslint.config.js "./src/*.js"
+          npm run htmlhint
+          npm exec -- stylelint "./css/*.css"
+
       - name: Generate UI font
-        run: make font
+        run: npm run font
+
+      - name: Run tests
+        run: npm run test-all
 
       # 配信用に dist を作る（ソースはそのまま）
       - name: Prepare dist
