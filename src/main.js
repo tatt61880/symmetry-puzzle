@@ -2035,6 +2035,17 @@
     elems.records.dialog.addEventListener('cancel', app.dialog.records.cancel); // Escで閉じたとき用。
     elems.records.close.addEventListener('click', app.dialog.records.close);
     elems.records.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
+    for (const button of [elems.records.backup, elems.records.restore]) {
+      const arrow = button.querySelector('.record-file-arrow');
+      // 確認画面やファイル選択が開く前に、押した時点で反転を始めます。
+      button.addEventListener('pointerdown', (event) => {
+        if (event.isPrimary && event.button === 0) arrow.classList.toggle('flipped');
+      });
+      // キーボードなど、ポインターを使わないクリックでも一度だけ反転させます。
+      button.addEventListener('click', (event) => {
+        if (event.detail === 0) arrow.classList.toggle('flipped');
+      });
+    }
     elems.records.backup.addEventListener('click', app.dialog.records.backup);
     elems.records.restore.addEventListener('click', app.dialog.records.restore);
   }

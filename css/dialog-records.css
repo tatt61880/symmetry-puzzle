@@ -89,6 +89,18 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    & .record-file-arrow {
+      transform-origin: center;
+      transform-box: fill-box;
+      transition: transform 200ms ease-in-out;
+
+      &.flipped {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
   & #record-dialog-title {
     font-size: 1.3rem;
     font-weight: normal;
