@@ -1253,21 +1253,21 @@
   #auto-search-icon:not(.hide) {
     --auto-search-cycle: 2.4s;
 
-    .auto-search-hourglass {
+    & .auto-search-hourglass {
       transform-origin: center;
       transform-box: fill-box;
       animation: auto-search-hourglass var(--auto-search-cycle) ease-in-out infinite;
     }
 
-    .auto-search-sand-top {
+    & .auto-search-sand-top {
       animation: auto-search-sand-top var(--auto-search-cycle) linear infinite;
     }
 
-    .auto-search-sand-bottom {
+    & .auto-search-sand-bottom {
       animation: auto-search-sand-bottom var(--auto-search-cycle) linear infinite;
     }
 
-    .auto-search-sand-stream {
+    & .auto-search-sand-stream {
       animation: auto-search-sand-stream var(--auto-search-cycle) linear infinite;
     }
   }
@@ -1431,7 +1431,7 @@
   animation-timing-function: linear;
   animation-fill-mode: none;
 
-  img {
+  & img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1441,11 +1441,11 @@
     backface-visibility: hidden;
   }
 
-  .front {
+  & .front {
     transform: rotateY(0deg);
   }
 
-  .back {
+  & .back {
     transform: rotateY(180deg);
   }
 }

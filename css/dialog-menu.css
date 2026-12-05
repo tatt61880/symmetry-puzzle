@@ -12,25 +12,25 @@
   outline: none;
   border: none;
 
-  #dialog-menu-div {
+  & #dialog-menu-div {
     padding: 5px;
     padding-bottom: 10px;
     background-color: #ddeeff;
   }
 
-  #menu-top {
+  & #menu-top {
     display: flex;
     align-items: center;
 
-    > * {
+    & > * {
       margin: 5px;
     }
 
-    .spacer {
+    & .spacer {
       flex-grow: 1;
     }
 
-    .caption {
+    & .caption {
       font-size: 1.5rem;
       font-weight: normal;
       color: #303080;
@@ -38,7 +38,7 @@
     }
   }
 
-  .svg-button {
+  & .svg-button {
     --svg-button-width: 240px;
     --svg-button-height: 60px;
   }

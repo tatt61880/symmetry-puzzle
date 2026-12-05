@@ -52,7 +52,7 @@ header {
   text-align: left;
   background-color: #ccccff;
 
-  h1 {
+  & h1 {
     margin: 0 0 0 10px;
     font-size: 1.3rem;
     font-weight: normal;
@@ -60,7 +60,7 @@ header {
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  .title-sub {
+  & .title-sub {
     margin-left: 7px;
     font-size: 0.9rem;
     font-weight: normal;
@@ -161,13 +161,13 @@ text {
   background-color: #335577;
   border: 3px solid #113355;
 
-  #console-widget-caption {
+  & #console-widget-caption {
     font-size: 1.3rem;
     font-weight: normal;
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  #console-copy-solver {
+  & #console-copy-solver {
     display: block;
     padding: 4px 10px;
     margin: 6px auto;
@@ -175,12 +175,12 @@ text {
     cursor: pointer;
   }
 
-  #console-image {
+  & #console-image {
     max-width: 100%;
     height: auto;
   }
 
-  #console-log {
+  & #console-log {
     max-height: 320px;
     padding: 0;
     margin: 0;
@@ -208,7 +208,7 @@ text {
     }
   }
 
-  .console-log-text {
+  & .console-log-text {
     flex: 1;
     min-width: 0;
     white-space: pre-wrap;
@@ -217,7 +217,7 @@ text {
     user-select: text;
   }
 
-  .console-log-copy {
+  & .console-log-copy {
     position: relative;
     display: grid;
     flex: none;
@@ -234,7 +234,7 @@ text {
     border-radius: 6px;
   }
 
-  .console-log-copy-label {
+  & .console-log-copy-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -247,13 +247,13 @@ text {
   #contents:has(#game:not(.hide) #console-widget:not(.hide)) {
     width: min(100%, 1000px);
 
-    #game {
+    & #game {
       position: relative;
       width: 100%;
       padding-right: calc(100% - var(--game-width));
     }
 
-    #console-widget {
+    & #console-widget {
       position: absolute;
       inset: 0 0 0 var(--game-width);
       overflow: auto;

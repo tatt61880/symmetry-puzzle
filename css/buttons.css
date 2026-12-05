@@ -35,7 +35,7 @@
   height: 48px;
   margin: 5px;
 
-  svg {
+  & svg {
     width: 40px;
     height: 40px;
     pointer-events: none;
@@ -70,7 +70,7 @@
   border-radius: 15px;
   -webkit-tap-highlight-color: transparent;
 
-  .sound-on {
+  & .sound-on {
     display: none;
   }
 
@@ -79,11 +79,11 @@
     background-color: #e4e4ff;
     border-color: #aaaaff;
 
-    .sound-on {
+    & .sound-on {
       display: inline;
     }
 
-    .sound-off {
+    & .sound-off {
       display: none;
     }
   }
@@ -102,8 +102,8 @@
   outline: none;
 
   /* ボタンとフォーカス枠の寸法を共有し、サイズ変更にも枠を追従させます。 */
-  .svg-button-face,
-  .svg-button-focus {
+  & .svg-button-face,
+  & .svg-button-focus {
     --frame-outset: 0px;
 
     width: calc(var(--svg-button-width) + var(--frame-outset) * 2);
@@ -113,11 +113,11 @@
     rx: calc(var(--svg-button-radius) + var(--frame-outset));
   }
 
-  .svg-button-face {
+  & .svg-button-face {
     stroke-width: var(--svg-button-border-width);
   }
 
-  .svg-button-focus {
+  & .svg-button-focus {
     --frame-outset: calc((var(--svg-button-border-width) + var(--button-focus-width)) / 2 + var(--button-focus-offset));
 
     display: none;

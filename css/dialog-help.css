@@ -14,14 +14,14 @@
   background-color: #f8f8ff;
   border: none;
 
-  #dialog-help-version {
+  & #dialog-help-version {
     margin-left: 10px;
     font-size: 0.9rem;
     font-weight: normal;
     text-shadow: none;
   }
 
-  #dialog-help-div {
+  & #dialog-help-div {
     box-sizing: border-box;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -29,15 +29,15 @@
     padding: 5px;
   }
 
-  #dialog-help-top {
+  & #dialog-help-top {
     display: flex;
     align-items: center;
 
-    > * {
+    & > * {
       margin: 5px;
     }
 
-    .setting-lang-button {
+    & .setting-lang-button {
       width: calc(100% / 4 - 5px);
       height: 48px;
       font-size: 1.2rem;
@@ -73,7 +73,7 @@
     }
   }
 
-  .tab {
+  & .tab {
     box-sizing: border-box;
     display: block;
     height: 58px;
@@ -89,10 +89,10 @@
     border: 4px solid #cccccc;
   }
 
-  .tab-mode {
+  & .tab-mode {
     position: relative;
 
-    > .check-mode {
+    & > .check-mode {
       position: absolute;
       right: 0;
       bottom: calc(100% + 6px);
@@ -104,35 +104,35 @@
     }
   }
 
-  #help-credits {
+  & #help-credits {
     margin: 0 5px 5px;
 
-    #help-show-credits {
+    & #help-show-credits {
       margin-inline-start: 12px;
     }
   }
 
-  .tab-app-content,
-  .tab-mode-content {
+  & .tab-app-content,
+  & .tab-mode-content {
     display: none;
     grid-column: 1 / -1;
     overflow: auto;
     overscroll-behavior: contain;
 
-    .user-block-line,
-    .user-block-point,
-    .user-block-special,
-    .target-block {
+    & .user-block-line,
+    & .user-block-point,
+    & .user-block-special,
+    & .target-block {
       margin: -5px 7px 0;
     }
 
-    .user-block-line,
-    .user-block-point,
-    .user-block-special {
+    & .user-block-line,
+    & .user-block-point,
+    & .user-block-special {
       cursor: pointer;
     }
 
-    .help-mode-title {
+    & .help-mode-title {
       padding: 7px 0;
       margin: 5px;
       font-size: 1.3rem;
@@ -147,7 +147,7 @@
       }
     }
 
-    .help-mode-name {
+    & .help-mode-name {
       margin: 0 12px;
       font-size: 1.1rem;
       font-weight: normal;
@@ -160,25 +160,25 @@
       }
     }
 
-    .icon-animation-button {
+    & .icon-animation-button {
       justify-items: end;
       min-width: 45px;
     }
 
-    .help-mode-plus {
+    & .help-mode-plus {
       font-size: 1rem;
       font-weight: bold;
       color: #333388;
     }
 
-    .help-mode-description {
+    & .help-mode-description {
       min-height: 105px;
       font-size: 1rem;
       font-weight: normal;
       color: #333388;
     }
 
-    .help-mode-condition {
+    & .help-mode-condition {
       font-size: 1.1rem;
       font-weight: normal;
       color: #333388;
@@ -186,9 +186,9 @@
     }
   }
 
-  .tab-mode-content-line,
-  .tab-mode-content-point,
-  .tab-mode-content-special {
+  & .tab-mode-content-line,
+  & .tab-mode-content-point,
+  & .tab-mode-content-special {
     display: none;
   }
 
@@ -199,12 +199,12 @@
     border: 1px solid #dddddd;
   }
 
-  .tab-area {
+  & .tab-area {
     display: grid;
     grid-template: minmax(0, 1fr) auto auto / repeat(4, minmax(0, 1fr));
     height: 100%;
 
-    > hr {
+    & > hr {
       grid-column: 1 / -1;
     }
 
@@ -223,29 +223,29 @@
     }
   }
 
-  .help-mode-creator {
+  & .help-mode-creator {
     margin-left: 5px;
     font-size: 1.1rem;
     font-weight: normal;
     color: #333388;
   }
 
-  .help-mode-tester {
+  & .help-mode-tester {
     margin-top: 4px;
     font-size: 1rem;
     font-weight: normal;
     color: #333388;
   }
 
-  .help-example-caption-svg {
+  & .help-example-caption-svg {
     margin-right: 7px;
   }
 
-  .help-example-caption-valid-text {
+  & .help-example-caption-valid-text {
     color: #336633;
   }
 
-  .help-example-caption-invalid-text {
+  & .help-example-caption-invalid-text {
     color: #883333;
   }
 
@@ -261,45 +261,45 @@
     }
   }
 
-  #help-tab-app + label {
+  & #help-tab-app + label {
     border-radius: 10px;
   }
 
-  #help-tab-line + label {
+  & #help-tab-line + label {
     border-radius: 10px 10px 20px 20px;
   }
 
-  #help-tab-point + label {
+  & #help-tab-point + label {
     border-radius: 10px 20px;
   }
 
-  #help-tab-special + label {
+  & #help-tab-special + label {
     border-radius: 15px;
   }
 
-  .example-valid {
+  & .example-valid {
     --example-border-color: #55aa55;
 
     background: #eeffee;
   }
 
-  .example-invalid {
+  & .example-invalid {
     --example-border-color: #ee5555;
 
     background: #ffeeee;
   }
 
-  .bold {
+  & .bold {
     font-weight: normal;
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  .example-div {
+  & .example-div {
     padding: 8px;
     margin: 10px 5px 5px;
     border: 1px solid var(--example-border-color);
 
-    img {
+    & img {
       height: 81px;
       margin: 0 6px 6px;
       vertical-align: top;
@@ -307,32 +307,32 @@
     }
   }
 
-  .image-example-valid-1 {
+  & .image-example-valid-1 {
     width: 69px;
   }
 
-  .image-example-valid-2,
-  .image-example-invalid-1,
-  .image-example-invalid-2 {
+  & .image-example-valid-2,
+  & .image-example-invalid-1,
+  & .image-example-invalid-2 {
     width: 89px;
   }
 
-  .image-example-valid-3 {
+  & .image-example-valid-3 {
     width: 109px;
   }
 
-  p {
+  & p {
     padding: 0;
     margin: 10px;
   }
 
-  .help-mode-description p {
+  & .help-mode-description p {
     display: grid;
     row-gap: 8px;
     margin-bottom: 12px;
   }
 
-  .warn {
+  & .warn {
     padding: 5px;
     margin: 5px;
     font-size: 1rem;
@@ -341,40 +341,40 @@
     color: #402000;
     background: #ffddbb;
 
-    .icon-animation-button {
+    & .icon-animation-button {
       min-width: 0;
     }
   }
 
-  .help-warn-svg {
+  & .help-warn-svg {
     fill: none;
     stroke: #402000;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .share-button-div svg,
-    input:checked + .tab > svg {
+    & .share-button-div svg,
+    & input:checked + .tab > svg {
       animation-name: none;
     }
   }
 
-  .flex {
+  & .flex {
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .share-button-div {
+  & .share-button-div {
     margin: 5px;
     color: #333388;
   }
 
   @media (height < 41rem) {
-    .tab {
+    & .tab {
       margin-block: 4px 0;
     }
 
-    .share-button-div {
+    & .share-button-div {
       display: flex;
       flex-wrap: wrap;
       column-gap: 8px;
@@ -425,7 +425,7 @@
     flex-direction: column;
   }
 
-  > div {
+  & > div {
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -435,7 +435,7 @@
     background-color: rgb(0 0 0 / 50%);
   }
 
-  h2 {
+  & h2 {
     padding: 8px;
     margin: 0;
     font-size: 1.3rem;
@@ -444,7 +444,7 @@
     background-color: #ccccff;
   }
 
-  #credits-board {
+  & #credits-board {
     --jump-duration: 0ms;
 
     display: block;
@@ -457,7 +457,7 @@
     overflow: visible;
   }
 
-  .credits-logos {
+  & .credits-logos {
     display: none;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
@@ -465,7 +465,7 @@
     margin: 24px 12px 12px;
     list-style: none;
 
-    li {
+    & li {
       display: grid;
       gap: 8px;
       align-content: start;
@@ -473,52 +473,52 @@
     }
   }
 
-  #credits-caption {
+  & #credits-caption {
     display: grid;
     font-size: 1.125rem;
 
-    span {
+    & span {
       grid-area: 1 / 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #credits-board,
-    #credits-caption {
+    & #credits-board,
+    & #credits-caption {
       display: none;
     }
 
-    .credits-logos {
+    & .credits-logos {
       display: grid;
     }
   }
 
-  .credits-caption-area {
+  & .credits-caption-area {
     margin: 8px;
     line-height: 1.4;
 
-    p {
+    & p {
       margin: 0;
     }
 
-    [hidden] {
+    & [hidden] {
       display: block;
       visibility: hidden;
     }
   }
 
-  #credits-caption,
-  .credits-logos {
+  & #credits-caption,
+  & .credits-logos {
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  form {
+  & form {
     display: flex;
     gap: 8px;
     padding: 0 12px 12px;
   }
 
-  #credits-close {
+  & #credits-close {
     margin-left: auto;
   }
 }

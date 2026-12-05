@@ -11,13 +11,13 @@
   outline: none;
   border: none;
 
-  #dialog-shapes-div {
+  & #dialog-shapes-div {
     padding: 5px 5px 15px;
     padding-bottom: 10px;
     background-color: #ffeedd;
   }
 
-  #dialog-shapes-top {
+  & #dialog-shapes-top {
     display: flex;
     align-items: center;
 
@@ -25,11 +25,11 @@
       margin: 5px;
     }
 
-    .spacer {
+    & .spacer {
       flex-grow: 1;
     }
 
-    .caption {
+    & .caption {
       font-size: 1.5rem;
       font-weight: normal;
       color: #ff7700;
@@ -37,8 +37,8 @@
     }
   }
 
-  .shape-selection-note,
-  .shape-count-note {
+  & .shape-selection-note,
+  & .shape-count-note {
     margin: 0 5px 8px;
     font-size: 0.9375rem;
     line-height: 1.4;
@@ -49,14 +49,14 @@
     display: none;
   }
 
-  #dialog-shapes-svg {
+  & #dialog-shapes-svg {
     box-sizing: border-box;
     width: 452px;
     height: 127px;
     margin: 0;
     overflow: visible; /* 押下時に下がる選択枠の下端が切れないようにします。 */
 
-    .shape-select {
+    & .shape-select {
       cursor: pointer;
     }
   }

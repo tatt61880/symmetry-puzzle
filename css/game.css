@@ -5,12 +5,12 @@
   width: var(--game-width);
   background-color: #f1f8ff;
 
-  #level-widget {
+  & #level-widget {
     box-sizing: border-box;
     background-color: #ddeeff;
   }
 
-  #main-div {
+  & #main-div {
     position: relative;
     box-sizing: border-box;
     display: flex;
@@ -22,13 +22,13 @@
     background-color: inherit;
 
     & > svg,
-    :where(#previous-board) > svg {
+    & :where(#previous-board) > svg {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
     }
 
-    #previous-board {
+    & #previous-board {
       position: absolute;
       inset: 0;
       display: flex;
@@ -36,13 +36,13 @@
       pointer-events: none;
       background-color: inherit;
 
-      * {
+      & * {
         animation: none;
       }
     }
   }
 
-  #completion-save-warning {
+  & #completion-save-warning {
     /* 通常の配置位置を基準に、操作欄の上へ重ねます。 */
     position: absolute;
     z-index: 1;
@@ -52,10 +52,10 @@
     transform: translateY(-100%);
   }
 
-  #edit-widget {
+  & #edit-widget {
     position: relative;
 
-    #edit-normalize-help {
+    & #edit-normalize-help {
       position: absolute;
       top: 183px;
       right: 10px;
@@ -80,7 +80,7 @@
     }
   }
 
-  #level-hint-message {
+  & #level-hint-message {
     position: absolute;
     bottom: calc(50% - var(--board-half-height));
     box-sizing: border-box;
@@ -97,36 +97,40 @@
     background-color: #effaf5;
     border: 1px solid #287560;
     border-radius: 6px;
+
+    &:not(.hide) {
+      display: grid;
+    }
   }
 
-  #button-undo.hint-undo circle,
-  #controller-buttons-axis.hint-axis rect:first-child {
+  & #button-undo.hint-undo circle,
+  & #controller-buttons-axis.hint-axis rect:first-child {
     fill: #ddf5ec;
     stroke: #287560;
   }
 
-  #level-hint {
+  & #level-hint {
     position: absolute;
     pointer-events: none;
     transform: translate(-50%, -50%);
 
-    svg {
+    & svg {
       display: block;
       width: 100%;
     }
 
-    path {
+    & path {
       transform: rotate(var(--hint-angle));
     }
 
-    text {
+    & text {
       /* 先端の斜線との間に余白を取るため、文字を矢印の根元側に寄せます。 */
       transform: translate(calc(-8px * cos(var(--hint-angle))), calc(-4px * sin(var(--hint-angle))));
     }
   }
 
-  #dialog-auto-search,
-  #dialog-normalize {
+  & #dialog-auto-search,
+  & #dialog-normalize {
     box-sizing: border-box;
     width: 440px;
     max-height: 90%;
@@ -141,21 +145,21 @@
       background-color: rgb(0 0 0 / 50%);
     }
 
-    form {
+    & form {
       padding: 16px 20px;
     }
 
-    h2 {
+    & h2 {
       margin: 0;
       font-size: 1.3rem;
     }
 
-    p {
+    & p {
       margin: 0.75em 0;
       line-height: 1.5;
     }
 
-    button {
+    & button {
       display: block;
       padding: 5px 16px;
       margin-left: auto;
@@ -168,15 +172,15 @@
     }
   }
 
-  #dialog-normalize {
+  & #dialog-normalize {
     outline: none;
 
-    button:not(:focus-visible) {
+    & button:not(:focus-visible) {
       outline: none;
     }
   }
 
-  #auto-widget {
+  & #auto-widget {
     height: 0;
     overflow: clip;
 
@@ -185,21 +189,21 @@
     }
   }
 
-  #buttons-auto {
+  & #buttons-auto {
     display: flex;
     gap: 6px;
     align-items: center;
     justify-content: center;
     padding-bottom: 1px; /* 押下時に沈むボタンの下端が切れないようにします。 */
 
-    .auto-speed-control {
+    & .auto-speed-control {
       display: grid;
       gap: 2px;
       padding-inline: 8px;
       font-size: 14px;
       color: #205d30;
 
-      select {
+      & select {
         height: 34px;
         padding-inline: 8px;
         font: inherit;
@@ -212,8 +216,8 @@
       }
     }
 
-    #auto-search-controls,
-    #auto-seek {
+    & #auto-search-controls,
+    & #auto-seek {
       width: 145px;
     }
 
@@ -221,7 +225,7 @@
       display: none;
     }
 
-    #auto-search-controls:not(.hide) {
+    & #auto-search-controls:not(.hide) {
       display: flex;
       gap: 4px;
       align-items: center;
@@ -230,7 +234,7 @@
       font-weight: bold;
       color: #205d30;
 
-      button {
+      & button {
         min-height: 36px;
         padding-inline: 6px;
         font: inherit;
@@ -242,7 +246,7 @@
       }
     }
 
-    #auto-seek {
+    & #auto-seek {
       --seek-color: green;
       --seek-track-color: #cbd9cf;
 
@@ -323,23 +327,23 @@
     }
   }
 
-  #controller-widget {
+  & #controller-widget {
     position: relative;
 
-    #next-level,
-    #prev-level {
+    & #next-level,
+    & #prev-level {
       --svg-button-width: 230px;
       --svg-button-height: 70px;
     }
 
     &:has(#share-level[open]) {
-      #next-level,
-      #prev-level {
+      & #next-level,
+      & #prev-level {
         visibility: hidden;
       }
     }
 
-    #controller-auto-label {
+    & #controller-auto-label {
       position: absolute;
       inset: 0;
       display: none;
@@ -349,21 +353,21 @@
       background-color: rgb(221 238 255 / 65%);
     }
 
-    #controller-play-controls[inert] + #controller-auto-label {
+    & #controller-play-controls[inert] + #controller-auto-label {
       display: grid;
     }
 
-    #controller-shared-buttons {
+    & #controller-shared-buttons {
       position: absolute;
       inset: 0;
       pointer-events: none;
 
-      .button:not(.hide) {
+      & .button:not(.hide) {
         pointer-events: auto;
       }
 
-      #button-undo,
-      #button-redo {
+      & #button-undo,
+      & #button-redo {
         touch-action: none;
       }
     }
@@ -373,7 +377,7 @@
       display: none;
     }
 
-    #level-hint-toggle {
+    & #level-hint-toggle {
       position: absolute;
       top: 70px;
       left: calc(50% + 185px);
@@ -390,7 +394,7 @@
       border-radius: 50%;
       transform: translate(-50%, -50%);
 
-      svg {
+      & svg {
         display: block;
         margin: 0 auto;
       }
@@ -399,11 +403,11 @@
         background-color: #ffdd85;
         border-color: currentColor;
 
-        .hint-bulb-glass {
+        & .hint-bulb-glass {
           fill: #ffd34f;
         }
 
-        .hint-bulb-rays {
+        & .hint-bulb-rays {
           opacity: 1;
         }
       }
@@ -419,11 +423,11 @@
           transform: scaleX(-1);
         }
 
-        .hint-bulb-glass {
+        & .hint-bulb-glass {
           transition: fill 180ms ease-out;
         }
 
-        .hint-bulb-rays {
+        & .hint-bulb-rays {
           transform-origin: 16px 12px;
           transition: opacity 180ms ease-out, transform 180ms ease-out;
         }
@@ -434,8 +438,8 @@
       }
     }
 
-    #button-replay,
-    #share-level > summary {
+    & #button-replay,
+    & #share-level > summary {
       box-sizing: border-box;
       width: 186px;
       height: 52px;
@@ -455,20 +459,20 @@
       }
     }
 
-    #button-replay {
+    & #button-replay {
       position: absolute;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
     }
 
-    #share-level {
+    & #share-level {
       position: absolute;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
 
-      summary {
+      & summary {
         display: flex;
         gap: 6px;
         align-items: center;
@@ -483,7 +487,7 @@
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        summary > svg {
+        & summary > svg {
           transition: transform 150ms ease;
         }
       }
@@ -492,14 +496,14 @@
         transform: rotate(90deg);
       }
 
-      .share-level-links {
+      & .share-level-links {
         display: flex;
         justify-content: center;
         width: max-content;
         margin: 12px auto 0;
       }
 
-      .share-level-icon {
+      & .share-level-icon {
         @media (prefers-reduced-motion: reduce) {
           animation: none;
         }

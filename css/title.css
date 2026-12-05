@@ -12,10 +12,14 @@
   align-content: center;
   background-color: #f1f8ff;
 
-  .logo-line-s,
-  .logo-point-s,
-  .logo-special-s,
-  .user-block-title {
+  &:not(.hide) {
+    display: grid;
+  }
+
+  & .logo-line-s,
+  & .logo-point-s,
+  & .logo-special-s,
+  & .user-block-title {
     cursor: pointer;
   }
 
@@ -27,7 +31,7 @@
     margin: auto;
   }
 
-  .title-button {
+  & .title-button {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -84,7 +88,7 @@
     }
   }
 
-  .title-button-text {
+  & .title-button-text {
     font-weight: normal;
     text-shadow: var(--pseudo-bold-shadow);
   }

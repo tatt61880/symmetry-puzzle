@@ -14,12 +14,12 @@
   background-color: #f8f8ff;
   border: none;
 
-  #dialog-achievements-div {
+  & #dialog-achievements-div {
     padding: 5px;
     padding-bottom: 10px;
   }
 
-  #achievements-top {
+  & #achievements-top {
     display: flex;
     align-items: center;
 
@@ -27,7 +27,7 @@
       margin: 5px;
     }
 
-    #dialog-achievements-close {
+    & #dialog-achievements-close {
       display: grid;
       padding: 0;
       background: none;
@@ -35,11 +35,11 @@
       border-radius: 50%;
     }
 
-    .spacer {
+    & .spacer {
       flex-grow: 1;
     }
 
-    .caption {
+    & .caption {
       font-size: 1.5rem;
       font-weight: normal;
       color: #333388;
@@ -47,7 +47,7 @@
     }
   }
 
-  #achievements-table-div {
+  & #achievements-table-div {
     & table {
       margin: 5px auto;
       font-size: 18px;
@@ -80,19 +80,19 @@
       background-color: #e4e4ff;
     }
 
-    .border-top-bold {
+    & .border-top-bold {
       border-top-width: 5px;
     }
 
-    .border-right-bold {
+    & .border-right-bold {
       border-right-width: 5px;
     }
 
-    .border-bottom-bold {
+    & .border-bottom-bold {
       border-bottom-width: 5px;
     }
 
-    .achievements-info {
+    & .achievements-info {
       width: 330px;
       height: 68px;
       padding: 5px 10px;
@@ -102,7 +102,7 @@
       }
     }
 
-    .achievement-star-row {
+    & .achievement-star-row {
       position: relative;
       display: inline-grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -116,7 +116,7 @@
       }
     }
 
-    .achievement-solved-count {
+    & .achievement-solved-count {
       position: absolute;
       display: flex;
       grid-column: 3 / 4;
@@ -139,14 +139,14 @@
     }
   }
 
-  #achievements-dialog-title {
+  & #achievements-dialog-title {
     font-size: 1.3rem;
     font-weight: normal;
     color: #333388;
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  #achievements-summary {
+  & #achievements-summary {
     padding: 10px;
     margin: 15px 5px 0;
     font-size: 1rem;
@@ -160,20 +160,20 @@
       margin: 5px 0;
     }
 
-    .achievements-complete-heading {
+    & .achievements-complete-heading {
       display: flex;
       gap: 10px;
       align-items: center;
       justify-content: center;
     }
 
-    #achievements-characters {
+    & #achievements-characters {
       display: flex;
       gap: 10px;
       align-items: center;
     }
 
-    .achievement-character {
+    & .achievement-character {
       flex-shrink: 0;
       padding: 0;
       cursor: pointer;
@@ -185,8 +185,8 @@
         display: block;
       }
 
-      .player-jump-face > .player-eye,
-      .player-smiling-eyes {
+      & .player-jump-face > .player-eye,
+      & .player-smiling-eyes {
         animation: none;
       }
 
@@ -199,26 +199,26 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .animation-jump-small {
+        & .animation-jump-small {
           animation: none;
         }
       }
     }
 
-    #achievements-crown-count > svg {
+    & #achievements-crown-count > svg {
       width: 1.2em;
       height: 1.2em;
       margin-right: 0.15em;
       vertical-align: -0.2em;
     }
 
-    #achievements-complete-title {
+    & #achievements-complete-title {
       font-size: 1.3rem;
       text-shadow: var(--pseudo-bold-shadow);
     }
   }
 
-  #achievements-dialog-version {
+  & #achievements-dialog-version {
     margin-left: 10px;
     font-size: 0.9rem;
     font-weight: normal;

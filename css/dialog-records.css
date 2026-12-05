@@ -13,12 +13,12 @@
   background-color: #f8f8ff;
   border: none;
 
-  #dialog-records-div {
+  & #dialog-records-div {
     padding: 5px;
     padding-bottom: 10px;
   }
 
-  #records-top {
+  & #records-top {
     display: flex;
     align-items: center;
 
@@ -26,11 +26,11 @@
       margin: 5px;
     }
 
-    .spacer {
+    & .spacer {
       flex-grow: 1;
     }
 
-    .caption {
+    & .caption {
       font-size: 1.5rem;
       font-weight: normal;
       color: #333388;
@@ -38,7 +38,7 @@
     }
   }
 
-  #records-table-div {
+  & #records-table-div {
     & table {
       margin: 5px auto;
       font-size: 18px;
@@ -71,32 +71,32 @@
       background-color: #e4e4ff;
     }
 
-    #record-seq-mode td {
+    & #record-seq-mode td {
       color: #303080;
       background-color: #ddeeff;
     }
 
-    .border-top-bold {
+    & .border-top-bold {
       border-top-width: 5px;
     }
 
-    .border-right-bold {
+    & .border-right-bold {
       border-right-width: 5px;
     }
 
-    .border-bottom-bold {
+    & .border-bottom-bold {
       border-bottom-width: 5px;
     }
   }
 
-  #record-dialog-title {
+  & #record-dialog-title {
     font-size: 1.3rem;
     font-weight: normal;
     color: #333388;
     text-shadow: var(--pseudo-bold-shadow);
   }
 
-  #record-dialog-version {
+  & #record-dialog-version {
     margin-left: 10px;
     font-size: 0.9rem;
     font-weight: normal;
@@ -113,7 +113,7 @@
     animation: fade-in-dialog 0.1s ease-out 1 forwards;
   }
 
-  #dialog-records-alert-backdrop {
+  & #dialog-records-alert-backdrop {
     position: fixed;
     top: 0;
     left: 0;
@@ -125,7 +125,7 @@
     height: 100vh;
     background: #00000080;
 
-    #dialog-records-alert-div {
+    & #dialog-records-alert-div {
       width: 400px;
       padding: 20px;
       text-align: center;
@@ -133,7 +133,7 @@
       border-radius: 8px;
       box-shadow: 0 0 10px #00000050;
 
-      #dialog-records-alert-message {
+      & #dialog-records-alert-message {
         font-size: 1.3rem;
         font-weight: normal;
         line-height: 1.5;
@@ -141,13 +141,13 @@
         outline: none;
       }
 
-      #dialog-records-alert-buttons {
+      & #dialog-records-alert-buttons {
         display: flex;
         gap: 16px;
         justify-content: center;
         margin-top: 10px;
 
-        button {
+        & button {
           --button-focus-color: #555599;
           --button-focus-offset: 3px;
 
@@ -165,7 +165,7 @@
           border-radius: 15px;
         }
 
-        #dialog-records-alert-cancel {
+        & #dialog-records-alert-cancel {
           color: #555599;
           background-color: #f4f4ff;
           border-color: #aaaaff;
