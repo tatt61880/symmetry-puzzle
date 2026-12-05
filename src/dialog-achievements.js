@@ -65,7 +65,9 @@
       const score = app.savedata.getHighestScore(level);
       if (score === null) continue;
       solved++;
-      if (lists.levelsList[levelId] && score <= levelObj.step) crowns++;
+      if (lists.levelsList[levelId] && score <= levelObj.step) {
+        crowns++;
+      }
     }
     const total = lists.levelsList.length - 1;
     return { solved, crowns, total, crowned: crowns === total };

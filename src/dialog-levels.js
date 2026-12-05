@@ -329,7 +329,9 @@
 
       let hideDetailFlag = false;
       if (highestScore !== null) {
-        if (largeCrownFlag) hideDetailFlag = true;
+        if (largeCrownFlag) {
+          hideDetailFlag = true;
+        }
       }
 
       const g = app.svg.createG();

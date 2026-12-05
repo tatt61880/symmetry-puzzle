@@ -98,7 +98,9 @@
     restoreBackupData(data) {
       if (!isValidBackup(data)) return false;
       const restored = { ...data, version: 1 };
-      if (restored.lang === undefined && this.data.lang !== undefined) restored.lang = this.data.lang;
+      if (restored.lang === undefined && this.data.lang !== undefined) {
+        restored.lang = this.data.lang;
+      }
       // 保存に失敗したときは、プレイ中の記録も元のままにします。
       this.#save(restored, { restore: true });
       this.loadError = null;
@@ -207,7 +209,9 @@
       let best = null;
       for (const record of Object.values(this.data.shapes[key] ?? {})) {
         const steps = getRecordSteps(record);
-        if (best === null || steps < best) best = steps;
+        if (best === null || steps < best) {
+          best = steps;
+        }
       }
       return best;
     }

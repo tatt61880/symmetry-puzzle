@@ -134,7 +134,9 @@
       completeFlag || // 完成したとき。
       (undoInfoForNormal.isUndoable() && symmetryFlag && symmetryFlag !== symmetryFlagPrev); // 初手以外で、対称フラグが変わったとき。
     if (redrawFlag && autoSeekPointerId === null) {
-      if (completeFlag && !recordedCompletion) recordedCompletion = { snapshot, ...recordCompletion() };
+      if (completeFlag && !recordedCompletion) {
+        recordedCompletion = { snapshot, ...recordCompletion() };
+      }
       const delay = settings.autoMode ? autoStepInterval() : MOVE_INTERVAL_MSEC;
       clearTimeout(redrawTimerId);
       redrawTimerId = setTimeout(completeFlag ? showCompletedBoard : drawMainSvg, delay);
@@ -245,15 +247,23 @@
       if (token === ':') {
         const key = parts.pop();
         parts.push(key.startsWith('"') ? key : JSON.stringify(key), ':');
-        if (depth === 1 && parts.at(-2) === '"hint"') hintStart = parts.length;
+        if (depth === 1 && parts.at(-2) === '"hint"') {
+          hintStart = parts.length;
+        }
       } else if (token === '}' || token === ']') {
         if (parts.at(-1) === ',') parts.pop();
-        if (depth === 1 && hintStart !== undefined && hintEnd === undefined) hintEnd = parts.length;
+        if (depth === 1 && hintStart !== undefined && hintEnd === undefined) {
+          hintEnd = parts.length;
+        }
         parts.push(token);
         if (--depth === 0) break;
       } else {
-        if (token === '{' || token === '[') ++depth;
-        if (token === ',' && depth === 1 && hintStart !== undefined && hintEnd === undefined) hintEnd = parts.length;
+        if (token === '{' || token === '[') {
+          ++depth;
+        }
+        if (token === ',' && depth === 1 && hintStart !== undefined && hintEnd === undefined) {
+          hintEnd = parts.length;
+        }
         if (token.startsWith("'")) {
           const content = token.slice(1, -1).replace(/\\.|"/g, (s) => {
             if (s === "\\'") return "'";
@@ -980,7 +990,9 @@
     function showCount(numerator) {
       elems.shapes.buttonNumerator.textContent = numerator;
       let fontColor = numerator === denumerator ? app.colors.shapeNumPerfect : app.colors.shapeNumNormal;
-      if (common.isSeqMode) fontColor = app.colors.shapeNumSeqMode;
+      if (common.isSeqMode) {
+        fontColor = app.colors.shapeNumSeqMode;
+      }
       elems.shapes.buttonNumerator.setAttribute('fill', fontColor);
       elems.shapes.buttonLine.setAttribute('fill', fontColor);
       elems.shapes.buttonDenumerator.setAttribute('fill', fontColor);
@@ -1419,7 +1431,9 @@
     common.showElem(elems.controller.widget);
 
     let id = id_;
-    if (id === null) id = 1;
+    if (id === null) {
+      id = 1;
+    }
     loadLevelById(id, false, replayStr);
   }
 
@@ -1926,7 +1940,9 @@
       const now = performance.now();
       // キー入力などがあっても、一巡後の休止は短縮しません。
       nextAt = Math.max(nextAt, now + delay);
-      if (common.isShownElem(title) && !document.hidden && !reducedMotion.matches) timer = setTimeout(playNext, nextAt - now);
+      if (common.isShownElem(title) && !document.hidden && !reducedMotion.matches) {
+        timer = setTimeout(playNext, nextAt - now);
+      }
     }
 
     function waitForIdle() {
@@ -2321,7 +2337,9 @@
     const showShareLevel =
       completeFlag && !editMode && (isNumberedLevel || (!common.isShownElem(elems.level.prev) && !common.isShownElem(elems.level.next)));
     elems.controller.shareLevel.classList.toggle('hide', !showShareLevel);
-    if (!showShareLevel) elems.controller.shareLevel.open = false;
+    if (!showShareLevel) {
+      elems.controller.shareLevel.open = false;
+    }
 
     if (completeFlag) {
       common.hideElem(elems.controller.buttons.base);
@@ -2355,8 +2373,12 @@
           textJa = `「${modeName.ja}」の${levelJa}を${completedStep}手でクリア！\n#対称パズル`;
           textEn = `${clearEn} in ${completedStep} ${completedStep === 1 ? 'step' : 'steps'}!\n#SymmetryPuzzle`;
           url = urlBase + getLevelUrlQuery();
-          if (settings.mirrorFlag) url += '&mirror';
-          if (settings.rotateNum !== 0) url += `&rotate=${settings.rotateNum}`;
+          if (settings.mirrorFlag) {
+            url += '&mirror';
+          }
+          if (settings.rotateNum !== 0) {
+            url += `&rotate=${settings.rotateNum}`;
+          }
         } else {
           url = urlBase + location.href.split('?')[1] + (settings.sharedFlag ? '' : '&shared');
         }
@@ -2403,7 +2425,9 @@
     document.getElementById('previous-board')?.remove();
     if (!completeFlag || editMode || settings.autoMode) stopReplay();
     // リサイズでは残し、Undo などで別の履歴に移ったら消します。
-    if (completedReplayData !== undoInfoForNormal?.getTopData()) completedReplayData = null;
+    if (completedReplayData !== undoInfoForNormal?.getTopData()) {
+      completedReplayData = null;
+    }
     updateController();
     renderMainBoard();
   }
@@ -2591,7 +2615,9 @@
     } else if (secretSequence === '4343') {
       const wasHidden = common.isHiddenElem(elems.console.widget);
       common.showElem(elems.console.widget);
-      if (wasHidden) elems.console.log.scrollTop = elems.console.log.scrollHeight;
+      if (wasHidden) {
+        elems.console.log.scrollTop = elems.console.log.scrollHeight;
+      }
       {
         const input = elems.main.svg;
         const output = elems.console.image;
@@ -2661,7 +2687,9 @@
   }
 
   function endEditDrag(e) {
-    if (e.pointerId === drawingPointerId) drawingPointerId = null;
+    if (e.pointerId === drawingPointerId) {
+      drawingPointerId = null;
+    }
   }
 
   function editSvg(e, isPointerDown) {
@@ -2806,11 +2834,21 @@
     }
     const base = location.href.split('?')[0];
     let url = `${base}?${getLevelUrlQuery()}`;
-    if (settings.autoMode) url += '&auto';
-    if (settings.debugFlag) url += '&debug';
-    if (settings.mirrorFlag) url += '&mirror';
-    if (settings.sharedFlag) url += '&shared';
-    if (settings.rotateNum !== 0) url += `&rotate=${settings.rotateNum}`;
+    if (settings.autoMode) {
+      url += '&auto';
+    }
+    if (settings.debugFlag) {
+      url += '&debug';
+    }
+    if (settings.mirrorFlag) {
+      url += '&mirror';
+    }
+    if (settings.sharedFlag) {
+      url += '&shared';
+    }
+    if (settings.rotateNum !== 0) {
+      url += `&rotate=${settings.rotateNum}`;
+    }
     history.replaceState(null, '', url);
   }
 
@@ -2884,8 +2922,12 @@
       // 再描画は一度だけ行い、切り替え直前の表示寸法から補間します。
       autoLayoutAnimations = layout.map(({ elem, bounds }) => {
         const from = { height: `${bounds.height}px`, offset: 0 };
-        if (elem === board) from.width = `${bounds.width}px`;
-        if (elem === elems.auto.widget) from.visibility = 'visible';
+        if (elem === board) {
+          from.width = `${bounds.width}px`;
+        }
+        if (elem === elems.auto.widget) {
+          from.visibility = 'visible';
+        }
         return elem.animate([from], { duration: 180, easing: 'ease-out' });
       });
     }
@@ -2988,7 +3030,9 @@
       if (elems.menu.dialog.open) {
         const waitingFrameId = autoSearchFrameId;
         const resumeSearch = () => {
-          if (autoSearchFrameId === waitingFrameId) autoSearchFrameId = requestAnimationFrame(findSolution);
+          if (autoSearchFrameId === waitingFrameId) {
+            autoSearchFrameId = requestAnimationFrame(findSolution);
+          }
         };
         elems.menu.dialog.addEventListener('close', resumeSearch, { once: true });
         return;
@@ -3351,7 +3395,9 @@
 
       const width = Math.max(WINDOW_WIDTH, Math.round((WINDOW_HEIGHT * visualViewport.width) / visualViewport.height));
       const content = `width=${width}`;
-      if (elems.viewport.content !== content) elems.viewport.content = content;
+      if (elems.viewport.content !== content) {
+        elems.viewport.content = content;
+      }
     }
 
     function resizeBoard() {

@@ -144,7 +144,9 @@
       return;
     }
     const levelObj = { w, h, s, axis };
-    if (options.independent) levelObj.independent = true;
+    if (options.independent) {
+      levelObj.independent = true;
+    }
 
     solveLevelObj(null, levelObj, app.Level.parseCheckMode(options.mode));
   }

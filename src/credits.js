@@ -55,7 +55,9 @@
     function advance() {
       if (!elems.dialog.open) return;
       const { value: delay, done } = sequence.next();
-      if (!done) timer = setTimeout(advance, delay);
+      if (!done) {
+        timer = setTimeout(advance, delay);
+      }
     }
     advance();
   }

@@ -1109,7 +1109,9 @@
       if (!audioCtx) return;
       // すでに動いている
       if (audioCtx.state === 'running') {
-        if (master) master.gain.value = effectiveMasterGainValue();
+        if (master) {
+          master.gain.value = effectiveMasterGainValue();
+        }
         return;
       }
 
@@ -1125,7 +1127,9 @@
       }
 
       if (ok1) {
-        if (master) master.gain.value = effectiveMasterGainValue();
+        if (master) {
+          master.gain.value = effectiveMasterGainValue();
+        }
         return;
       }
       // ここまででダメなら「作り直し」を同じユーザー操作内で試す（最終手段）
@@ -1139,7 +1143,9 @@
         playSilentTick();
 
         if (ok2) {
-          if (master) master.gain.value = effectiveMasterGainValue();
+          if (master) {
+            master.gain.value = effectiveMasterGainValue();
+          }
           return;
         }
       }
@@ -1235,7 +1241,9 @@
     async function enable(fromGesture = true) {
       enabled = true;
       ensureContext();
-      if (master) master.gain.value = effectiveMasterGainValue();
+      if (master) {
+        master.gain.value = effectiveMasterGainValue();
+      }
 
       installReturnHooks();
 
@@ -1244,7 +1252,9 @@
 
     function disable() {
       enabled = false;
-      if (master) master.gain.value = 0.0;
+      if (master) {
+        master.gain.value = 0.0;
+      }
     }
     function isEnabled() {
       return enabled;
@@ -1253,7 +1263,9 @@
     function setVolume(v) {
       if (typeof v !== 'number') return;
       currentVolume = v;
-      if (master) master.gain.value = enabled ? effectiveMasterGainValue() : 0.0;
+      if (master) {
+        master.gain.value = enabled ? effectiveMasterGainValue() : 0.0;
+      }
     }
 
     function resumeIfNeeded(fromGesture = false) {

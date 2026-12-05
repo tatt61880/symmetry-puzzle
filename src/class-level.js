@@ -34,8 +34,12 @@
       const result = { ...stage };
       // 盤上の矢印だけを鏡映・回転します。対称軸操作のボタンは常に中央です。
       if (stage.x !== undefined) Object.assign(result, position(stage), { dir: direction(stage.dir) });
-      if (stage.when) result.when = { ...stage.when, ...position(stage.when) };
-      if (stage.wallDirs) result.wallDirs = stage.wallDirs.map(direction);
+      if (stage.when) {
+        result.when = { ...stage.when, ...position(stage.when) };
+      }
+      if (stage.wallDirs) {
+        result.wallDirs = stage.wallDirs.map(direction);
+      }
       return result;
     };
     return hint.stages ? { ...hint, stages: hint.stages.map(transform) } : transform(hint);
@@ -43,8 +47,12 @@
 
   function createTransformedLevelObj(source, board, position, direction) {
     const levelObj = { ...board, shapes: source.shapes };
-    if (source.independent === true) levelObj.independent = true;
-    if (source.hint) levelObj.hint = transformHint(source.hint, position, direction);
+    if (source.independent === true) {
+      levelObj.independent = true;
+    }
+    if (source.hint) {
+      levelObj.hint = transformHint(source.hint, position, direction);
+    }
     return levelObj;
   }
 
@@ -53,7 +61,9 @@
     let rows = shapeStr.split('-');
     const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
     rows = rows.map((row) => row.padEnd(width, '0'));
-    if (mirrorFlag) rows = rows.map((row) => [...row].reverse().join(''));
+    if (mirrorFlag) {
+      rows = rows.map((row) => [...row].reverse().join(''));
+    }
     for (let i = 0; i < rotateNum; i++) {
       rows.reverse();
       rows = Array.from({ length: rows[0].length }, (_, x) => rows.map((row) => row[x]).join(''));
@@ -134,7 +144,9 @@
       if (mirrorFlag) {
         obj = this.#mirrorLevel(obj);
       }
-      if (rotateNum !== 0) obj = this.#rotateLevel(obj, rotateNum);
+      if (rotateNum !== 0) {
+        obj = this.#rotateLevel(obj, rotateNum);
+      }
       this.#levelObj = obj;
       Object.freeze(this.#levelObj);
       this.#initStates();
@@ -172,7 +184,9 @@
         s,
         axis,
       };
-      if (this.hasIndependentTargets()) levelObj.independent = true;
+      if (this.hasIndependentTargets()) {
+        levelObj.independent = true;
+      }
       return levelObj;
     }
 
@@ -270,7 +284,9 @@
     static transformReplay(replay, mirrorFlag, rotateNum) {
       if (replay === undefined) return undefined;
       let result = replay;
-      if (mirrorFlag) result = mapDirections(result, (dir) => (4 - dir) % 4);
+      if (mirrorFlag) {
+        result = mapDirections(result, (dir) => (4 - dir) % 4);
+      }
       for (let i = 0; i < rotateNum; i++) {
         result = mapDirections(result, (dir) => (dir + 1) % 4);
       }
@@ -568,10 +584,18 @@
       const minY = axisOffset;
       const maxX = this.#width * 2 - axisOffset;
       const maxY = this.#height * 2 - axisOffset;
-      if (this.#axis.cx < minX) this.#axis.cx = minX;
-      if (this.#axis.cx > maxX) this.#axis.cx = maxX;
-      if (this.#axis.cy < minY) this.#axis.cy = minY;
-      if (this.#axis.cy > maxY) this.#axis.cy = maxY;
+      if (this.#axis.cx < minX) {
+        this.#axis.cx = minX;
+      }
+      if (this.#axis.cx > maxX) {
+        this.#axis.cx = maxX;
+      }
+      if (this.#axis.cy < minY) {
+        this.#axis.cy = minY;
+      }
+      if (this.#axis.cy > maxY) {
+        this.#axis.cy = maxY;
+      }
     }
 
     // 軸の鏡映移動
@@ -1280,7 +1304,9 @@
         let line = '';
         for (let x = xMin; x < xMax; ++x) {
           let c = app.states.stateToChar[states[y][x]];
-          if (c.length > 1) c = `(${c})`;
+          if (c.length > 1) {
+            c = `(${c})`;
+          }
           line += c;
         }
         res += line.replace(/0+$/, '');

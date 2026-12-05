@@ -1519,7 +1519,9 @@
               g.appendChild(elem);
               child = g;
               g.classList.add('animation-move-sub');
-              if (showPushMotion && !showCharsFlag) gElems = pushingFaces;
+              if (showPushMotion && !showCharsFlag) {
+                gElems = pushingFaces;
+              }
               const hopHeight = blockSize * (move.pushing ? 1 / 16 : 0.15);
               g.style.setProperty('--animation-move-sub-transform', `translateY(${-hopHeight}px)`);
             }
@@ -1537,17 +1539,25 @@
                 fill: color.fill,
               };
               if (dx === 0) {
-                if (!flags[dirs.l]) rectArg.x += dd;
-                if (!flags[dirs.l]) rectArg.width -= dd;
-                if (!flags[dirs.r]) rectArg.width -= dd;
+                if (!flags[dirs.l]) {
+                  rectArg.x += dd;
+                  rectArg.width -= dd;
+                }
+                if (!flags[dirs.r]) {
+                  rectArg.width -= dd;
+                }
                 rectArg.height -= ddd;
                 if (dy === 1) {
                   rectArg.y += ddd;
                 }
               } else {
-                if (!flags[dirs.u]) rectArg.y += dd;
-                if (!flags[dirs.u]) rectArg.height -= dd;
-                if (!flags[dirs.d]) rectArg.height -= dd;
+                if (!flags[dirs.u]) {
+                  rectArg.y += dd;
+                  rectArg.height -= dd;
+                }
+                if (!flags[dirs.d]) {
+                  rectArg.height -= dd;
+                }
                 rectArg.width -= ddd;
                 if (dx === 1) {
                   rectArg.x += ddd;

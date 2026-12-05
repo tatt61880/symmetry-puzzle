@@ -133,7 +133,9 @@ function observeCompletion(app, doc) {
     for (const record of records) {
       for (const node of record.addedNodes) {
         // 紙吹雪は盤面SVG直下に粒のrectをまとめたgとして追加されます。
-        if (node.localName === 'g' && node.firstElementChild?.localName === 'rect') calls.confetti++;
+        if (node.localName === 'g' && node.firstElementChild?.localName === 'rect') {
+          calls.confetti++;
+        }
       }
     }
   });

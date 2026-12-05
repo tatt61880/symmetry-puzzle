@@ -63,7 +63,9 @@
           break;
         case 'mode': {
           const mode = app.Level.parseCheckMode(paramVal);
-          if (mode !== undefined) res.settings.mode = mode;
+          if (mode !== undefined) {
+            res.settings.mode = mode;
+          }
           break;
         }
         case 'auto':

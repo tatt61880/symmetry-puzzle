@@ -87,7 +87,9 @@
     const polygon = document.createElementNS(SVG_NS, 'polygon');
     let pointsStr = '';
     for (const point of points) {
-      if (pointsStr !== '') pointsStr += ' ';
+      if (pointsStr !== '') {
+        pointsStr += ' ';
+      }
       pointsStr += `${blockSize * point[0]},${blockSize * point[1]}`;
     }
     polygon.setAttribute('points', pointsStr);
