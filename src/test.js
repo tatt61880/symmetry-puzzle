@@ -81,8 +81,11 @@ const registerGameTests = (mode) => {
       t.mock.method(app.console, 'log', capture);
       t.mock.method(app.console, 'info', capture);
       t.mock.method(app.console, 'warn', (message) => {
-        if (String(message).startsWith('[prefix-step:')) capture(message);
-        else warn(message);
+        if (String(message).startsWith('[prefix-step:')) {
+          capture(message);
+        } else {
+          warn(message);
+        }
       });
       try {
         await run();

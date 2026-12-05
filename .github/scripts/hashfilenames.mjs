@@ -8,8 +8,11 @@ const extsToHash = new Set(['.js', '.mjs', '.css']); // 必要なら増やす
 function walk(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, ent.name);
-    if (ent.isDirectory()) walk(p, out);
-    else out.push(p);
+    if (ent.isDirectory()) {
+      walk(p, out);
+    } else {
+      out.push(p);
+    }
   }
   return out;
 }

@@ -587,13 +587,20 @@
     if (e.ctrlKey) return;
     if (dialog === elems.records.dialog && e.key === 'Escape') {
       // 確認画面のEscは、記録ダイアログの標準の閉じる処理より先に扱います。
-      if (e.repeat) e.preventDefault();
-      else app.dialog.records.cancel(e);
+      if (e.repeat) {
+        e.preventDefault();
+      } else {
+        app.dialog.records.cancel(e);
+      }
       return;
     }
-    if (dialog === elems.help.dialog) app.dialog.help.handleKey(e.key);
-    else if (dialog === elems.levels.dialog) handleListDialogKey(e, app.dialog.levels);
-    else if (dialog === elems.shapes.dialog) handleListDialogKey(e, app.dialog.shapes);
+    if (dialog === elems.help.dialog) {
+      app.dialog.help.handleKey(e.key);
+    } else if (dialog === elems.levels.dialog) {
+      handleListDialogKey(e, app.dialog.levels);
+    } else if (dialog === elems.shapes.dialog) {
+      handleListDialogKey(e, app.dialog.shapes);
+    }
   }
 
   function handleListDialogKey(e, dialog) {
@@ -1052,8 +1059,11 @@
 
   function gotoLevelAfterCompletion() {
     const levelId = getLevelIdAfterCompletion();
-    if (levelId !== null) loadLevelById(levelId);
-    else if (isAutoPlaying()) pauseAuto();
+    if (levelId !== null) {
+      loadLevelById(levelId);
+    } else if (isAutoPlaying()) {
+      pauseAuto();
+    }
   }
 
   function gotoNextLevelButton() {
@@ -3002,8 +3012,11 @@
     autoPaused = false;
     updateAutoPlaybackState();
     if (common.level.isCompleted()) {
-      if (displayedCompletion !== null) scheduleAutoNextLevel();
-      else completeCheck();
+      if (displayedCompletion !== null) {
+        scheduleAutoNextLevel();
+      } else {
+        completeCheck();
+      }
     } else if (undoInfoForNormal.getIndex() === 0) {
       scheduleNextAutoStep();
     } else {
@@ -3054,8 +3067,11 @@
       clearTimeout(redrawTimerId);
       showAutoStep(target);
       if (undoInfoForNormal.getIndex() === target) {
-        if (delta < 0) app.sound.playUndo();
-        else app.sound.playRedo();
+        if (delta < 0) {
+          app.sound.playUndo();
+        } else {
+          app.sound.playRedo();
+        }
       }
     }
   }
