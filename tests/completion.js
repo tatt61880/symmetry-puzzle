@@ -17,7 +17,15 @@ async function run() {
   const interval = app.common.MOVE_INTERVAL_MSEC;
   const retry = location.search === '?retry';
   const initial = app.common.level.getS();
-  const effects = retry ? null : observeCompletion(app, doc);
+  const saveFailure = location.search === '?save-failure';
+  const effects = location.search === '?resize' ? observeCompletion(app, doc) : null;
+  let saveAttempts = 0;
+  if (saveFailure) {
+    game.Storage.prototype.setItem = () => {
+      saveAttempts++;
+      throw new game.DOMException('Storage quota exceeded', 'QuotaExceededError');
+    };
+  }
 
   function press(key) {
     for (const type of ['keydown', 'keyup']) {
@@ -35,6 +43,20 @@ async function run() {
     }
   }
   if (!app.common.level.isCompleted()) throw new Error('線対称1が4手で完成していません');
+
+  if (saveFailure) {
+    const warning = doc.getElementById('completion-save-warning');
+    const next = doc.getElementById('next-level');
+    const deadline = performance.now() + 5000;
+    while (!warning.getClientRects().length || !next.getBoundingClientRect().width || Number(game.getComputedStyle(next).opacity) <= 0.5) {
+      if (performance.now() >= deadline) throw new Error('保存失敗の通知または次のレベルへ進むボタンが表示されません');
+      await wait(30);
+    }
+    const completed = !!doc.querySelector('#main-svg .animation-congratulations');
+    const score = app.savedata.getHighestScore(app.common.level, app.common.levelNum);
+    next.dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
+    return { saveAttempts, completed, score, levelId: app.common.levelId, warningHidden: !warning.getClientRects().length };
+  }
 
   if (retry) {
     // 最後の移動と同じタスク内でリトライし、完成演出のタイマーより先に操作します。

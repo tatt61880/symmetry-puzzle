@@ -2260,6 +2260,7 @@
     common.hideElem(elems.controller.nextLevel);
     common.hideElem(elems.controller.prevLevel);
     common.hideElem(elems.controller.replay);
+    elems.controller.saveWarning.classList.toggle('hide', !displayedCompletion?.saveFailed);
     const isNumberedLevel = common.isSeqMode
       ? typeof common.levelId === 'bigint'
       : Number.isFinite(common.levelId) && common.levelNum === null;
@@ -2480,7 +2481,13 @@
     const bestStep = level.getBestStep();
     const highestScorePrev = app.savedata.getHighestScore(level, levelNum);
     const shapeStr = level.getTargetShapeForSavedata();
-    const isNewShape = app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
+    let isNewShape;
+    try {
+      isNewShape = app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
+    } catch (error) {
+      console.warn('Could not save completion', error);
+      return { highestScorePrev, saveFailed: true };
+    }
 
     // ログ出力
     {

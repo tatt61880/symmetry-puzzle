@@ -287,6 +287,7 @@
       undo: 'button-undo',
       redo: 'button-redo',
       nextLevel: 'next-level',
+      saveWarning: 'completion-save-warning',
       replay: 'button-replay',
       prevLevel: 'prev-level',
       shareLevel: 'share-level',

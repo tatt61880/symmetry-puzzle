@@ -101,5 +101,10 @@ describe('UI', () => {
       assert.equal(before.confetti, 1);
       assert.deepEqual(after, before);
     });
+
+    test('クリア記録の保存に失敗しても通知が表示され、次のレベルへ進めること', async (t) => {
+      const result = await runInChrome(t, 'save-failure');
+      assert.deepEqual(result, { saveAttempts: 1, completed: true, score: null, levelId: 2, warningHidden: true });
+    });
   });
 });
