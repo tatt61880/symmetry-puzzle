@@ -4,13 +4,26 @@ const globals = require('globals');
 module.exports = [
   js.configs.recommended,
   {
-    files: ['eslint.config.js'],
+    files: ['eslint.config.js', 'tests/*.cjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
       globals: {
         ...globals.node,
       },
+    },
+  },
+  {
+    files: ['fonts/**/*.mjs', '.github/scripts/*.mjs'],
+    languageOptions: {
+      globals: globals.nodeBuiltin,
+    },
+  },
+  {
+    files: ['tests/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: globals.browser,
     },
   },
   {
