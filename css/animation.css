@@ -1195,7 +1195,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#main-svg, #replay-svg) .animation-jump-small,
+  :is(#main-svg, #replay-svg, #dialog-levels-svg) .animation-jump-small,
   .animation-congratulations,
   .animation-new-record,
   .animation-new-record-crown {
