@@ -399,6 +399,16 @@
       }
 
       @media (prefers-reduced-motion: no-preference) {
+        & > svg {
+          transform: scaleX(1);
+          transform-origin: center;
+          transition: transform 250ms ease;
+        }
+
+        &[aria-pressed='true'] > svg {
+          transform: scaleX(-1);
+        }
+
         .hint-bulb-glass {
           transition: fill 180ms ease-out;
         }
