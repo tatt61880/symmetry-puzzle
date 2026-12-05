@@ -394,6 +394,8 @@
   font: inherit;
   color: #333388;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
   background-color: #f8f8ff;
   border: 2px solid #aaaaff;
   border-radius: 10px;
