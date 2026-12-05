@@ -388,6 +388,29 @@
       &[aria-pressed='true'] {
         background-color: #ffdd85;
         border-color: currentColor;
+
+        .hint-bulb-glass {
+          fill: #ffd34f;
+        }
+
+        .hint-bulb-rays {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .hint-bulb-glass {
+          transition: fill 180ms ease-out;
+        }
+
+        .hint-bulb-rays {
+          transform-origin: 16px 12px;
+          transition: opacity 180ms ease-out, transform 180ms ease-out;
+        }
+
+        &[aria-pressed='false'] .hint-bulb-rays {
+          transform: scale(0.8);
+        }
       }
     }
 
