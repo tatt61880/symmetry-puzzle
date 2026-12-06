@@ -237,10 +237,6 @@
     }
 
     function appendLevelForSeqMode(num, indexOnPage) {
-      const g = app.svg.createG();
-      g.classList.add('level-select');
-      elems.levels.dialogSvg.appendChild(g);
-
       let backgroundColor;
       if (num === app.common.levelId) {
         backgroundColor = app.colors.levelsDialogCurrentLevelSeqMode;
@@ -248,48 +244,7 @@
         backgroundColor = '#ffffff';
       }
 
-      {
-        // 背景
-        const rect = app.svg.createRect(1, {
-          x: 0,
-          y: 0,
-          width: LEVEL_SELECT_WIDTH,
-          height: LEVEL_SELECT_HEIGHT,
-          fill: backgroundColor,
-          stroke: app.colors.frameStrokeSeqMode,
-        });
-        rect.setAttribute('rx', '5');
-        rect.setAttribute('ry', '5');
-        g.appendChild(rect);
-      }
-
-      // レベルID
-      {
-        const text = app.svg.createText(1, {
-          x: LEVEL_SELECT_WIDTH / 2,
-          y: 14,
-          text: num,
-          fill: '#303080',
-        });
-        text.setAttribute('font-size', '20px');
-        g.appendChild(text);
-        if (String(num).length > 6) {
-          text.setAttribute('textLength', String(LEVEL_SELECT_WIDTH - 10));
-          text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-        }
-      }
-
-      const { x, y } = getLevelPosition(indexOnPage);
-      g.setAttribute('transform', `translate(${x + 1},${y + 1})`);
-
-      g.dataset.id = num;
-      g.classList.add('button', 'active-hover', 'button-press');
-      g.addEventListener('click', () => {
-        const id = app.sequence.parseNumber(g.dataset.id);
-        onSelectLevel(id);
-        close(false);
-      });
-
+      const g = createLevelButton(num, indexOnPage, backgroundColor, app.colors.frameStrokeSeqMode);
       const mode = app.Level.getCheckModeStr(app.common.level.getCheckMode());
       const highestScore = app.savedata.getHighestScoreForSeqMode(num, mode);
 
@@ -334,10 +289,6 @@
         }
       }
 
-      const g = app.svg.createG();
-      g.classList.add('level-select');
-      elems.levels.dialogSvg.appendChild(g);
-
       let backgroundColor;
       if (String(id) === String(app.common.levelId)) {
         backgroundColor = app.colors.levelsDialogCurrentLevel;
@@ -345,32 +296,7 @@
         backgroundColor = '#ffffff';
       }
 
-      {
-        // 背景
-        const rect = app.svg.createRect(1, {
-          x: 0,
-          y: 0,
-          width: LEVEL_SELECT_WIDTH,
-          height: LEVEL_SELECT_HEIGHT,
-          fill: backgroundColor,
-          stroke: app.colors.frameStroke,
-        });
-        rect.setAttribute('rx', '5');
-        rect.setAttribute('ry', '5');
-        g.appendChild(rect);
-      }
-
-      // レベルID
-      {
-        const text = app.svg.createText(1, {
-          x: LEVEL_SELECT_WIDTH / 2,
-          y: 14,
-          text: id,
-          fill: '#303080',
-        });
-        text.setAttribute('font-size', '20px');
-        g.appendChild(text);
-      }
+      const g = createLevelButton(id, indexOnPage, backgroundColor, app.colors.frameStroke);
 
       // 王冠
       if (hideDetailFlag) {
@@ -429,18 +355,47 @@
         levelSvgG.setAttribute('transform', `translate(${(LEVEL_SELECT_WIDTH - blockSize * level.getWidth()) / 2},40)`);
         g.appendChild(levelSvgG);
       }
-
-      const { x, y } = getLevelPosition(indexOnPage);
-      g.setAttribute('transform', `translate(${x + 1},${y + 1})`);
-
-      g.dataset.id = id;
-      g.classList.add('button', 'active-hover', 'button-press');
-      g.addEventListener('click', () => {
-        const id = Number(g.dataset.id);
-        onSelectLevel(id);
-        close(false);
-      });
     }
+  }
+
+  function createLevelButton(id, indexOnPage, backgroundColor, frameStroke) {
+    const g = app.svg.createG();
+    g.classList.add('level-select', 'button', 'active-hover', 'button-press');
+    g.dataset.id = id;
+    const { x, y } = getLevelPosition(indexOnPage);
+    g.setAttribute('transform', `translate(${x + 1},${y + 1})`);
+
+    const rect = app.svg.createRect(1, {
+      x: 0,
+      y: 0,
+      width: LEVEL_SELECT_WIDTH,
+      height: LEVEL_SELECT_HEIGHT,
+      fill: backgroundColor,
+      stroke: frameStroke,
+    });
+    rect.setAttribute('rx', '5');
+    rect.setAttribute('ry', '5');
+    g.appendChild(rect);
+
+    const text = app.svg.createText(1, {
+      x: LEVEL_SELECT_WIDTH / 2,
+      y: 14,
+      text: id,
+      fill: '#303080',
+    });
+    text.setAttribute('font-size', '20px');
+    if (typeof id === 'bigint' && String(id).length > 6) {
+      text.setAttribute('textLength', String(LEVEL_SELECT_WIDTH - 10));
+      text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+    g.appendChild(text);
+
+    g.addEventListener('click', () => {
+      onSelectLevel(id);
+      close(false);
+    });
+    elems.levels.dialogSvg.appendChild(g);
+    return g;
   }
 
   function close(sound = true) {
