@@ -189,6 +189,7 @@
       idleAnimationFlag = false,
       holdBumpFace = false,
       sleepMarks = null,
+      targetGroup = null,
       moveTrail = null,
       drawBackground = true,
       x0 = 0,
@@ -228,6 +229,7 @@
 
       const gShadows = app.svg.createG('group-shadow');
       const gElemsOther = app.svg.createG('group-elems-other');
+      if (targetGroup) gElemsOther.appendChild(targetGroup);
       const gElemsAnimation1 = app.svg.createG('group-elems-animation1');
       const gElemsAnimation2 = app.svg.createG('group-elems-animation2');
       const pushingFaces = document.createDocumentFragment();
@@ -268,7 +270,7 @@
             eyeFlag,
             isSoloUser,
             gShadows,
-            gElemsOther,
+            targetGroup && app.states.isTarget(state) ? targetGroup : gElemsOther,
             gElemsAnimation1,
             gElemsAnimation2,
             pushingFaces

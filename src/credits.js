@@ -89,7 +89,11 @@
       showCaption();
       level.setCheckMode(mode);
       yield* walk(moves);
-      showCaption(app.Level.getCheckModeStr(mode));
+      const modeName = app.Level.getCheckModeStr(mode);
+      const shape = app.svg.createG(`animation-icon-${modeName}`);
+      shape.style.transformBox = 'fill-box';
+      draw(shape);
+      showCaption(modeName);
       yield 900;
     }
 
@@ -99,7 +103,7 @@
     elems.byline.hidden = false;
     elems.replay.hidden = false;
 
-    function draw() {
+    function draw(targetGroup = null) {
       board.replaceChildren(
         level.createSvgG({
           blockSize,
@@ -108,6 +112,7 @@
           width: level.getW(),
           height: level.getH(),
           drawBackground: false,
+          targetGroup,
           playerCrowned: crownedModes.has(level.getCheckMode()),
         })
       );
