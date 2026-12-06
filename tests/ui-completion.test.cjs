@@ -92,18 +92,18 @@ async function runInChrome(t, scenario) {
 
 describe('UI', () => {
   describe('クリア後の画面動作', () => {
-    test('クリア直後にリトライしても手数と形状の記録が残ること', async (t) => {
-      const { restarted, steps, shapes } = await runInChrome(t, 'retry');
-      assert.equal(restarted, true);
-      assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
-    });
-
     test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さないこと', async (t) => {
       const { before, after } = await runInChrome(t, 'resize');
       assert.ok(before.save > 0);
       assert.equal(before.sound, 1);
       assert.equal(before.confetti, 1);
       assert.deepEqual(after, before);
+    });
+
+    test('クリア直後にリトライしても手数と形状の記録が残ること', async (t) => {
+      const { restarted, steps, shapes } = await runInChrome(t, 'retry');
+      assert.equal(restarted, true);
+      assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
     });
 
     test('クリア記録の保存に失敗しても通知が表示され、次のレベルへ進めること', async (t) => {
