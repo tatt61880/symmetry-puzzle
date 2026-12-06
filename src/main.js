@@ -2080,19 +2080,25 @@
     elems.records.dialog.addEventListener('cancel', app.dialog.records.cancel); // Escで閉じたとき用。
     elems.records.close.addEventListener('click', app.dialog.records.close);
     elems.records.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
-    for (const button of [elems.records.backup, elems.records.restore]) {
+    for (const [button, action] of [
+      [elems.records.backup, app.dialog.records.backup],
+      [elems.records.restore, app.dialog.records.restore],
+    ]) {
       const arrow = button.querySelector('.record-file-arrow');
-      // 確認画面やファイル選択が開く前に、押した時点で反転を始めます。
-      button.addEventListener('pointerdown', (event) => {
-        if (event.isPrimary && event.button === 0) arrow.classList.toggle('flipped');
+      // タッチでは外で離しても、押し始めた位置に click が届く場合があります。
+      button.addEventListener('touchend', (event) => {
+        for (const touch of event.changedTouches) {
+          if (!button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+            event.preventDefault();
+            return;
+          }
+        }
       });
-      // キーボードなど、ポインターを使わないクリックでも一度だけ反転させます。
-      button.addEventListener('click', (event) => {
-        if (event.detail === 0) arrow.classList.toggle('flipped');
+      button.addEventListener('click', () => {
+        arrow.classList.toggle('flipped');
+        action();
       });
     }
-    elems.records.backup.addEventListener('click', app.dialog.records.backup);
-    elems.records.restore.addEventListener('click', app.dialog.records.restore);
   }
 
   // 実績画面用
