@@ -284,7 +284,7 @@
 
       g.dataset.id = num;
       g.classList.add('button', 'active-hover', 'button-press');
-      g.addEventListener('click', function () {
+      g.addEventListener('click', () => {
         const id = app.sequence.parseNumber(g.dataset.id);
         onSelectLevel(id);
         close(false);
@@ -435,7 +435,7 @@
 
       g.dataset.id = id;
       g.classList.add('button', 'active-hover', 'button-press');
-      g.addEventListener('click', function () {
+      g.addEventListener('click', () => {
         const id = Number(g.dataset.id);
         onSelectLevel(id);
         close(false);

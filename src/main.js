@@ -1581,9 +1581,7 @@
       elems.main.svg.addEventListener('pointermove', pointerMove);
       document.addEventListener('pointerup', endEditDrag, true);
       document.addEventListener('pointercancel', endEditDrag, true);
-      elems.main.svg.oncontextmenu = function () {
-        return !editMode;
-      };
+      elems.main.svg.oncontextmenu = () => !editMode;
 
       for (const controls of [elems.controller, elems.edit]) {
         controls.undo.addEventListener('pointerdown', historyButtonDown.bind(null, -1));
