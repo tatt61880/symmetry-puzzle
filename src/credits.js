@@ -94,7 +94,7 @@
       shape.style.transformBox = 'fill-box';
       draw(shape);
       showCaption(modeName);
-      yield 900;
+      yield mode === SPECIAL ? 1500 : 1200;
     }
 
     yield* walk('110');
