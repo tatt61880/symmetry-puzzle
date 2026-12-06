@@ -2286,7 +2286,7 @@
 
         // 動けないときは盤面を振動させます。
         addAnimationClass(elems.main.svg, 'animation-illegal-move');
-      } else {
+      } else if (common.level.hasAxis()) {
         const className = (() => {
           switch (common.level.getAxisType()) {
             case app.Level.SYMMETRY_TYPE.LINE1: {
@@ -2454,7 +2454,7 @@
   function countHintWallPress(dir) {
     if (levelHintState !== 'locked' || undoFlag || redoFlag) return;
     const hint = getLevelHint();
-    if (!hint?.wallDirs?.includes(Number(dir))) return;
+    if (!hint?.wallDirs?.includes(dir)) return;
 
     hintWallPressCount++;
     if (hintWallPressCount === 3) {

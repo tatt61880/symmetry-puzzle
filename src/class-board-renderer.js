@@ -1832,7 +1832,9 @@
           });
           line.setAttribute('stroke-linecap', 'round');
           // 軸操作は、途中のマスを通る通常移動と区別します。
-          if (String(snapshot.dir) === '4') line.setAttribute('stroke-dasharray', `${blockSize * 0.2} ${blockSize * 0.12}`);
+          if (snapshot.dir === 4) {
+            line.setAttribute('stroke-dasharray', `${blockSize * 0.2} ${blockSize * 0.12}`);
+          }
           g.appendChild(line);
         }
       }

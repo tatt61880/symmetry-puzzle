@@ -12,12 +12,12 @@
     #enable;
 
     static DIRS = {
-      NEUTRAL: 'N',
-      UP: '0',
-      RIGHT: '1',
-      DOWN: '2',
-      LEFT: '3',
-      AXIS: '4',
+      NEUTRAL: -1,
+      UP: 0,
+      RIGHT: 1,
+      DOWN: 2,
+      LEFT: 3,
+      AXIS: 4,
     };
 
     constructor(buttons, onDirectionRelease) {
@@ -60,7 +60,7 @@
       app.common.inactiveElem(this.#buttons.down);
       app.common.inactiveElem(this.#buttons.left);
       app.common.inactiveElem(this.#buttons.axis);
-      switch (String(dir)) {
+      switch (dir) {
         case Input.DIRS.UP:
           app.common.activeElem(this.#buttons.up);
           break;
