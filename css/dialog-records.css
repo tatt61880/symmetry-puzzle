@@ -93,7 +93,7 @@
     & .record-file-arrow {
       transform-origin: center;
       transform-box: fill-box;
-      transition: transform 200ms ease-in-out;
+      transition: transform 260ms ease-in-out;
 
       &.flipped {
         transform: scaleX(-1);
