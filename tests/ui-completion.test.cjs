@@ -91,7 +91,7 @@ async function runInChrome(t, scenario) {
 }
 
 describe('UI', () => {
-  describe('クリア後の画面動作', () => {
+  describe('クリア後の画面動作', { concurrency: 2 }, () => {
     test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さないこと', async (t) => {
       const { before, after } = await runInChrome(t, 'resize');
       assert.ok(before.save > 0);
