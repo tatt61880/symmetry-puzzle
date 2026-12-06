@@ -2362,7 +2362,6 @@
         let textEn = settings.sharedFlag ? textEnShared : textEnCreated;
 
         const urlBase = 'https://tatt61880.github.io/symmetry-puzzle/?';
-        let url;
         if (isNumberedLevel) {
           const mode = app.Level.getCheckModeStr(common.checkMode);
           const modeName = {
@@ -2376,16 +2375,13 @@
             : `Cleared level ${common.levelId} of ${modeName.en}`;
           textJa = `「${modeName.ja}」の${levelJa}を${completedStep}手でクリア！\n#対称パズル`;
           textEn = `${clearEn} in ${completedStep} ${completedStep === 1 ? 'step' : 'steps'}!\n#SymmetryPuzzle`;
-          url = urlBase + getLevelUrlQuery();
-          if (settings.mirrorFlag) {
-            url += '&mirror';
-          }
-          if (settings.rotateNum !== 0) {
-            url += `&rotate=${settings.rotateNum}`;
-          }
-        } else {
-          url = urlBase + location.href.split('?')[1] + (settings.sharedFlag ? '' : '&shared');
         }
+        const query = getLevelUrlQuery({
+          auto: !isNumberedLevel && settings.autoMode && urlReplay === null,
+          shared: !isNumberedLevel,
+          includeReplay: !isNumberedLevel && urlReplay !== null,
+        });
+        const url = urlBase + query;
 
         const encodedJa = encodeURIComponent(`${textJa}\n${url}`);
         const encodedEn = encodeURIComponent(`${textEn}\n${url}`);
@@ -2821,12 +2817,37 @@
     history.replaceState(null, '', url);
   }
 
-  function getLevelUrlQuery() {
+  function getLevelUrlQuery({ auto, debug, shared, includeReplay }) {
+    let query;
     if (common.levelNum !== null || typeof common.levelId === 'bigint') {
       const mode = app.Level.getCheckModeStr(common.checkMode);
-      return `mode=${mode}&num=${common.levelId}`;
+      query = `mode=${mode}&num=${common.levelId}`;
+    } else {
+      query = common.level.getUrlQuery(sourceLevelObj);
     }
-    return common.level.getUrlQuery(sourceLevelObj);
+    if (includeReplay) {
+      // 鏡映・回転前の手順を共有し、受け取り側で一度だけ変換します。
+      const sourceParams = new URLSearchParams(location.search);
+      const params = new URLSearchParams(query);
+      params.set('r', sourceParams.getAll('r').at(-1));
+      query = params.toString();
+    }
+    if (auto) {
+      query += '&auto';
+    }
+    if (debug) {
+      query += '&debug';
+    }
+    if (settings.mirrorFlag) {
+      query += '&mirror';
+    }
+    if (shared) {
+      query += '&shared';
+    }
+    if (settings.rotateNum !== 0) {
+      query += `&rotate=${settings.rotateNum}`;
+    }
+    return query;
   }
 
   function replaceUrl() {
@@ -2837,22 +2858,8 @@
       return;
     }
     const base = location.href.split('?')[0];
-    let url = `${base}?${getLevelUrlQuery()}`;
-    if (settings.autoMode) {
-      url += '&auto';
-    }
-    if (settings.debugFlag) {
-      url += '&debug';
-    }
-    if (settings.mirrorFlag) {
-      url += '&mirror';
-    }
-    if (settings.sharedFlag) {
-      url += '&shared';
-    }
-    if (settings.rotateNum !== 0) {
-      url += `&rotate=${settings.rotateNum}`;
-    }
+    const query = getLevelUrlQuery({ auto: settings.autoMode, debug: settings.debugFlag, shared: settings.sharedFlag });
+    const url = `${base}?${query}`;
     history.replaceState(null, '', url);
   }
 
