@@ -116,7 +116,11 @@
 
     saveLang(lang) {
       this.data.lang = lang;
-      this.#save();
+      try {
+        this.#save();
+      } catch (error) {
+        console.warn('Could not save language preference', error);
+      }
     }
 
     getLang() {

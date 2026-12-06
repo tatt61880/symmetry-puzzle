@@ -661,6 +661,16 @@ const registerGameTests = (mode) => {
       assert.equal(load(storage).getHighestScore(level), 4);
     }
 
+    const readOnly = load({
+      getItem: () => null,
+      setItem() {
+        throw new Error('Storage full');
+      },
+    });
+    readOnly.saveLang('ja');
+    assert.equal(readOnly.getLang(), 'ja');
+    assert.throws(() => readOnly.saveCompletion(level, '#', '1121'), /Storage full/);
+
     const unavailable = load({
       getItem() {
         throw new Error('Storage unavailable');
