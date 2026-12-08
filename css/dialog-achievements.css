@@ -129,13 +129,18 @@
 
       /* 星の輪郭の中心に、括弧と王冠の見た目の中心を合わせる。 */
       transform: translateY(-0.25px);
+    }
+  }
 
-      & svg {
-        flex: none;
-        width: 1.2em;
-        height: 1.2em;
-        margin-right: 0.15em;
-      }
+  & .achievement-solved-count > button,
+  & #achievements-crown-count > button {
+    flex: none;
+    margin-right: 0.15em;
+    font: inherit;
+
+    & svg {
+      width: 1.2em;
+      height: 1.2em;
     }
   }
 
@@ -205,10 +210,7 @@
       }
     }
 
-    & #achievements-crown-count > svg {
-      width: 1.2em;
-      height: 1.2em;
-      margin-right: 0.15em;
+    & #achievements-crown-count > button {
       vertical-align: -0.2em;
     }
 

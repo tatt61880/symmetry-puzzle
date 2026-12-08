@@ -2055,16 +2055,7 @@
 
   function initIconAnimationButtons() {
     for (const button of document.querySelectorAll('.icon-animation-button')) {
-      const icon = button.firstElementChild;
-      button.addEventListener('click', () => {
-        icon.style.animationName = 'none';
-        // 停止をスタイルに反映してから、表示時と同じCSSアニメーションを先頭から再生します。
-        icon.getAnimations();
-        icon.style.removeProperty('animation-name');
-        for (const animation of icon.getAnimations()) {
-          if (animation.playState === 'paused') animation.play();
-        }
-      });
+      button.addEventListener('click', () => common.replayIconAnimation(button.firstElementChild));
     }
   }
 

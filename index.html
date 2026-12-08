@@ -175,7 +175,7 @@
         </h1>
 
         <span id="title-version" class="normal-mode title-sub">vXXXX.XX.XX</span>
-        <span class="translatable-toggle seq-mode hide title-sub" data-en="Sequential Mode" data-ja="連番モード"></span>
+        <span id="seq-mode-label" class="translatable-toggle seq-mode hide title-sub" data-en="Sequential Mode" data-ja="連番モード"></span>
       </div>
 
       <svg width="40" height="40" class="button-transform-parent">
@@ -833,7 +833,11 @@
 
               <tr id="record-seq-mode">
                 <th class="border-top-bold border-right-bold">
-                  <svg class="logo-image logo-123" data-block-size="8" width="40" height="40"></svg>
+                  <button class="icon-animation-button active-hover button-press" type="button" tabindex="-1"
+                    aria-labelledby="seq-mode-label help-animation-label">
+                    <svg class="logo-image logo-123 animation-icon-special animation-on-click" data-block-size="8" width="40" height="40"
+                      aria-hidden="true"></svg>
+                  </button>
                 </th>
                 <td id="records-line-seq" class="border-top-bold"></td>
                 <td id="records-point-seq" class="border-top-bold"></td>

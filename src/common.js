@@ -47,6 +47,8 @@
     getLevelLists,
     getStepColor,
     createCrown,
+    createCrownButton,
+    replayIconAnimation,
     createSelectionFrame,
     updateTitleSeqModeButton,
   };
@@ -177,6 +179,35 @@
         fill: getStepColor(step, bestStep),
       });
     }
+  }
+
+  function replayIconAnimation(icon) {
+    icon.style.animationName = 'none';
+    // 停止をスタイルに反映してから、CSSアニメーションを先頭から再生します。
+    icon.getAnimations();
+    icon.style.removeProperty('animation-name');
+    for (const animation of icon.getAnimations()) {
+      if (animation.playState === 'paused') animation.play();
+    }
+  }
+
+  function createCrownButton(size, step, bestStep, label) {
+    const svg = app.svg.createSvg();
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('animation-icon-line', 'animation-on-click');
+    svg.appendChild(createCrown(size, 0, 0, step, bestStep));
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.tabIndex = -1;
+    button.classList.add('icon-animation-button', 'active-hover', 'button-press');
+    button.setAttribute('aria-label', label);
+    button.appendChild(svg);
+    button.addEventListener('click', () => replayIconAnimation(svg));
+    return button;
   }
 
   function createSelectionFrame(width, height) {

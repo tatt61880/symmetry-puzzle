@@ -129,11 +129,7 @@
       const count = document.createElement('span');
       count.className = 'achievement-solved-count';
       count.title = lang === 'ja' ? 'クリア数（最短クリアを含む）' : 'Levels cleared (including shortest clears)';
-      const silverCrown = app.svg.createSvg();
-      silverCrown.setAttribute('viewBox', '0 0 100 100');
-      silverCrown.setAttribute('role', 'img');
-      silverCrown.setAttribute('aria-label', count.title);
-      silverCrown.appendChild(app.common.createCrown(100, 0, 0, 1, 0));
+      const silverCrown = app.common.createCrownButton(100, 1, 0, count.title);
       count.append('(', silverCrown, `${num}/${progress.total})`);
       starRow.append(stars, count);
       elem.append(starRow, document.createElement('br'));
@@ -150,11 +146,7 @@
 
     elems.achievements.characters.replaceChildren(...characters);
     const breakdown = crowns === total ? '' : ` (${modeCounts.join(', ')})`;
-    const crownIcon = app.svg.createSvg();
-    crownIcon.setAttribute('viewBox', '0 0 100 100');
-    crownIcon.setAttribute('role', 'img');
-    crownIcon.setAttribute('aria-label', lang === 'ja' ? '金の王冠' : 'Gold crowns');
-    crownIcon.appendChild(app.common.createCrown(100, 0, 0, 1, 1));
+    const crownIcon = app.common.createCrownButton(100, 1, 1, lang === 'ja' ? '金の王冠' : 'Gold crowns');
     elems.achievements.crownCount.replaceChildren(crownIcon, `${crowns}/${total}${breakdown}`);
     const allStarsLit = completedStarRows.length === modeCounts.length;
     elems.achievements.completeTitle.classList.toggle('hide', !allStarsLit);
@@ -170,7 +162,12 @@
     let marginTop = blockSize / 4; // ジャンプ用の余白
     if (crowned) {
       app.BoardRenderer.addPlayerSmile(g.querySelector('.player-eye'), blockSize);
-      marginTop += Math.ceil(app.BoardRenderer.addPlayerCrown(jumpingCharacter, blockSize));
+      const crown = app.svg.createG('animation-on-click');
+      crown.classList.add('animation-icon-line');
+      crown.style.transformBox = 'fill-box';
+      marginTop += Math.ceil(app.BoardRenderer.addPlayerCrown(crown, blockSize));
+      jumpingCharacter.appendChild(crown);
+      crown.addEventListener('click', () => app.common.replayIconAnimation(crown));
     }
     const height = blockSize + marginTop;
     g.setAttribute('transform', `translate(0, ${marginTop})`);

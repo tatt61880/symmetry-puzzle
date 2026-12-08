@@ -35,9 +35,10 @@
 
   function updateTable() {
     const { shortest, cleared, uncleared } = elems.records.icon;
-    drawCrown(shortest, 1, 1);
-    drawCrown(cleared, 1, 0);
-    drawCrown(uncleared, null, 1);
+    const ja = app.savedata.getLang() === 'ja';
+    drawCrown(shortest, 1, 1, ja ? '最短手数クリア' : 'Cleared in the fewest steps');
+    drawCrown(cleared, 1, 0, ja ? 'クリア済み' : 'Cleared');
+    drawCrown(uncleared, null, 1, ja ? '未クリア' : 'Uncleared');
 
     const { LINE, POINT, SPECIAL } = app.Level.CHECK_MODE;
     for (const checkMode of [LINE, POINT, SPECIAL]) {
@@ -45,13 +46,9 @@
     }
   }
 
-  function drawCrown(th, step, bestStep) {
+  function drawCrown(th, step, bestStep, label) {
     const size = Number(th.dataset.crownSize);
-    const svg = app.svg.createSvg();
-    svg.setAttribute('width', size);
-    svg.setAttribute('height', size);
-    svg.appendChild(app.common.createCrown(size, 0, 0, step, bestStep));
-    th.replaceChildren(svg);
+    th.replaceChildren(app.common.createCrownButton(size, step, bestStep, label));
   }
 
   function countModeRecords(checkMode) {

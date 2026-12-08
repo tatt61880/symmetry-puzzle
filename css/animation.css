@@ -1218,6 +1218,10 @@
 }
 
 /* icon animation */
+.animation-on-click {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .icon-animation-button > * {
     /* 明示的に押したときだけ再生します。 */
