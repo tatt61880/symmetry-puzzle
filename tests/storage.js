@@ -110,6 +110,13 @@ async function checkRecordStoreMigration(name) {
     '未読の記録がバックアップに含まれません',
   );
   check(fresh.getShapesObj(custom) === undefined, 'バックアップ作成時に未使用の記録が表示用データに残りました');
+  await fresh.loadLevel(level, 2n);
+  // 同じストアへの書き込みを待ち、先読みが完了した状態で前後の面へ移動します。
+  await fresh.saveLang('en');
+  check(fresh.getHighestScore(level, 1n) === 2 && fresh.getHighestScore(level, 3n) === 12000, '連番の前後の記録を先読みできません');
+  check(fresh.loadLevel(level, 3n) === null && fresh.getHighestScore(level, 3n) === 12000, '次の面の表示が先読みを待っています');
+  check(fresh.getShapesObj(level, 1n) === undefined, '先読みの範囲を外れた記録が残りました');
+  check(fresh.loadLevel(level, 2n) === null && fresh.getHighestScore(level, 2n) === 3, '前の面に戻るときに記録を再取得しています');
   await fresh.loadLevel(custom);
   check(fresh.getHighestScore(custom) === 2 && fresh.getShapesObj(custom)['##'] === '112', '選択した作成面の手数と形状を取得できません');
   await fresh.loadSeqPage([1n, 3n, largeNum], 'line');
