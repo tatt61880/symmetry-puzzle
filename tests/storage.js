@@ -30,6 +30,44 @@ async function loadGame() {
   return { frame, game, savedata, level: new Level({ levelObj: levelsLine[1] }) };
 }
 
+async function checkReadTimeout(game, Savedata, committing) {
+  const { setTimeout, IDBObjectStore } = game;
+  const { getAll } = IDBObjectStore.prototype;
+  let onTimeout;
+  let finished;
+  let uncaught;
+  function recordError(event) {
+    uncaught = event.error;
+  }
+  game.addEventListener('error', recordError);
+  try {
+    // open の速さに依存せず、初期読み込みを要求した直後に起動タイマーを発火させます。
+    game.setTimeout = (callback) => {
+      onTimeout = callback;
+    };
+    IDBObjectStore.prototype.getAll = function () {
+      const request = getAll.call(this);
+      const tx = this.transaction;
+      finished = new Promise((resolve) => {
+        tx.addEventListener('abort', () => resolve('abort'), { once: true });
+        tx.addEventListener('complete', () => resolve('complete'), { once: true });
+      });
+      if (committing) tx.commit();
+      queueMicrotask(onTimeout);
+      return request;
+    };
+    const savedata = new Savedata();
+    await savedata.init();
+    check(savedata.loadError === 'timeout', '読み込み中のタイムアウトを検出できません');
+    check((await finished) === (committing ? 'complete' : 'abort'), '初期読み込みの終了状態が想定と異なります');
+    check(!uncaught, 'タイムアウト処理から例外が漏れました');
+  } finally {
+    game.setTimeout = setTimeout;
+    IDBObjectStore.prototype.getAll = getAll;
+    game.removeEventListener('error', recordError);
+  }
+}
+
 async function run() {
   const name = 'tatt61880-symmetry-puzzle';
   for (const raw of ['{', 'null', '[]', '{"steps":null}', '{"version":3}', '{"shapes":{"a":{"#":-1}}}']) {
@@ -98,6 +136,9 @@ async function run() {
   const reloaded = await loadGame();
   check(reloaded.savedata.getHighestScore(reloaded.level) === null, '復元前の一時記録が混ざりました');
   check(sessionStorage.getItem(pendingKey) === null, '一時記録が残っています');
+
+  await checkReadTimeout(game, savedata.constructor, false);
+  await checkReadTimeout(game, savedata.constructor, true);
 
   // 起動後に open が成功しても、プレイ中の記録を置き換えません。
   const request = {};
