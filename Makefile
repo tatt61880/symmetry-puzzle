@@ -1,6 +1,6 @@
 all: node_modules/.package-lock.json
 	npm run eslint
-	npm run htmlhint
+	npm run html-validate
 	npm run stylelint
 	$(MAKE) font
 	$(MAKE) test
