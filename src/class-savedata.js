@@ -194,17 +194,17 @@
     }
 
     #setSnapshot(data, next, keys) {
-      const visible = this.#cacheKeys();
+      const retained = this.#cacheKeys();
       const cached = { version: 1, steps: Object.create(null), shapes: Object.create(null) };
       if (data.lang !== undefined) {
         cached.lang = data.lang;
       }
-      for (const key of [...this.#officialKeys, ...visible]) {
+      for (const key of [...this.#officialKeys, ...retained]) {
         this.#copyRow(data, cached, key);
       }
       this.data = cached;
       this.#next = next;
-      this.#loaded = new Set(visible.filter((key) => keys.includes(key) || this.#loaded.has(key)));
+      this.#loaded = new Set(retained.filter((key) => keys.includes(key) || this.#loaded.has(key)));
     }
 
     loadLevel(level, seqNum = null) {
@@ -215,20 +215,20 @@
         const mode = app.Level.getCheckModeStr(level.getCheckMode());
         this.#neighborKeys = [num - 1n, num + 1n].filter((n) => n !== 0n).map((n) => this.#getSeqModeKey(n, mode));
       }
-      const current = this.#loadVisible(this.#levelKey === null ? [] : [this.#levelKey]);
+      const current = this.#loadIntoCache(this.#levelKey === null ? [] : [this.#levelKey]);
       // 前後の面の先読みは待たず、取得済みの王冠と形状数を切り替えと同時に表示します。
       if (this.#neighborKeys.length) {
-        this.#loadVisible(this.#neighborKeys)?.catch((error) => console.warn('Could not preload adjacent records', error));
+        this.#loadIntoCache(this.#neighborKeys)?.catch((error) => console.warn('Could not preload adjacent records', error));
       }
       return current;
     }
 
     loadSeqPage(nums, mode) {
       this.#pageKeys = nums.map((num) => this.#getSeqModeKey(num, mode));
-      return this.#loadVisible(this.#pageKeys);
+      return this.#loadIntoCache(this.#pageKeys);
     }
 
-    #loadVisible(keys) {
+    #loadIntoCache(keys) {
       if (!isBrowser || this.loadError) return null;
       const retained = this.#cacheKeys();
       for (const key of this.#loaded) {
@@ -242,7 +242,7 @@
       if (!missing.length) return null;
       const cache = this.data;
       return this.#store.readRows(missing).then((rows) => {
-        if (cache !== this.data) return this.#loadVisible(keys);
+        if (cache !== this.data) return this.#loadIntoCache(keys);
         const wanted = this.#cacheKeys();
         for (const key of missing) {
           if (wanted.includes(key)) this.#loaded.add(key);
