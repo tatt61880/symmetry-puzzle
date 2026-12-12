@@ -350,7 +350,7 @@
         { transform: 'translateY(-16px) scale(0.82)', opacity: 1, offset: 0.25, easing: 'ease-in' },
         { transform: `translate(${dx}px, ${dy}px) scale(${endScale})`, opacity: 0.8 },
       ],
-      { delay, duration: 650, fill: 'both' }
+      { delay, duration: 650, fill: 'both' },
     );
     settleDiscovery = () => {
       settleDiscovery = null;

@@ -268,7 +268,7 @@
       if (!hint?.stages) return hint;
 
       const stage = hint.stages.find(
-        ({ when }) => this.getState(this.#xMin + when.x, this.#yMin + when.y) === app.states.charToState[when.block]
+        ({ when }) => this.getState(this.#xMin + when.x, this.#yMin + when.y) === app.states.charToState[when.block],
       );
       if (stage) return { ...stage, afterSteps: hint.afterSteps };
       if (hint.stuck) return { ...hint.stuck, undo: true, afterSteps: hint.afterSteps };
@@ -1244,7 +1244,7 @@
         levelObj,
         { w, h, s, r },
         ({ x, y }) => ({ x: w - 1 - x, y }),
-        (dir) => (4 - dir) % 4
+        (dir) => (4 - dir) % 4,
       );
     }
 
@@ -1283,7 +1283,7 @@
           newLevelObj,
           { w, h, s, r },
           ({ x, y }) => ({ x: w - 1 - y, y: x }),
-          (dir) => (dir + 1) % 4
+          (dir) => (dir + 1) % 4,
         );
       }
       return newLevelObj;

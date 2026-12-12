@@ -184,7 +184,12 @@ const registerGameTests = (mode) => {
     const Savedata = require('./class-savedata.js');
     const UndoInfo = require('./class-undo-info.js');
     const modes = Object.values(app.Level.CHECK_MODE);
-    const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    const directions = [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ];
 
     // 旧形式の連番盤面を作り、番号だけが違う同じゲームとして比較します。
     function numbered(obj) {
@@ -219,7 +224,17 @@ const registerGameTests = (mode) => {
           step(independent, original, seed >>> 30);
         }
       }
-      const solutions = ['', '21232132113321', '2123212321', '1111222231232300', '21321133212321', '111203321012', '112200322321', '', '1201123032'];
+      const solutions = [
+        '',
+        '21232132113321',
+        '2123212321',
+        '1111222231232300',
+        '21321133212321',
+        '111203321012',
+        '112200322321',
+        '',
+        '1201123032',
+      ];
       for (let digit = 1; digit <= 9; digit++) {
         const obj = sequence.createLevel(digit);
         const independent = new app.Level({ levelObj: obj, checkMode });
@@ -339,7 +354,10 @@ const registerGameTests = (mode) => {
         if (flag === '' || flag === '&independent=target') {
           assert.equal(context.window.app.analyzeUrl().levelObj.independent === true, flag !== '');
         } else {
-          assert.throws(context.window.app.analyzeUrl, (error) => error.name === 'RangeError' && error.message.includes('independent=target'));
+          assert.throws(
+            context.window.app.analyzeUrl,
+            (error) => error.name === 'RangeError' && error.message.includes('independent=target'),
+          );
         }
       }
     }
@@ -533,7 +551,13 @@ const registerGameTests = (mode) => {
 
   function testPointLevel6Hints() {
     const assert = require('node:assert/strict');
-    const moves = [[0, -1], [1, 0], [0, 1], [-1, 0], [0, 0]];
+    const moves = [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, 0],
+    ];
     for (const mirrorFlag of [false, true]) {
       for (let rotateNum = 0; rotateNum < 4; rotateNum++) {
         const level = new app.Level({ levelObj: app.levels[6], checkMode, mirrorFlag, rotateNum });
@@ -983,7 +1007,7 @@ const registerGameTests = (mode) => {
       execFileSync(
         process.execPath,
         [require.resolve('./solve.js'), ...args, '--prefixStep', moves.slice(0, -1), '--max', String(moves.length), '--backup'],
-        { cwd, stdio: 'pipe' }
+        { cwd, stdio: 'pipe' },
       );
       const [filename] = fs.readdirSync(cwd);
       const backupPath = path.join(cwd, filename);

@@ -1364,7 +1364,7 @@
           `masterGain=${master?.gain?.value}\n` +
           `bgm=${bgm}\n` +
           `playing=${bgm?.isPlaying()}\n` +
-          `bgmVol=${bgmVolume}\n`
+          `bgmVol=${bgmVolume}\n`,
       );
     }
     return {

@@ -306,7 +306,7 @@
       const shapeStrInfoArray = [];
       let sliceStart = startTime;
       let suspendedMs = 0;
-      for (; step < maxStep; ) {
+      for (; step < maxStep;) {
         const nextFrontier = [];
         for (let i = 0; i < frontier.length; ++i) {
           const key = frontier[i];
@@ -324,7 +324,7 @@
             const elapsedMs = performance.now() - startTime - suspendedMs;
             if (elapsedMs > timeLimit * 1000) {
               const errorMessage = `Time limit over. [Time: ${msToSecStr(elapsedMs)}] [Time limit: ${msToSecStr(
-                Number(timeLimit) * 1000
+                Number(timeLimit) * 1000,
               )}] [map.size: ${visited.size}] [step: ${step}]`;
               return { replayStr: null, reason: 'time-limit', errorMessage };
             }
@@ -460,7 +460,7 @@
           app.console.info(
             `// ${step} steps completed. [Time: ${msToSecStr(time - startTime)}] (+${msToSecStr(time - prevTime)}) [map.size: ${
               visited.size
-            }]`
+            }]`,
           );
           prevTime = time;
         }

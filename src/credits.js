@@ -114,7 +114,7 @@
           drawBackground: false,
           targetGroup,
           playerCrowned: crownedModes.has(level.getCheckMode()),
-        })
+        }),
       );
     }
 

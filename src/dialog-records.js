@@ -128,7 +128,7 @@
     const lang = app.savedata.getLang();
     const confirmed = await customAlert(
       lang === 'ja' ? `バックアップファイルを作成します。\n${filename}` : `Backup file will be created.\n${filename}`,
-      { cancelable: true }
+      { cancelable: true },
     );
     if (!confirmed) return;
     downloadJsonAsFile(filename, backupJsonText);

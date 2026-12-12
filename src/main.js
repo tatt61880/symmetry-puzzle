@@ -321,7 +321,7 @@
     if (!e.repeat) stopAutoStepRepeat();
     const openDialogs = document.querySelectorAll('dialog[open]');
     // ダイアログが重なっている間は、フォーカスのあるダイアログだけを操作します。
-    const dialog = openDialogs.length > 1 ? document.activeElement?.closest('dialog[open]') : openDialogs[0] ?? null;
+    const dialog = openDialogs.length > 1 ? document.activeElement?.closest('dialog[open]') : (openDialogs[0] ?? null);
     if (openDialogs.length && !dialog) return;
     if (e.key === 'Tab') {
       handleTabKey(e, dialog);
@@ -765,7 +765,7 @@
           elems.controller.widget,
           elems.edit.widget,
           elems.footer,
-        ].reduce((sum, elem) => sum + elem.getBoundingClientRect().height, 0)
+        ].reduce((sum, elem) => sum + elem.getBoundingClientRect().height, 0),
     );
     elems.main.div.style.setProperty('height', `${divMainHeight}px`);
 
@@ -776,7 +776,7 @@
     const svgMaxHeight = divMainHeight;
     blockSize = Math.min(
       (svgMaxWidth - 2 * frameSizeW) / common.level.getWidth(),
-      (svgMaxHeight - 2 * frameSizeH) / common.level.getHeight()
+      (svgMaxHeight - 2 * frameSizeH) / common.level.getHeight(),
     );
     blockSize = Math.max(blockSize, 0);
 
@@ -1136,7 +1136,7 @@
             { fill, offset: 0 },
             { fill, offset: 0.6 },
           ],
-          { duration: 800, easing: 'ease-out' }
+          { duration: 800, easing: 'ease-out' },
         );
       }
       return;
@@ -1217,7 +1217,7 @@
       () => {
         elem.classList.remove(className);
       },
-      { once: true }
+      { once: true },
     );
   }
 
@@ -1521,7 +1521,7 @@
             // スワイプ操作を無効化する。
             e.preventDefault();
           },
-          { passive: false } // Safari on iOS で passive のデフォルトが true になっていないために body を拡大縮小できてしまう問題に対する対策。
+          { passive: false }, // Safari on iOS で passive のデフォルトが true になっていないために body を拡大縮小できてしまう問題に対する対策。
         );
       });
     }
@@ -2582,7 +2582,7 @@
         consoleWarn('参照用公式記録の情報がありません！');
       } else if (completedStep < bestStep) {
         consoleLog(
-          `参照用公式記録を破りました！\n参照用公式記録[${bestStep}] → あなたの記録[${completedStep}] (${completedStep - bestStep} 手)`
+          `参照用公式記録を破りました！\n参照用公式記録[${bestStep}] → あなたの記録[${completedStep}] (${completedStep - bestStep} 手)`,
         );
       } else {
         if (replayStr === r) {
@@ -2635,7 +2635,7 @@
             0,
             0,
             width - 2 * frameSizeW,
-            height - 2 * frameSizeH
+            height - 2 * frameSizeH,
           );
           const dataUrl = canvas.toDataURL('image/png');
           output.src = dataUrl;
@@ -3332,7 +3332,7 @@
       app.svg.createPath({
         d: 'M 16,8 V 5 A 2,2 0 0,0 14,3 H 5 A 2,2 0 0,0 3,5 V 14 A 2,2 0 0,0 5,16 H 8 M 10,8 H 19 A 2,2 0 0,1 21,10 V 19 A 2,2 0 0,1 19,21 H 10 A 2,2 0 0,1 8,19 V 10 A 2,2 0 0,1 10,8 Z',
         fill: 'none',
-      })
+      }),
     );
     copyButton.appendChild(icon);
     copyButton.addEventListener('click', () => copyTextToClipboard(str));

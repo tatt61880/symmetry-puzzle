@@ -106,7 +106,7 @@
             { offset: 0.08, opacity: 1 },
             { strokeDasharray: '100px 200px', strokeDashoffset: '0px', opacity: 1 },
           ],
-          { duration: sweepDuration, delay, fill: 'backwards' }
+          { duration: sweepDuration, delay, fill: 'backwards' },
         ).startTime = startTime;
 
         for (const to of fromCenter ? [0, 100] : [100 - from]) {
@@ -130,7 +130,7 @@
             { offset: fadeOutOffset, opacity: 1 },
             { strokeDashoffset: `${dashLength / 2 - to}px`, opacity: 0 },
           ],
-          { duration: sweepDuration, delay }
+          { duration: sweepDuration, delay },
         );
         // 盤面を描き直したときも、光は最初の開始時刻から進みます。
         animation.startTime = startTime;
@@ -273,7 +273,7 @@
             targetGroup && app.states.isTarget(state) ? targetGroup : gElemsOther,
             gElemsAnimation1,
             gElemsAnimation2,
-            pushingFaces
+            pushingFaces,
           );
           if (playerCrowned && eyeFlag) BoardRenderer.addPlayerCrown(block, blockSize, x - x0, y - y0);
           if (eyeFlag && idleAnimationFlag) {
@@ -674,7 +674,7 @@
       flags,
       move,
       showPushMotion,
-      isCompleted
+      isCompleted,
     ) {
       const state = this.#level.getState(sX, sY);
       const color = app.colors[state];
@@ -1335,7 +1335,7 @@
             { opacity: 1, offset: 0.65 },
             { opacity: 0, transform: `translate(${side * blockSize * 0.14}px, ${blockSize * driftY}px)`, offset: 1 },
           ],
-          { duration: app.common.MOVE_INTERVAL_MSEC * 1.5 }
+          { duration: app.common.MOVE_INTERVAL_MSEC * 1.5 },
         );
         return g;
       }
@@ -1394,7 +1394,7 @@
               { transform: squint, offset: 0.7 },
               { transform: 'none' },
             ],
-            app.common.MOVE_INTERVAL_MSEC * 1.5
+            app.common.MOVE_INTERVAL_MSEC * 1.5,
           );
         } else if (prevDx !== dx || prevDy !== dy) {
           eyeElem.animate([{ transform: from }, { transform: 'none' }], app.common.MOVE_INTERVAL_MSEC / 2);
@@ -1420,7 +1420,7 @@
       gElemsOther,
       gElemsAnimation1,
       gElemsAnimation2,
-      pushingFaces
+      pushingFaces,
     ) {
       let gElems = gElemsOther;
       const state = this.#level.getState(sX, sY);
@@ -1442,7 +1442,7 @@
         flags,
         move,
         showPushMotion,
-        symmetryType !== null
+        symmetryType !== null,
       );
 
       let child = elem;
@@ -2158,7 +2158,7 @@
           crownLeftInset / frameSizeH,
           frameBorderWidth / (2 * frameSizeH),
           highestScore,
-          bestStep
+          bestStep,
         );
         g.appendChild(crown);
         if (isCompleted && animateCompletion && recordingEnabled) {
@@ -2244,7 +2244,7 @@
     orientation.style.setProperty('--animation-user-turn-axis', axis);
     orientation.style.setProperty(
       '--animation-user-turn-angle',
-      `${mirrored && axisType === Level.SYMMETRY_TYPE.POINT2 ? -angle : angle}deg`
+      `${mirrored && axisType === Level.SYMMETRY_TYPE.POINT2 ? -angle : angle}deg`,
     );
     return orientation;
   }

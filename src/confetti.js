@@ -64,7 +64,7 @@
       const flip = Math.max(0.12, Math.abs(Math.cos(p.phase + seconds * p.flipSpeed)));
       p.el.setAttribute(
         'transform',
-        `translate(${p.x + sway},${p.y}) rotate(${(p.rot * 180) / Math.PI}) scale(1,${flip}) translate(${-p.w / 2},${-p.h / 2})`
+        `translate(${p.x + sway},${p.y}) rotate(${(p.rot * 180) / Math.PI}) scale(1,${flip}) translate(${-p.w / 2},${-p.h / 2})`,
       );
     };
 
