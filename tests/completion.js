@@ -12,6 +12,7 @@ async function run() {
   const frame = document.querySelector('iframe');
   const game = frame.contentWindow;
   const { app, document: doc } = game;
+  await app.savedata.ready;
   doc.querySelector('dialog[open]')?.close();
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const interval = app.common.MOVE_INTERVAL_MSEC;
@@ -21,9 +22,14 @@ async function run() {
   const effects = location.search === '?resize' ? observeCompletion(app, doc) : null;
   let saveAttempts = 0;
   if (saveFailure) {
-    game.Storage.prototype.setItem = () => {
-      saveAttempts++;
-      throw new game.DOMException('Storage quota exceeded', 'QuotaExceededError');
+    const put = game.IDBObjectStore.prototype.put;
+    game.IDBObjectStore.prototype.put = function (row) {
+      const request = put.call(this, row);
+      if (typeof row.key === 'string') {
+        saveAttempts++;
+        this.transaction.abort();
+      }
+      return request;
     };
   }
 
@@ -91,6 +97,7 @@ async function run() {
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
     game.location.reload();
     await loaded;
+    await frame.contentWindow.app.savedata.ready;
     const { steps, shapes } = frame.contentWindow.app.savedata.getBackupData();
     const key = 'mode=line&w=5&h=3&s=00001-s0011-0002';
     return { restarted, steps: steps[key], shapes: shapes[key] };

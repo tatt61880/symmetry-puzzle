@@ -51,6 +51,7 @@
   <script src="./src/class-board-renderer.js" defer></script>
   <script src="./src/class-levels.js" defer></script>
 
+  <script src="./src/class-record-store.js" defer></script>
   <script src="./src/class-savedata.js" defer></script>
   <script src="./src/class-undo-info.js" defer></script>
   <script src="./src/class-elems.js" defer></script>
@@ -318,7 +319,7 @@
                 <p class="warn">
                   <span>
                     Your completion status is autosaved.<br>
-                    The data is stored in localStorage.
+                    The data is stored in IndexedDB.
                   </span>
                   <span class="flex bold">
                     <button class="icon-animation-button active-hover button-press" type="button" tabindex="-1"
@@ -339,7 +340,7 @@
                 <p class="warn">
                   <span>
                     クリア状況はオートセーブされます。<br>
-                    データは localStorage に保存されます。
+                    データは IndexedDB に保存されます。
                   </span>
                   <span class="flex bold">
                     <button class="icon-animation-button active-hover button-press" type="button" tabindex="-1" aria-label="注意マークを動かす">

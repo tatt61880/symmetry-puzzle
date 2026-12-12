@@ -31,12 +31,16 @@ async function runInChrome(t, scenario) {
     }
     if (pathname === '/test') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      if (scenario === 'storage') {
+        res.end('<!doctype html><body><script src="/tests/storage.js"></script>');
+        return;
+      }
       res.end(
         '<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;id=1"></iframe><script src="/tests/completion.js"></script>'
       );
       return;
     }
-    if (!/^\/(?:index\.html|tests\/completion\.js|(?:src|css|images|fonts)\/[\w./-]+)$/.test(pathname)) {
+    if (!/^\/(?:index\.html|tests\/(?:completion|storage)\.js|(?:src|css|images|fonts)\/[\w./-]+)$/.test(pathname)) {
       res.writeHead(404).end();
       return;
     }
@@ -91,7 +95,7 @@ async function runInChrome(t, scenario) {
 }
 
 describe('UI', () => {
-  describe('クリア後の画面動作', { concurrency: 2 }, () => {
+  describe('クリア後の画面動作と記録の保存', { concurrency: 2 }, () => {
     test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さないこと', async (t) => {
       const { before, after } = await runInChrome(t, 'resize');
       assert.ok(before.save > 0);
@@ -109,6 +113,11 @@ describe('UI', () => {
     test('クリア記録の保存に失敗しても通知が表示され、次のレベルへ進めること', async (t) => {
       const result = await runInChrome(t, 'save-failure');
       assert.deepEqual(result, { saveAttempts: 1, completed: true, score: null, levelId: 2, warningHidden: true });
+    });
+
+    test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
+      const result = await runInChrome(t, 'storage');
+      assert.deepEqual(result, { passed: true });
     });
   });
 });

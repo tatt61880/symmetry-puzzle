@@ -135,7 +135,12 @@
       (undoInfoForNormal.isUndoable() && symmetryFlag && symmetryFlag !== symmetryFlagPrev); // 初手以外で、対称フラグが変わったとき。
     if (redrawFlag && autoSeekPointerId === null) {
       if (completeFlag && !recordedCompletion) {
-        recordedCompletion = { snapshot, ...recordCompletion() };
+        const completion = { snapshot };
+        recordedCompletion = completion;
+        completion.saved = recordCompletion().then((result) => {
+          Object.assign(completion, result);
+          if (recordedCompletion !== completion || common.checkMode === null) refreshRecords();
+        });
       }
       const delay = settings.autoMode ? autoStepInterval() : MOVE_INTERVAL_MSEC;
       clearTimeout(redrawTimerId);
@@ -1326,13 +1331,30 @@
     common.applyLangAll(lang);
   }
 
-  function onloadApp() {
+  function refreshRecords() {
+    if (common.checkMode === null) {
+      common.updateTitleSeqModeButton();
+    } else if (!editMode) {
+      updateShapeButton();
+    }
+    if (elems.records.dialog.open) app.dialog.records.updateTable();
+  }
+
+  async function onloadApp() {
     document.fonts.load('16px "Kosugi Maru UI"').catch(() => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap';
       document.head.appendChild(link);
     });
+
+    await app.savedata.ready;
+    app.savedata.onchange = () => {
+      common.hideElem(elems.saveLoadWarning);
+      const lang = app.savedata.getLang();
+      if (lang && document.documentElement.lang !== lang) common.applyLangAll(lang);
+      refreshRecords();
+    };
 
     elems.version.textContent = VERSION_TEXT;
     elems.help.version.textContent = VERSION_TEXT;
@@ -2397,8 +2419,12 @@
     }
   }
 
-  function showCompletedBoard() {
-    if (!completeFlag || editMode) return;
+  async function showCompletedBoard() {
+    if (!recordedCompletion) return;
+    const completion = recordedCompletion;
+    const timer = redrawTimerId;
+    await completion.saved;
+    if (completion !== recordedCompletion || timer !== redrawTimerId || !completeFlag || editMode || autoSeekPointerId !== null) return;
     const center = common.level.getCenter(app.states.isTarget);
     document.documentElement.style.setProperty('--animation-origin', `${blockSize * center.x}px ${blockSize * center.y}px`);
     app.sound.playClear();
@@ -2541,21 +2567,22 @@
     nextLevelTimerId = null;
   }
 
-  function recordCompletion() {
+  async function recordCompletion() {
     if (urlReplay !== null) return { highestScorePrev: app.savedata.getHighestScore(common.level, common.levelNum) };
     const replayStr = undoInfoForNormal.getReplayStr();
     if (replayStr === null) return { highestScorePrev: null };
 
     const { level, levelNum } = common;
     const bestStep = level.getBestStep();
-    const highestScorePrev = app.savedata.getHighestScore(level, levelNum);
+    const completedStep = undoInfoForNormal.getIndex();
     const shapeStr = level.getTargetShapeForSavedata();
-    let isNewShape;
+    const previous = app.savedata.getHighestScore(level, levelNum);
+    let result;
     try {
-      isNewShape = app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
+      result = await app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
     } catch (error) {
       console.warn('Could not save completion', error);
-      return { highestScorePrev, saveFailed: true };
+      return { highestScorePrev: previous, saveFailed: true };
     }
 
     // ログ出力
@@ -2577,7 +2604,6 @@
       // }
       consoleLog(levelObjStr);
 
-      const completedStep = undoInfoForNormal.getIndex();
       if (r === undefined) {
         consoleWarn('参照用公式記録の情報がありません！');
       } else if (completedStep < bestStep) {
@@ -2592,7 +2618,7 @@
         }
       }
     }
-    return { highestScorePrev, discoveredShape: isNewShape ? shapeStr : null };
+    return { highestScorePrev: result.highestScorePrev, discoveredShape: result.isNewShape ? shapeStr : null };
   }
 
   function secretSequenceAdd(c) {

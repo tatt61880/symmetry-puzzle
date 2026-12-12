@@ -11,6 +11,7 @@
   window.app.dialog = window.app.dialog || {};
   window.app.dialog.records = {
     show,
+    updateTable,
     close,
     cancel,
     backup,
@@ -24,7 +25,7 @@
   restoreInput.hidden = true;
   restoreInput.addEventListener('change', restoreSelectedFile);
   document.body.appendChild(restoreInput);
-  let restoreRequest = 0;
+  let fileRequest = 0;
   let dismissAlert = null;
 
   function show() {
@@ -107,6 +108,7 @@
   }
 
   function close() {
+    fileRequest++;
     dismissAlert?.();
     app.sound.playUiClose();
     elems.records.dialog.close();
@@ -120,9 +122,26 @@
   }
 
   async function backup() {
-    const data = app.savedata.createBackup();
-    const backupJsonText = JSON.stringify(data);
     app.sound.playButton();
+    const request = ++fileRequest;
+    // 読み取り中の Esc でも記録画面に留まります。
+    dismissAlert = () => {
+      fileRequest++;
+      dismissAlert = null;
+    };
+    let data;
+    try {
+      data = await app.savedata.readBackup();
+    } catch {
+      if (request === fileRequest) {
+        dismissAlert = null;
+        customAlert(app.savedata.getLang() === 'ja' ? 'バックアップを作成できませんでした。' : 'Could not create a backup.');
+      }
+      return;
+    }
+    if (request !== fileRequest) return;
+    dismissAlert = null;
+    const backupJsonText = JSON.stringify(data);
 
     const filename = `symmetry-puzzle-backup-${data.yyyymmdd}.json`;
     const lang = app.savedata.getLang();
@@ -148,6 +167,7 @@
   }
 
   function restore() {
+    dismissAlert?.();
     app.sound.playButton();
     restoreInput.value = ''; // 同じファイルも選び直せるようにします。
     restoreInput.click();
@@ -156,19 +176,19 @@
   async function restoreSelectedFile() {
     const file = restoreInput.files[0];
     if (!file) return;
-    const request = ++restoreRequest;
+    const request = ++fileRequest;
     const ja = app.savedata.getLang() === 'ja';
     const invalidFile = ja ? 'バックアップの形式が正しくありません。' : 'Invalid backup format.';
     try {
       const text = await file.text();
-      if (request !== restoreRequest) return;
+      if (request !== fileRequest) return;
       const backup = JSON.parse(text);
-      if (typeof backup?.yyyymmdd !== 'string' || !app.savedata.restoreBackupData(backup.backupData)) {
+      if (typeof backup?.yyyymmdd !== 'string' || !(await app.savedata.restoreBackupData(backup.backupData))) {
         customAlert(invalidFile);
         return;
       }
     } catch (error) {
-      if (request !== restoreRequest) return;
+      if (request !== fileRequest) return;
       const message = ja ? '復元できませんでした。元の記録はそのままです。' : 'Restore failed. Your records are unchanged.';
       customAlert(error instanceof SyntaxError ? invalidFile : message);
       return;
@@ -183,7 +203,7 @@
       customAlert(ja ? '記録を復元しました。画面を再読み込みしてください。' : 'Records restored. Please reload the page.');
       return;
     }
-    customAlert(ja ? '記録を復元しました。' : 'Data restored.');
+    if (request === fileRequest) customAlert(ja ? '記録を復元しました。' : 'Data restored.');
   }
 
   function customAlert(message, { cancelable = false } = {}) {

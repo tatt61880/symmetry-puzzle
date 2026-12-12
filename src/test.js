@@ -59,10 +59,7 @@ const registerGameTests = (mode) => {
         test('鏡映・回転した盤面の記録', testOrientedRecords);
         test('長いリプレイの保存', testLongReplayRecords);
         test('盤面と連番モードの記録の選択', testLevelRecordSelection);
-        test('クリア時の記録の保存', testCompletionStorage);
         test('バックアップの復元', testRestoreBackup);
-        test('読み込み失敗時の元データの保護と復元後の保存再開', testLoadRecovery);
-        test('復元時のストレージ書き込み失敗', testRestoreStorageFailure);
       });
       describe('ソルバーの探索と解答手順', () => {
         test('探索用の盤面の符号化と復元', testSearchStateCodec);
@@ -96,7 +93,7 @@ const registerGameTests = (mode) => {
     });
   }
 
-  function testUnboundedSequence() {
+  async function testUnboundedSequence() {
     const assert = require('node:assert/strict');
     const sequence = require('./sequence.js');
     const Levels = require('./class-levels.js');
@@ -173,12 +170,12 @@ const registerGameTests = (mode) => {
     const backup = JSON.parse(JSON.stringify(savedata.getBackupData()));
     assert.equal(backup.steps[`mode=line&num=${number}`], '123');
     const restored = new Savedata();
-    assert.ok(restored.restoreBackupData(backup));
+    assert.ok(await restored.restoreBackupData(backup));
     assert.equal(restored.getHighestScore(level, num), 3);
     assert.equal(restored.getHighestScoreForSeqMode(num, 'line'), 3);
   }
 
-  function testIndependentTargets() {
+  async function testIndependentTargets() {
     const assert = require('node:assert/strict');
     const sequence = require('./sequence.js');
     const Savedata = require('./class-savedata.js');
@@ -248,7 +245,7 @@ const registerGameTests = (mode) => {
         savedata.saveSteps(original, replay, digit);
         savedata.saveShape(original, original.getTargetShapeForSavedata(), replay, digit);
         const restored = new Savedata();
-        assert.ok(restored.restoreBackupData(JSON.parse(JSON.stringify(savedata.getBackupData()))));
+        assert.ok(await restored.restoreBackupData(JSON.parse(JSON.stringify(savedata.getBackupData()))));
         assert.equal(restored.getHighestScore(independent, BigInt(digit)), replay.length);
         assert.equal(restored.getShapeRecords(independent, BigInt(digit))[0].replay, replay);
       }
@@ -270,7 +267,7 @@ const registerGameTests = (mode) => {
     assert.match(level.getCurrentUrlQuery(), /&independent=target(?:&|$)/);
     const customKey = 'mode=line&w=5&h=3&s=s1-01&independent=target';
     const savedCustom = new Savedata();
-    assert.ok(savedCustom.restoreBackupData({ steps: { [customKey]: '1' }, shapes: {} }));
+    assert.ok(await savedCustom.restoreBackupData({ steps: { [customKey]: '1' }, shapes: {} }));
     assert.equal(savedCustom.getHighestScore(level), 1);
     savedCustom.saveShape(level, '#', '1');
     assert.equal(savedCustom.getBackupData().shapes[customKey]['#'], '1');
@@ -610,7 +607,7 @@ const registerGameTests = (mode) => {
     }
   }
 
-  function testRestoreBackup() {
+  async function testRestoreBackup() {
     const assert = require('node:assert/strict');
     const Savedata = require('./class-savedata.js');
     const savedata = new Savedata();
@@ -618,7 +615,7 @@ const registerGameTests = (mode) => {
     const key = 'mode=line&num=1';
     const backup = { version: 1, lang: 'en', steps: { [key]: '4' }, shapes: { [key]: { '#-#': 10000 } } };
     for (const version of [1, 2]) {
-      assert.equal(savedata.restoreBackupData({ ...backup, version }), true);
+      assert.equal(await savedata.restoreBackupData({ ...backup, version }), true);
       assert.deepEqual(savedata.getBackupData(), backup);
     }
     for (const invalid of [
@@ -632,131 +629,15 @@ const registerGameTests = (mode) => {
       { ...backup, shapes: { [key]: null } },
       { ...backup, shapes: { [key]: { '#': -1 } } },
     ]) {
-      assert.equal(savedata.restoreBackupData(invalid), false);
+      assert.equal(await savedata.restoreBackupData(invalid), false);
       assert.deepEqual(savedata.getBackupData(), backup);
     }
     const records = { steps: { [key]: '' }, shapes: { [key]: { '#': '' } } };
-    assert.equal(savedata.restoreBackupData(records), true);
+    assert.equal(await savedata.restoreBackupData(records), true);
     assert.deepEqual(savedata.getBackupData(), { version: 1, lang: 'en', ...records });
   }
 
-  function testLoadRecovery() {
-    const assert = require('node:assert/strict');
-    const fs = require('node:fs');
-    const vm = require('node:vm');
-    const source = fs.readFileSync(require.resolve('./class-savedata.js'), 'utf8');
-    const level = new app.Level({ levelObj: require('./levels-line.js')[1] });
-    function load(localStorage) {
-      const window = { app: { Level: app.Level } };
-      vm.runInNewContext(source, { window, localStorage });
-      return window.app.savedata;
-    }
-
-    for (const raw of ['{', 'null', '[]', '{"steps":null}', '{"version":3}', '{"shapes":{"a":{"#":-1}}}']) {
-      let stored = raw;
-      const storage = {
-        getItem: () => stored,
-        setItem: (_key, value) => {
-          stored = value;
-        },
-      };
-      const savedata = load(storage);
-      assert.equal(savedata.loadError, 'invalid');
-      savedata.saveLang('ja');
-      savedata.saveCompletion(level, '#', '1121');
-      assert.equal(savedata.getHighestScore(level), 4);
-      assert.equal(stored, raw);
-      assert.equal(savedata.restoreBackupData({ steps: [] }), false);
-      assert.equal(savedata.loadError, 'invalid');
-      const backup = { lang: 'en', steps: {}, shapes: {} };
-      const write = storage.setItem;
-      storage.setItem = () => {
-        throw new Error('Storage full');
-      };
-      assert.throws(() => savedata.restoreBackupData(backup), /Storage full/);
-      assert.equal(savedata.loadError, 'invalid');
-      assert.equal(stored, raw);
-      storage.setItem = write;
-      assert.ok(savedata.restoreBackupData(backup));
-      assert.equal(savedata.loadError, null);
-      assert.deepEqual(JSON.parse(stored), { ...backup, version: 1 });
-      savedata.saveCompletion(level, '#', '1121');
-      assert.equal(load(storage).getHighestScore(level), 4);
-    }
-
-    const readOnly = load({
-      getItem: () => null,
-      setItem() {
-        throw new Error('Storage full');
-      },
-    });
-    readOnly.saveLang('ja');
-    assert.equal(readOnly.getLang(), 'ja');
-    assert.throws(() => readOnly.saveCompletion(level, '#', '1121'), /Storage full/);
-
-    const unavailable = load({
-      getItem() {
-        throw new Error('Storage unavailable');
-      },
-    });
-    assert.equal(unavailable.loadError, 'unavailable');
-    unavailable.saveLang('en');
-    const legacy = load({ getItem: () => '{"version":2,"steps":{"level":12}}' });
-    assert.equal(legacy.loadError, null);
-    assert.deepEqual(JSON.parse(JSON.stringify(legacy.getBackupData())), { version: 1, steps: { level: 12 }, shapes: {} });
-  }
-
-  function testRestoreStorageFailure() {
-    const assert = require('node:assert/strict');
-    const fs = require('node:fs');
-    const vm = require('node:vm');
-    const original = { version: 1, lang: 'ja', steps: { 'mode=line&num=1': '1121' }, shapes: {} };
-    const localStorage = {
-      getItem: (key) => (key === 'tatt61880-symmetry-puzzle' ? JSON.stringify(original) : null),
-      setItem() {
-        throw new Error('Storage full');
-      },
-    };
-    const window = { app: { Level: app.Level } };
-    vm.runInNewContext(fs.readFileSync(require.resolve('./class-savedata.js'), 'utf8'), { window, localStorage });
-    const savedata = window.app.savedata;
-    assert.throws(() => savedata.restoreBackupData({ version: 1, steps: {}, shapes: {} }), /Storage full/);
-    assert.deepEqual(JSON.parse(JSON.stringify(savedata.getBackupData())), original);
-  }
-
-  function testCompletionStorage() {
-    const assert = require('node:assert/strict');
-    const fs = require('node:fs');
-    const vm = require('node:vm');
-    const window = { app: { Level: app.Level } };
-    const writes = [];
-    const localStorage = {
-      getItem: () => null,
-      setItem: (_key, value) => writes.push(JSON.parse(value)),
-    };
-    vm.runInNewContext(fs.readFileSync(require.resolve('./class-savedata.js'), 'utf8'), { window, localStorage });
-    const savedata = window.app.savedata;
-    const level = new app.Level({ levelObj: require('./levels-line.js')[1] });
-    const key = level.getRecordKey();
-    const shape = '##';
-    const replay = level.getR();
-    assert.equal(savedata.saveCompletion(level, shape, replay), true);
-    assert.deepEqual(writes, [{ version: 1, steps: { [key]: replay }, shapes: { [key]: { [shape]: replay } } }]);
-    assert.equal(savedata.saveCompletion(level, shape, replay), false);
-    assert.equal(writes.length, 1);
-
-    const write = localStorage.setItem;
-    localStorage.setItem = () => {
-      throw new Error('Storage full');
-    };
-    assert.throws(() => savedata.saveCompletion(level, '#', replay), /Storage full/);
-    assert.deepEqual(JSON.parse(JSON.stringify(savedata.getBackupData())), writes[0]);
-    localStorage.setItem = write;
-    assert.equal(savedata.saveCompletion(level, '#', replay), true);
-    assert.equal(writes.length, 2);
-  }
-
-  function testLevelRecordSelection() {
+  async function testLevelRecordSelection() {
     const assert = require('node:assert/strict');
     const Savedata = require('./class-savedata.js');
     const savedata = new Savedata();
@@ -765,7 +646,7 @@ const registerGameTests = (mode) => {
     const point = new app.Level({ levelObj, checkMode: app.Level.CHECK_MODE.POINT });
     const shape = '##';
     const boardKey = line.getUrlQuery();
-    savedata.restoreBackupData({
+    await savedata.restoreBackupData({
       version: 1,
       steps: { [boardKey]: '1121' },
       shapes: { [boardKey]: { [shape]: '1121' }, 'mode=line&num=1': { [shape]: '21' } },
@@ -836,7 +717,7 @@ const registerGameTests = (mode) => {
     assert.equal(savedata.getHighestScore(otherAxis), null);
   }
 
-  function testLongReplayRecords() {
+  async function testLongReplayRecords() {
     const assert = require('node:assert/strict');
     const Savedata = require('./class-savedata.js');
     const savedata = new Savedata();
@@ -853,7 +734,7 @@ const registerGameTests = (mode) => {
     assert.equal(backupData.version, 1);
     assert.equal(backupData.steps[level.getRecordKey()], 10000);
     const restored = new Savedata();
-    assert.ok(restored.restoreBackupData(JSON.parse(JSON.stringify(backupData))));
+    assert.ok(await restored.restoreBackupData(JSON.parse(JSON.stringify(backupData))));
     assert.deepEqual(restored.getShapeRecords(level), [{ shapeStr: shape, steps: 10000, replay: undefined }]);
     assert.equal(restored.getHighestScore(level), 10000);
 
