@@ -96,7 +96,6 @@
 }
 
 .svg-button {
-  --svg-button-radius: 12px;
   --svg-button-border-width: 4px;
 
   outline: none;
@@ -108,9 +107,10 @@
 
     width: calc(var(--svg-button-width) + var(--frame-outset) * 2);
     height: calc(var(--svg-button-height) + var(--frame-outset) * 2);
-    x: calc(var(--svg-button-width) / -2 - var(--frame-outset));
-    y: calc(var(--svg-button-height) / -2 - var(--frame-outset));
-    rx: calc(var(--svg-button-radius) + var(--frame-outset));
+    transform: translate(
+      calc(var(--svg-button-width) / -2 - var(--frame-outset)),
+      calc(var(--svg-button-height) / -2 - var(--frame-outset))
+    );
   }
 
   & .svg-button-face {
