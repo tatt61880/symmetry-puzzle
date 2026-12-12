@@ -36,7 +36,7 @@ async function runInChrome(t, scenario) {
         return;
       }
       res.end(
-        '<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;id=1"></iframe><script src="/tests/completion.js"></script>'
+        '<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;id=1"></iframe><script src="/tests/completion.js"></script>',
       );
       return;
     }
@@ -71,7 +71,7 @@ async function runInChrome(t, scenario) {
       `--user-data-dir=${profile}`,
       url,
     ],
-    { stdio: 'ignore', windowsHide: true }
+    { stdio: 'ignore', windowsHide: true },
   );
   const closed = new Promise((resolve) => child.once('close', resolve));
   try {

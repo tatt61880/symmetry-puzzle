@@ -113,7 +113,7 @@ async function run() {
   while (!(board.height.baseVal.value > 0 && board.height.baseVal.value < initialHeight)) {
     if (performance.now() > deadline) {
       throw new Error(
-        `リサイズ後に盤面の高さが縮んでいません（盤面: ${initialHeight} → ${board.height.baseVal.value}px、表示領域: ${game.innerWidth}×${game.innerHeight}px）`
+        `リサイズ後に盤面の高さが縮んでいません（盤面: ${initialHeight} → ${board.height.baseVal.value}px、表示領域: ${game.innerWidth}×${game.innerHeight}px）`,
       );
     }
     await wait(20);

@@ -10,7 +10,17 @@ async function loadGame() {
   const frame = document.createElement('iframe');
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
   // 保存処理に必要なスクリプトだけを、タブごとに独立した環境で実行します。
-  const scripts = ['states', 'colors', 'svg', 'common', 'class-stack', 'class-level', 'levels-line', 'class-record-store', 'class-savedata'];
+  const scripts = [
+    'states',
+    'colors',
+    'svg',
+    'common',
+    'class-stack',
+    'class-level',
+    'levels-line',
+    'class-record-store',
+    'class-savedata',
+  ];
   frame.srcdoc = scripts.map((name) => `<script src="/src/${name}.js"></script>`).join('');
   document.body.appendChild(frame);
   await loaded;
@@ -58,10 +68,7 @@ async function run() {
   };
   const { isNewShape } = await savedata.saveCompletion(level, '#', '11210');
   check(!isNewShape, '同じ形状を再発見しました');
-  for (const save of [
-    () => savedata.saveCompletion(level, '###', '111'),
-    () => savedata.restoreBackupData({ steps: {}, shapes: {} }),
-  ]) {
+  for (const save of [() => savedata.saveCompletion(level, '###', '111'), () => savedata.restoreBackupData({ steps: {}, shapes: {} })]) {
     const error = await save().catch((reason) => reason);
     check(error?.name === 'QuotaExceededError', '保存失敗を検出できません');
     check(savedata.getHighestScore(level) === 4 && !savedata.getShapesObj(level)['###'], '保存失敗で表示用の記録が変わりました');
