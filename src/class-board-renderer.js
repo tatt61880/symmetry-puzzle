@@ -76,6 +76,13 @@
       }
     }
 
+    static updateBestScore(svg, level, layout, highestScore, bestStep, lang) {
+      const group = svg.querySelector('.group-best-score');
+      if (group && group.dataset.score !== String(highestScore)) {
+        drawBestScore(group, level, layout, highestScore, bestStep, lang);
+      }
+    }
+
     static drawCornerGlow(svg, mode, startTime) {
       if (startTime === null || reducedMotion.matches) return;
       const fromCenter = mode === Level.CHECK_MODE.SPECIAL;
@@ -2150,48 +2157,19 @@
     }
 
     // 自己最高記録
-    if (highestScore !== undefined) {
-      {
-        const crownLeftInset = 5;
-        const crown = common.createCrown(
-          frameSizeH,
-          crownLeftInset / frameSizeH,
-          frameBorderWidth / (2 * frameSizeH),
-          highestScore,
-          bestStep,
-        );
-        g.appendChild(crown);
-        if (isCompleted && animateCompletion && recordingEnabled) {
-          const animationNewRecordCrownClass = 'animation-new-record-crown';
-          if (highestScorePrev === null) {
-            console.log('初回クリア');
-            crown.classList.add(animationNewRecordCrownClass);
-          } else if (highestScore === bestStep && highestScorePrev !== bestStep) {
-            console.log('初回金冠');
-            crown.classList.add(animationNewRecordCrownClass);
-          }
+    const best = app.svg.createG('group-best-score');
+    g.appendChild(best);
+    const crown = drawBestScore(best, level, { blockSize, frameSizeW, frameSizeH }, highestScore, bestStep, lang);
+    if (crown) {
+      if (isCompleted && animateCompletion && recordingEnabled) {
+        const animationNewRecordCrownClass = 'animation-new-record-crown';
+        if (highestScorePrev === null) {
+          console.log('初回クリア');
+          crown.classList.add(animationNewRecordCrownClass);
+        } else if (highestScore === bestStep && highestScorePrev !== bestStep) {
+          console.log('初回金冠');
+          crown.classList.add(animationNewRecordCrownClass);
         }
-      }
-
-      if (highestScore !== null) {
-        const color = common.getStepColor(highestScore, bestStep);
-
-        const text = app.svg.createText(frameSizeH, {
-          x: 0,
-          y: 0.5,
-          text: '',
-          fill: color,
-        });
-        text.classList.add('translatable-toggle');
-        text.dataset.ja = `自己ベスト: ${highestScore}手`;
-        text.dataset.en = `Your best: ${highestScore} step${highestScore === 1 ? '' : 's'}`; // 0 steps, 1 step, 2 steps, ......
-        common.applyLang(text, lang);
-
-        const width = (level.getWidth() * blockSize + 2 * frameSizeW) / 2;
-        const height = frameBorderWidth / 2;
-        text.setAttribute('font-size', fontSize);
-        text.setAttribute('transform', `translate(${width},${height})`);
-        g.appendChild(text);
       }
 
       // 記録更新？
@@ -2218,6 +2196,36 @@
         g.appendChild(gg);
       }
     }
+  }
+
+  function drawBestScore(g, level, { blockSize, frameSizeW, frameSizeH }, highestScore, bestStep, lang) {
+    g.replaceChildren();
+    g.dataset.score = String(highestScore);
+    if (highestScore === undefined) return null;
+    const crownLeftInset = 5;
+    const crown = common.createCrown(frameSizeH, crownLeftInset / frameSizeH, frameBorderWidth / (2 * frameSizeH), highestScore, bestStep);
+    g.appendChild(crown);
+    if (highestScore !== null) {
+      const color = common.getStepColor(highestScore, bestStep);
+
+      const text = app.svg.createText(frameSizeH, {
+        x: 0,
+        y: 0.5,
+        text: '',
+        fill: color,
+      });
+      text.classList.add('translatable-toggle');
+      text.dataset.ja = `自己ベスト: ${highestScore}手`;
+      text.dataset.en = `Your best: ${highestScore} step${highestScore === 1 ? '' : 's'}`; // 0 steps, 1 step, 2 steps, ......
+      common.applyLang(text, lang);
+
+      const width = (level.getWidth() * blockSize + 2 * frameSizeW) / 2;
+      const height = frameBorderWidth / 2;
+      text.setAttribute('font-size', `${frameSizeH * 0.7}px`);
+      text.setAttribute('transform', `translate(${width},${height})`);
+      g.appendChild(text);
+    }
+    return crown;
   }
 
   const animationMovingClasses = {

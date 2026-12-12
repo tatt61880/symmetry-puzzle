@@ -17,7 +17,13 @@ async function loadGame() {
     'common',
     'class-stack',
     'class-level',
+    'class-levels',
     'levels-line',
+    'levels-line-ex',
+    'levels-point',
+    'levels-point-ex',
+    'levels-special',
+    'levels-special-ex',
     'class-record-store',
     'class-savedata',
   ];
@@ -28,6 +34,110 @@ async function loadGame() {
   const { savedata, Level, levelsLine } = game.app;
   await savedata.ready;
   return { frame, game, savedata, level: new Level({ levelObj: levelsLine[1] }) };
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function checkChangedOfficialLevel({ game, savedata, level }, custom) {
+  // 公式の1面を差し替えた版を起動し、旧版のタブからも両方の面をクリアします。
+  const levels = [...game.app.levelsLine];
+  levels[1] = custom.getLevelObj();
+  game.app.levelsLine = levels;
+  const updated = new savedata.constructor();
+  await updated.init();
+  check(updated.getHighestScore(custom) === 2 && updated.getHighestScore(level) === null, '公式面の差し替えを反映できません');
+  await savedata.saveCompletion(level, '##', '11');
+  await savedata.saveCompletion(custom, '###', '1');
+  const { backupData } = await updated.readBackup();
+  const demoted = backupData.shapes[level.getRecordKey()];
+  const promoted = backupData.shapes[custom.getRecordKey()];
+  check(demoted['#'] === '1121' && demoted['##'] === '11', '公式から外れた面の記録が分散しました');
+  check(promoted['##'] === '112' && promoted['###'] === '1', '公式に加わった面の記録が分散しました');
+}
+
+async function checkRecordStoreMigration(name) {
+  const officialKey = 'mode=line&w=5&h=3&s=00001-s0011-0002';
+  const customKey = 'mode=line&w=5&h=4&s=s01-001';
+  const lineKey = (num) => `mode=line&num=${num}`;
+  const largeNum = 9007199254740993n;
+  const open = indexedDB.open(name, 1);
+  open.onupgradeneeded = () => {
+    const records = open.result.createObjectStore('records', { keyPath: 'key' });
+    records.put({ key: 0, version: 1, generation: 0, lang: 'en' });
+    records.put({ key: officialKey, steps: '1121', shapes: { '#': '1121' } });
+    records.put({ key: customKey, steps: '11', shapes: { '##': '112' } });
+    records.put({ key: lineKey(1), shapes: { '#': '11' } });
+    records.put({ key: lineKey(2), steps: '111' }); // 形状の記録がない番号は未クリアです。
+    records.put({ key: lineKey(3), shapes: { '##': 12000 } });
+    records.put({ key: lineKey(largeNum), shapes: { '###': '33' } });
+  };
+  const db = await requestResult(open);
+  db.close();
+
+  const a = await loadGame();
+  const { savedata, level, game } = a;
+  const { Level } = game.app;
+  const line = Level.CHECK_MODE.LINE;
+  check(savedata.loadError === null && savedata.getLang() === 'en', 'IndexedDBの旧設定を移行できません');
+  check(savedata.getHighestScore(level) === 4 && savedata.getShapesObj(level)['#'] === '1121', '公式面の記録を移行できません');
+  check(savedata.getUnsolvedMinNum(line) === 2n, '移行時に連番の途中の未クリア面を飛ばしました');
+
+  // 移行の次の起動で連番面・作成面を一括読み込みしていないことを検査します。
+  const proto = game.IDBObjectStore.prototype;
+  const getAll = proto.getAll;
+  const reads = [];
+  proto.getAll = function (...args) {
+    reads.push(this.name);
+    return getAll.apply(this, args);
+  };
+  const fresh = new savedata.constructor();
+  try {
+    await fresh.init();
+  } finally {
+    proto.getAll = getAll;
+  }
+  check(fresh.loadError === null && reads.length === 1 && reads[0] === 'official', '起動時の一括読み込みが公式面以外を含みます');
+  const custom = new Level({ levelObj: { w: 5, h: 4, s: 's01-001' }, checkMode: line });
+  check(fresh.getShapesObj(custom) === undefined && fresh.getShapesObj(level, 1n) === undefined, '未使用の記録が起動時に読み込まれました');
+  const { backupData } = await fresh.readBackup();
+  check(
+    backupData.shapes[customKey]['##'] === '112' && backupData.shapes[lineKey(largeNum)]['###'] === '33',
+    '未読の記録がバックアップに含まれません',
+  );
+  check(fresh.getShapesObj(custom) === undefined, 'バックアップ作成時に未使用の記録が表示用データに残りました');
+  await fresh.loadLevel(custom);
+  check(fresh.getHighestScore(custom) === 2 && fresh.getShapesObj(custom)['##'] === '112', '選択した作成面の手数と形状を取得できません');
+  await fresh.loadSeqPage([1n, 3n, largeNum], 'line');
+  check(
+    fresh.getHighestScoreForSeqMode(1n, 'line') === 2 &&
+      fresh.getHighestScoreForSeqMode(3n, 'line') === 12000 &&
+      fresh.getHighestScoreForSeqMode(largeNum, 'line') === 2,
+    '連番の一覧に必要な記録を取得できません',
+  );
+  await fresh.loadSeqPage([1n], 'line');
+  check(
+    fresh.getHighestScoreForSeqMode(3n, 'line') === null && fresh.getHighestScore(custom) === 2,
+    '表示中の面と一覧に合わせて記録を保持できません',
+  );
+
+  await checkChangedOfficialLevel(a, custom);
+  const b = await loadGame();
+  await Promise.all([savedata.saveCompletion(level, '#', '11', 2n), b.savedata.saveCompletion(b.level, '#', '1', 4n)]);
+  const c = await loadGame();
+  check(c.savedata.getUnsolvedMinNum(c.game.app.Level.CHECK_MODE.LINE) === 5n, '複数タブのクリアで次の連番がずれました');
+  await c.savedata.restoreBackupData({ steps: {}, shapes: { [lineKey(2)]: { '#': '12' } } });
+  const d = await loadGame();
+  const lineD = d.game.app.Level.CHECK_MODE.LINE;
+  check(d.savedata.getUnsolvedMinNum(lineD) === 1n, '復元時に次の連番を再計算できません');
+  await d.savedata.saveCompletion(d.level, '#', '1', 1n);
+  check(d.savedata.getUnsolvedMinNum(lineD) === 3n, '復元した番号を飛ばして次の未クリア面に進めません');
+  for (const { frame } of [a, b, c, d]) frame.remove();
+  await requestResult(indexedDB.deleteDatabase(name));
 }
 
 async function checkReadTimeout(game, Savedata, committing) {
@@ -52,8 +162,10 @@ async function checkReadTimeout(game, Savedata, committing) {
         tx.addEventListener('abort', () => resolve('abort'), { once: true });
         tx.addEventListener('complete', () => resolve('complete'), { once: true });
       });
-      if (committing) tx.commit();
-      queueMicrotask(onTimeout);
+      queueMicrotask(() => {
+        if (committing) tx.commit();
+        onTimeout();
+      });
       return request;
     };
     const savedata = new Savedata();
@@ -70,6 +182,7 @@ async function checkReadTimeout(game, Savedata, committing) {
 
 async function run() {
   const name = 'tatt61880-symmetry-puzzle';
+  await checkRecordStoreMigration(name);
   for (const raw of ['{', 'null', '[]', '{"steps":null}', '{"version":3}', '{"shapes":{"a":{"#":-1}}}']) {
     localStorage.setItem(name, raw);
     const { frame, savedata, level } = await loadGame();
@@ -87,7 +200,7 @@ async function run() {
   const [a, b] = await Promise.all([loadGame(), loadGame()]);
   const { savedata, level, game } = a;
   const key = level.getRecordKey();
-  const data = savedata.getBackupData();
+  const { backupData: data } = await savedata.readBackup();
   check(data.version === 1 && data.steps.old === 12000 && data.lang === 'ja', '旧形式の移行に失敗しました');
 
   await Promise.all([
@@ -118,7 +231,7 @@ async function run() {
   await savedata.restoreBackupData({ steps: {}, shapes: {} });
   await b.savedata.saveCompletion(b.level, '###', '11210');
   const c = await loadGame();
-  const restored = c.savedata.getBackupData();
+  const { backupData: restored } = await c.savedata.readBackup();
   check(restored.steps[key] === '11210' && restored.shapes[key]['###'] === '11210', '復元後の記録が保存されません');
   check(restored.steps.old === undefined && !restored.shapes[key]['#'], '復元前の記録が混ざりました');
   await c.savedata.restoreBackupData({ steps: {}, shapes: { [key]: { '#': '1121' } } });

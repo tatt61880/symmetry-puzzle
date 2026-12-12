@@ -13,6 +13,7 @@
     init,
     show,
     update,
+    refresh,
     prevPage,
     nextPage,
     selectUp,
@@ -57,6 +58,9 @@
   function init(onSelect, createLevel) {
     onSelectLevel = onSelect;
     createPreviewLevel = createLevel;
+    elems.levels.dialog.addEventListener('close', () => {
+      if (!elems.levels.dialog.open) app.savedata.loadSeqPage([]);
+    });
   }
 
   function show() {
@@ -67,6 +71,10 @@
 
   function update() {
     app.sound.playButton();
+    refresh();
+  }
+
+  function refresh() {
     const page = readIndex('page');
     updateLevelsDialog(page);
   }
@@ -158,6 +166,7 @@
     const largeCrownFlag = elems.levels.display.checkbox.checked;
 
     elems.levels.dialogSvg.innerHTML = '';
+    elems.levels.readWarning.hidden = true;
 
     const listedLevels = app.common.isSeqMode ? [] : app.common.levels.getListedLevels();
     const totalNum = listedLevels.length;
@@ -207,8 +216,31 @@
 
     if (app.common.isSeqMode) {
       const start = page * BigInt(LEVEL_SELECT_NUM_PER_PAGE);
-      for (let i = 0; i < LEVEL_SELECT_NUM_PER_PAGE; i++) {
-        appendLevelForSeqMode(sequenceSign() * (start + BigInt(i) + 1n), i);
+      const nums = Array.from({ length: LEVEL_SELECT_NUM_PER_PAGE }, (_, i) => sequenceSign() * (start + BigInt(i) + 1n));
+      const mode = app.Level.getCheckModeStr(app.common.level.getCheckMode());
+      const buttons = nums.map((num, i) => {
+        const fill = num === app.common.levelId ? app.colors.levelsDialogCurrentLevelSeqMode : '#ffffff';
+        return createLevelButton(num, i, fill, app.colors.frameStrokeSeqMode);
+      });
+      const drawRecords = () => {
+        nums.forEach((num, i) => appendSeqRecord(buttons[i], app.savedata.getHighestScoreForSeqMode(num, mode)));
+      };
+      const read = app.savedata.loadSeqPage(nums, mode);
+      if (read) {
+        // 読み込み中も番号を選択できます。ページを離れた後の結果は描画しません。
+        const isCurrent = () => elems.levels.dialog.open && buttons[0].isConnected;
+        read.then(
+          () => {
+            if (isCurrent()) drawRecords();
+          },
+          () => {
+            if (isCurrent()) {
+              elems.levels.readWarning.hidden = false;
+            }
+          },
+        );
+      } else {
+        drawRecords();
       }
     } else {
       const selectIds = {};
@@ -236,18 +268,7 @@
       g.setAttribute('transform', `translate(${x},${y})`);
     }
 
-    function appendLevelForSeqMode(num, indexOnPage) {
-      let backgroundColor;
-      if (num === app.common.levelId) {
-        backgroundColor = app.colors.levelsDialogCurrentLevelSeqMode;
-      } else {
-        backgroundColor = '#ffffff';
-      }
-
-      const g = createLevelButton(num, indexOnPage, backgroundColor, app.colors.frameStrokeSeqMode);
-      const mode = app.Level.getCheckModeStr(app.common.level.getCheckMode());
-      const highestScore = app.savedata.getHighestScoreForSeqMode(num, mode);
-
+    function appendSeqRecord(g, highestScore) {
       let hideDetailFlag = false;
       if (largeCrownFlag) {
         hideDetailFlag = true;

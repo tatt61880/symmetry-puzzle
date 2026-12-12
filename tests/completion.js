@@ -98,7 +98,7 @@ async function run() {
     game.location.reload();
     await loaded;
     await frame.contentWindow.app.savedata.ready;
-    const { steps, shapes } = frame.contentWindow.app.savedata.getBackupData();
+    const { steps, shapes } = frame.contentWindow.app.savedata.data;
     const key = 'mode=line&w=5&h=3&s=00001-s0011-0002';
     return { restarted, steps: steps[key], shapes: shapes[key] };
   }

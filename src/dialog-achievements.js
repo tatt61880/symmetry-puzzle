@@ -11,11 +11,14 @@
   window.app.dialog = window.app.dialog || {};
   window.app.dialog.achievements = {
     show,
+    refresh,
     close,
     getCrownedModes,
   };
 
   const elems = app.elems;
+  let starTimer;
+  elems.achievements.dialog.addEventListener('close', () => clearTimeout(starTimer));
   const levelsPerStar = 10;
   const starsPerMode = 5;
   const titlesByStarCount = [
@@ -28,12 +31,16 @@
   ];
 
   function show() {
-    const completedStarRows = updateTable();
     app.sound.playUiOpen();
     elems.achievements.dialog.showModal();
     elems.achievements.dialog.focus({ preventScroll: true });
     elems.achievements.dialog.scrollTop = 0;
-    animateCompletedStarRows(completedStarRows);
+    refresh();
+  }
+
+  function refresh() {
+    clearTimeout(starTimer);
+    animateCompletedStarRows(updateTable());
   }
 
   function animateCompletedStarRows(rows) {
@@ -46,12 +53,10 @@
     });
 
     const play = () => rows.forEach((row) => row.classList.add('animating-achievement-stars'));
-    let timer;
     rows.at(-1).lastElementChild.addEventListener('animationend', () => {
       rows.forEach((row) => row.classList.remove('animating-achievement-stars'));
-      timer = setTimeout(play, 3000);
+      starTimer = setTimeout(play, 3000);
     });
-    elems.achievements.dialog.addEventListener('close', () => clearTimeout(timer), { once: true });
     play();
   }
 

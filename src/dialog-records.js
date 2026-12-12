@@ -195,10 +195,7 @@
     }
 
     try {
-      app.common.hideElem(elems.saveLoadWarning);
-      app.common.applyLangAll(app.savedata.getLang());
-      app.common.updateTitleSeqModeButton();
-      updateTable();
+      app.savedata.onchange();
     } catch {
       customAlert(ja ? '記録を復元しました。画面を再読み込みしてください。' : 'Records restored. Please reload the page.');
       return;

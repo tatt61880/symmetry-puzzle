@@ -439,7 +439,10 @@
     }
 
     getUrlQuery(levelObj = this.getLevelObj()) {
-      const checkMode = this.getCheckMode();
+      return Level.getUrlQuery(levelObj, this.getCheckMode());
+    }
+
+    static getUrlQuery(levelObj, checkMode) {
       const w = levelObj.w;
       const h = levelObj.h;
       const s = levelObj.s;

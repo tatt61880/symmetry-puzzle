@@ -144,7 +144,6 @@
       page = 0;
       elems.shapes.dialog.dataset.selectCount = 0;
     }
-    elems.shapes.dialog.dataset.page = page;
 
     const levelShapes = common.level.getLevelObj().shapes;
     if (levelShapes === undefined || levelShapes === null) {
@@ -153,6 +152,8 @@
       common.hideElem(elems.shapes.unknownTotalNote);
     }
     const iEnd = levelShapes ?? records.length;
+    page = Math.min(page, Math.max(0, Math.ceil(iEnd / SELECT_NUM_PER_PAGE) - 1));
+    elems.shapes.dialog.dataset.page = page;
     elems.shapes.dialog.dataset.maxCount = iEnd - 1;
     elems.shapes.dialogSvg.style.width = `${Math.min(iEnd, SELECT_COLS) * SELECT_WIDTH + 2}px`;
     elems.shapes.dialogSvg.style.height = `${Math.min(Math.floor((iEnd + SELECT_COLS - 1) / SELECT_COLS), 2) * SELECT_HEIGHT + 2}px`;

@@ -94,24 +94,45 @@
     return { highestScorePrev, isNewShape: previous === undefined, changed: updateSteps || updateShape };
   }
 
+  function backupFile(data) {
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return { yyyymmdd: year + month + day, backupData: data };
+  }
+
   class Savedata {
     data = { version: 1, steps: {}, shapes: {} };
     loadError = null;
     #store;
     #channel;
     #pendingLang;
+    #officialKeys = new Set();
+    #next;
+    #levelKey = null;
+    #pageKeys = [];
+    #loaded = new Set();
 
     async init(timeoutMs = 5000) {
-      this.#store = new app.RecordStore(isValidBackup, updateRecord);
+      for (const mode of Object.values(app.Level.CHECK_MODE)) {
+        const levels = new app.Levels(app.common.getLevelLists(mode));
+        for (const { levelObj } of levels.getListedLevels()) {
+          this.#officialKeys.add(app.Level.getUrlQuery(levelObj, mode));
+        }
+      }
+      this.#store = new app.RecordStore(isValidBackup, updateRecord, this.#officialKeys);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         await this.#store.open(STORAGE_KEY, controller.signal);
-        this.data = await this.#store.readAll(() => {
+        const { data, next } = await this.#store.readStartup(() => {
           // 移行の書き込みに失敗しても、読み込めた記録は表示・バックアップできます。
           this.data = readLegacyData();
           return this.data;
         }, controller.signal);
+        this.data = data;
+        this.#next = next;
       } catch (error) {
         if (controller.signal.aborted) {
           // 遅れて届いた記録で、このセッションのプレイ内容を上書きしません。
@@ -139,9 +160,16 @@
     async #refresh() {
       if (this.loadError === 'timeout') return;
       try {
-        const data = await this.#store.readAll();
+        const keys = this.#visibleKeys();
+        const { data, next } = await this.#store.readStartup(undefined, undefined, keys);
         data.lang = this.#pendingLang ?? data.lang ?? this.data.lang;
-        this.data = data;
+        // 読み込み中にページを切り替えた場合、新しいページの記録も残します。
+        for (const key of this.#loaded) {
+          if (!keys.includes(key)) {
+            this.#copyRow(this.data, data, key);
+          }
+        }
+        this.#setSnapshot(data, next, keys);
         this.loadError = null;
         this.onchange?.();
       } catch (error) {
@@ -149,21 +177,94 @@
       }
     }
 
+    #visibleKeys() {
+      const keys = new Set(this.#pageKeys);
+      if (this.#levelKey !== null) keys.add(this.#levelKey);
+      return [...keys].filter((key) => !this.#officialKeys.has(key));
+    }
+
+    #copyRow(from, to, key) {
+      if (Object.hasOwn(from.steps, key)) {
+        to.steps[key] = from.steps[key];
+      }
+      if (Object.hasOwn(from.shapes, key)) {
+        to.shapes[key] = from.shapes[key];
+      }
+    }
+
+    #setSnapshot(data, next, keys) {
+      const visible = this.#visibleKeys();
+      const cached = { version: 1, steps: Object.create(null), shapes: Object.create(null) };
+      if (data.lang !== undefined) {
+        cached.lang = data.lang;
+      }
+      for (const key of [...this.#officialKeys, ...visible]) {
+        this.#copyRow(data, cached, key);
+      }
+      this.data = cached;
+      this.#next = next;
+      this.#loaded = new Set(visible.filter((key) => keys.includes(key) || this.#loaded.has(key)));
+    }
+
+    loadLevel(level, seqNum = null) {
+      this.#levelKey = level === null ? null : this.#getLevelKey(level, seqNum);
+      return this.#loadVisible(this.#levelKey === null ? [] : [this.#levelKey]);
+    }
+
+    loadSeqPage(nums, mode) {
+      this.#pageKeys = nums.map((num) => this.#getSeqModeKey(num, mode));
+      return this.#loadVisible(this.#pageKeys);
+    }
+
+    #loadVisible(keys) {
+      if (!isBrowser || this.loadError) return null;
+      const visible = this.#visibleKeys();
+      for (const key of this.#loaded) {
+        if (!visible.includes(key)) {
+          delete this.data.steps[key];
+          delete this.data.shapes[key];
+          this.#loaded.delete(key);
+        }
+      }
+      const missing = keys.filter((key) => visible.includes(key) && !this.#loaded.has(key));
+      if (!missing.length) return null;
+      const cache = this.data;
+      return this.#store.readRows(missing).then((rows) => {
+        if (cache !== this.data) return this.#loadVisible(keys);
+        const wanted = this.#visibleKeys();
+        for (const key of missing) {
+          if (wanted.includes(key)) this.#loaded.add(key);
+        }
+        for (const row of rows) {
+          if (wanted.includes(row.key)) this.#cacheRow(row.key, row);
+        }
+      });
+    }
+
+    #cacheRow(key, row) {
+      if (row.steps === undefined) {
+        delete this.data.steps[key];
+      } else {
+        this.data.steps[key] = row.steps;
+      }
+      if (row.shapes === undefined) {
+        delete this.data.shapes[key];
+      } else {
+        this.data.shapes[key] = row.shapes;
+      }
+    }
+
     getBackupData() {
-      return this.data;
+      return isBrowser && !this.loadError ? this.#store.readAll() : this.data;
     }
 
     async readBackup() {
-      const data = this.loadError ? this.data : await this.#store.readAll();
-      return this.createBackup(data);
+      return backupFile(await this.getBackupData());
     }
 
-    createBackup(data = this.data) {
-      const date = new Date();
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      return { yyyymmdd: year + month + day, backupData: data };
+    createBackup(data) {
+      if (data !== undefined) return backupFile(data);
+      return isBrowser ? this.readBackup() : backupFile(this.data);
     }
 
     async restoreBackupData(data) {
@@ -174,11 +275,13 @@
       }
       // 保存に失敗したときは、プレイ中の記録も元のままにします。
       if (isBrowser) {
-        await this.#store.replace(restored);
+        const next = await this.#store.replace(restored);
+        this.#setSnapshot(restored, next, this.#visibleKeys());
         this.#channel?.postMessage(null);
+      } else {
+        this.data = restored;
       }
       this.loadError = null;
-      this.data = restored;
       return true;
     }
 
@@ -223,15 +326,16 @@
         result = updateRecord(row, completion);
       } else {
         // 別タブの更新も含む最新の記録と比較し、手数と形状をまとめて保存します。
-        ({ row, result } = await this.#store.updateLevel(completion));
+        const saved = await this.#store.updateLevel(completion);
+        ({ row, result } = saved);
+        if (saved.next) {
+          this.#next = saved.next;
+        }
         if (result.changed) this.#channel?.postMessage(null);
       }
-      if (row.steps === undefined) {
-        delete this.data.steps[key];
-      } else {
-        this.data.steps[key] = row.steps;
+      if (!isBrowser || this.loadError || this.#officialKeys.has(key) || this.#visibleKeys().includes(key)) {
+        this.#cacheRow(key, row);
       }
-      this.data.shapes[key] = row.shapes;
       return result;
     }
 
@@ -271,8 +375,9 @@
     }
 
     getUnsolvedMinNum(checkMode) {
-      let num = 1n;
       const mode = app.Level.getCheckModeStr(checkMode);
+      if (this.#next && !this.loadError) return BigInt(this.#next[mode]);
+      let num = 1n;
       while (this.data.shapes[this.#getSeqModeKey(num, mode)] !== undefined) {
         num++;
       }

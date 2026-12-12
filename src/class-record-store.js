@@ -3,37 +3,32 @@
 
   // レベルのキーはすべて文字列。数値のキーは設定と移行済みの印に使います。
   const SETTINGS = 0;
+  const STORES = ['records', 'official'];
+  const MODES = ['line', 'point', 'special'];
+  const SEQUENCE_KEY = /^mode=(line|point|special)&num=(-?[1-9][0-9]*)$/;
 
-  function putAll(store, data, generation) {
-    store.put({ key: SETTINGS, version: 1, lang: data.lang, generation });
-    const keys = new Set([...Object.keys(data.steps), ...Object.keys(data.shapes)]);
-    for (const key of keys) {
-      const steps = Object.hasOwn(data.steps, key) ? data.steps[key] : undefined;
-      const shapes = Object.hasOwn(data.shapes, key) ? data.shapes[key] : undefined;
-      store.put({ key, steps, shapes });
-    }
+  function read(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
   }
 
-  function toData(rows, settings) {
-    if (settings?.key !== SETTINGS || settings.version !== 1) {
-      throw new SyntaxError('Invalid settings');
-    }
-    const data = { version: 1, steps: Object.create(null), shapes: Object.create(null) };
-    if (settings.lang !== undefined) {
-      data.lang = settings.lang;
-    }
-    for (const { key, steps, shapes } of rows) {
-      if (typeof key !== 'string' || (steps === undefined && shapes === undefined)) {
-        throw new SyntaxError('Invalid level record');
+  function sequenceKey(mode, num) {
+    return `mode=${mode}&num=${num}`;
+  }
+
+  // 連番の途中に空きがあるバックアップも、実際に最初の未クリア面から再開します。
+  function firstUnsolved(shapes) {
+    const next = {};
+    for (const mode of MODES) {
+      let num = 1n;
+      while (Object.hasOwn(shapes, sequenceKey(mode, num))) {
+        num++;
       }
-      if (steps !== undefined) {
-        data.steps[key] = steps;
-      }
-      if (shapes !== undefined) {
-        data.shapes[key] = shapes;
-      }
+      next[mode] = String(num);
     }
-    return data;
+    return next;
   }
 
   class RecordStore {
@@ -44,15 +39,81 @@
     #pendingKey;
     #isValid;
     #updateRecord;
+    #officialKeys;
 
-    constructor(isValid, updateRecord) {
+    constructor(isValid, updateRecord, officialKeys) {
       this.#isValid = isValid;
       this.#updateRecord = updateRecord;
+      this.#officialKeys = officialKeys;
+    }
+
+    #store(tx, key, catalog = this.#officialKeys) {
+      return tx.objectStore(catalog.has(key) ? 'official' : 'records');
+    }
+
+    #toData(rows, settings) {
+      if (settings?.key !== SETTINGS || settings.version !== 1) {
+        throw new SyntaxError('Invalid settings');
+      }
+      const data = { version: 1, steps: Object.create(null), shapes: Object.create(null) };
+      if (settings.lang !== undefined) {
+        data.lang = settings.lang;
+      }
+      for (const { key, steps, shapes } of rows) {
+        if (typeof key !== 'string' || (steps === undefined && shapes === undefined)) {
+          throw new SyntaxError('Invalid level record');
+        }
+        if (Object.hasOwn(data.steps, key) || Object.hasOwn(data.shapes, key)) {
+          throw new SyntaxError('Duplicate level record');
+        }
+        if (steps !== undefined) {
+          data.steps[key] = steps;
+        }
+        if (shapes !== undefined) {
+          data.shapes[key] = shapes;
+        }
+      }
+      if (!this.#isValid(data)) {
+        throw new SyntaxError('Invalid save data');
+      }
+      return data;
+    }
+
+    #upgrade(request, oldVersion) {
+      const db = request.result;
+      const official = db.createObjectStore('official', { keyPath: 'key' });
+      if (oldVersion === 0) {
+        db.createObjectStore('records', { keyPath: 'key' });
+        return;
+      }
+      const records = request.transaction.objectStore('records');
+      // v1 の全件読み込みはこの一度だけ。移動と集計を同じバージョン変更トランザクションで確定します。
+      const all = records.getAll();
+      all.onsuccess = () => {
+        const rows = all.result;
+        if (rows.length === 0) return;
+        const settings = rows.shift();
+        let data;
+        try {
+          data = this.#toData(rows, settings);
+        } catch (error) {
+          // 破損時は元の行を一切変更せず、起動時に警告して明示的な復元を受け付けます。
+          if (error instanceof SyntaxError) return;
+          throw error;
+        }
+        for (const row of rows) {
+          if (this.#officialKeys.has(row.key)) {
+            official.put(row);
+            records.delete(row.key);
+          }
+        }
+        records.put({ ...settings, catalog: [...this.#officialKeys], next: firstUnsolved(data.shapes) });
+      };
     }
 
     async open(name, signal) {
       this.#db = await new Promise((resolve, reject) => {
-        const request = indexedDB.open(name, 1);
+        const request = indexedDB.open(name, 2);
         function cancel(error) {
           request.onupgradeneeded = () => request.transaction.abort();
           request.onsuccess = () => request.result.close();
@@ -60,7 +121,7 @@
         }
         const abort = () => cancel(signal.reason);
         signal.addEventListener('abort', abort, { once: true });
-        request.onupgradeneeded = () => request.result.createObjectStore('records', { keyPath: 'key' });
+        request.onupgradeneeded = (event) => this.#upgrade(request, event.oldVersion);
         request.onerror = () => {
           signal.removeEventListener('abort', abort);
           reject(request.error);
@@ -99,24 +160,21 @@
       return [];
     }
 
-    // 読み取った結果に応じた書き込みも同じトランザクションで行い、確定するまで待ちます。
-    #transaction(mode, start, onRead, signal) {
+    #transaction(mode, work, signal) {
       return new Promise((resolve, reject) => {
-        const tx = this.#db.transaction('records', mode);
-        const store = tx.objectStore('records');
-        let result;
-        let failure;
-        const cancel = () => {
-          reject(signal.reason);
+        const tx = this.#db.transaction(STORES, mode);
+        const abort = (error) => {
+          reject(error);
           try {
             tx.abort();
-          } catch (error) {
+          } catch (abortError) {
             // コミット開始後はトランザクションを中止できません。
-            if (error.name !== 'InvalidStateError') {
-              throw error;
+            if (abortError.name !== 'InvalidStateError') {
+              throw abortError;
             }
           }
         };
+        const cancel = () => abort(signal.reason);
         signal?.addEventListener('abort', cancel, { once: true });
         tx.oncomplete = () => {
           signal?.removeEventListener('abort', cancel);
@@ -124,57 +182,131 @@
         };
         tx.onabort = () => {
           signal?.removeEventListener('abort', cancel);
-          reject(failure ?? tx.error ?? new Error('Transaction aborted'));
+          reject(tx.error ?? new Error('Transaction aborted'));
         };
-
-        function abort(error) {
-          failure = error;
-          tx.abort();
-        }
-
-        try {
-          const request = start(store);
-          if (onRead) {
-            request.onsuccess = () => {
-              try {
-                result = onRead(store, request.result);
-              } catch (error) {
-                abort(error);
-              }
-            };
-          }
-        } catch (error) {
-          abort(error);
-        }
+        // work 内で await するのは、このトランザクション自身のリクエストだけです。
+        const result = work(tx);
+        result.catch(abort);
       });
     }
 
-    async readAll(migrate, signal) {
+    #putAll(tx, data, generation) {
+      const settings = {
+        key: SETTINGS,
+        version: 1,
+        lang: data.lang,
+        generation,
+        catalog: [...this.#officialKeys],
+        next: firstUnsolved(data.shapes),
+      };
+      tx.objectStore('records').put(settings);
+      for (const key of new Set([...Object.keys(data.steps), ...Object.keys(data.shapes)])) {
+        const steps = Object.hasOwn(data.steps, key) ? data.steps[key] : undefined;
+        const shapes = Object.hasOwn(data.shapes, key) ? data.shapes[key] : undefined;
+        this.#store(tx, key).put({ key, steps, shapes });
+      }
+      return settings;
+    }
+
+    #checkSettings(settings) {
+      if (
+        settings?.key !== SETTINGS ||
+        settings.version !== 1 ||
+        !Array.isArray(settings.catalog) ||
+        !settings.catalog.every((key) => typeof key === 'string') ||
+        !MODES.every((mode) => typeof settings.next?.[mode] === 'string' && /^[1-9][0-9]*$/.test(settings.next[mode]))
+      ) {
+        throw new SyntaxError('Invalid settings');
+      }
+    }
+
+    // 別の版のタブからも、現在の公式面一覧に従って同じ行を読み書きします。
+    async #alignCatalog(tx, settings, previous) {
+      const changed = [
+        ...[...this.#officialKeys].filter((key) => !previous.has(key)),
+        ...[...previous].filter((key) => !this.#officialKeys.has(key)),
+      ];
+      if (changed.length === 0) return;
+      const rows = await this.#readKeys(tx, changed, previous);
+      this.#toData(rows, settings);
+      for (const row of rows) {
+        this.#store(tx, row.key).add(row);
+        this.#store(tx, row.key, previous).delete(row.key);
+      }
+      settings.catalog = [...this.#officialKeys];
+      tx.objectStore('records').put(settings);
+    }
+
+    async #readKeys(tx, keys, catalog) {
+      const requests = [];
+      for (const key of keys) {
+        if (catalog) {
+          requests.push(read(this.#store(tx, key, catalog).get(key)));
+        } else {
+          requests.push(read(tx.objectStore('records').get(key)));
+          if (!SEQUENCE_KEY.test(key)) {
+            // 公式面の入れ替え後も、作成面と同じキーの記録を見つけます。
+            requests.push(read(tx.objectStore('official').get(key)));
+          }
+        }
+      }
+      const rows = await Promise.all(requests);
+      return rows.filter((row) => row !== undefined);
+    }
+
+    async readRows(keys) {
+      if (keys.length === 0) return [];
+      return this.#transaction('readonly', async (tx) => {
+        const rows = await this.#readKeys(tx, [...new Set(keys)]);
+        this.#toData(rows, { key: SETTINGS, version: 1 });
+        return rows;
+      });
+    }
+
+    async readStartup(migrate, signal, keys = []) {
       const pending = migrate ? this.#readPending() : [];
-      const records = await this.#transaction(
+      let recovered = false;
+      const state = await this.#transaction(
         migrate ? 'readwrite' : 'readonly',
-        (store) => store.getAll(),
-        (store, rows) => {
-          // 初回起動が複数タブで重なっても、移行は一度だけです。
-          if (rows.length === 0 && migrate) {
-            const data = migrate();
-            this.#generation = 0;
-            putAll(store, data, this.#generation);
-            return data;
+        async (tx) => {
+          const records = tx.objectStore('records');
+          let settings = await read(records.get(SETTINGS));
+          if (!settings && migrate) {
+            const counts = await Promise.all(STORES.map((name) => read(tx.objectStore(name).count())));
+            if (counts.every((count) => count === 0)) {
+              settings = this.#putAll(tx, migrate(), 0);
+            }
           }
-          const settings = rows.shift();
-          const data = toData(rows, settings);
-          if (!this.#isValid(data)) {
-            throw new SyntaxError('Invalid save data');
+          this.#checkSettings(settings);
+          if (migrate) {
+            await this.#alignCatalog(tx, settings, new Set(settings.catalog));
           }
-          this.#generation = settings.generation;
           for (const completion of pending) {
-            if (completion?.generation === this.#generation) this.#recover(store, data, completion);
+            if (completion?.generation !== settings.generation) continue;
+            const { key, shapeKey, record, saveSteps } = completion;
+            if (typeof key !== 'string' || typeof shapeKey !== 'string' || typeof saveSteps !== 'boolean') continue;
+            if (!this.#isValid({ steps: {}, shapes: { [key]: { [shapeKey]: record } } })) continue;
+            const { result } = await this.#update(tx, completion, settings);
+            if (result.changed) {
+              recovered = true;
+            }
           }
-          return data;
+          const catalog = new Set(settings.catalog);
+          const wanted = new Set([...this.#officialKeys, ...keys]);
+          const selectedKeys = [...wanted].filter((key) => !catalog.has(key));
+          const [selected, official] = await Promise.all([
+            this.#readKeys(tx, selectedKeys, catalog),
+            read(tx.objectStore('official').getAll()),
+          ]);
+          const rows = official.filter((row) => wanted.has(row.key)).concat(selected);
+          return { data: this.#toData(rows, settings), next: settings.next, generation: settings.generation };
         },
         signal,
       );
+      this.#generation = state.generation;
+      if (recovered) {
+        this.recovered = true;
+      }
       if (pending.length) {
         try {
           sessionStorage.removeItem(this.#pendingKey);
@@ -182,57 +314,79 @@
           console.warn('Could not remove pending records', error);
         }
       }
-      return records;
+      return state;
     }
 
-    #recover(store, data, completion) {
-      const { key, shapeKey, record, saveSteps } = completion;
-      if (typeof key !== 'string' || typeof shapeKey !== 'string' || typeof saveSteps !== 'boolean') return;
-      if (!this.#isValid({ steps: {}, shapes: { [key]: { [shapeKey]: record } } })) return;
-      const row = { key, steps: data.steps[key], shapes: data.shapes[key] };
-      if (!this.#updateRecord(row, completion).changed) return;
-      store.put(row);
-      if (row.steps !== undefined) {
-        data.steps[key] = row.steps;
-      }
-      data.shapes[key] = row.shapes;
-      this.recovered = true;
+    async readAll() {
+      return this.#transaction('readonly', async (tx) => {
+        const [records, official] = await Promise.all(STORES.map((name) => read(tx.objectStore(name).getAll())));
+        const settings = records.shift();
+        this.#checkSettings(settings);
+        return this.#toData(records.concat(official), settings);
+      });
     }
 
     async replace(data) {
-      // 復元前に別タブで保留された記録は引き継ぎません。
       const generation = crypto.getRandomValues(new Uint32Array(4)).join('-');
-      await this.#transaction('readwrite', (store) => {
-        store.clear();
-        putAll(store, data, generation);
+      const settings = await this.#transaction('readwrite', async (tx) => {
+        for (const name of STORES) {
+          tx.objectStore(name).clear();
+        }
+        return this.#putAll(tx, data, generation);
       });
       this.#generation = generation;
+      return settings.next;
     }
 
     saveLang(lang) {
-      return this.#transaction(
-        'readwrite',
-        (store) => store.get(SETTINGS),
-        (store, settings) => store.put({ ...settings, lang }),
-      );
+      return this.#transaction('readwrite', async (tx) => {
+        const records = tx.objectStore('records');
+        const settings = await read(records.get(SETTINGS));
+        this.#checkSettings(settings);
+        records.put({ ...settings, lang });
+      });
+    }
+
+    async #update(tx, completion, startupSettings) {
+      const { key } = completion;
+      const records = tx.objectStore('records');
+      const settings = startupSettings ?? (await read(records.get(SETTINGS)));
+      this.#checkSettings(settings);
+      const store = this.#store(tx, key, new Set(settings.catalog));
+      const previous = await read(store.get(key));
+      if (previous) this.#toData([previous], { key: SETTINGS, version: 1 });
+      const row = previous ?? { key };
+      const result = this.#updateRecord(row, completion);
+      let next = null;
+      if (result.changed) {
+        store.put(row);
+        const match = SEQUENCE_KEY.exec(key);
+        if (match && !match[2].startsWith('-')) {
+          const [, mode, num] = match;
+          if (settings.next[mode] === num) {
+            // 先にクリア済みの面を飛ばし、空きがある位置で止めます。
+            let following = BigInt(num) + 1n;
+            while (true) {
+              const followingRow = await read(records.get(sequenceKey(mode, following)));
+              if (followingRow === undefined) break;
+              this.#toData([followingRow], settings);
+              if (followingRow.shapes === undefined) break;
+              following++;
+            }
+            settings.next[mode] = String(following);
+            records.put(settings);
+          }
+          next = settings.next;
+        }
+      }
+      return { row, result, next };
     }
 
     async updateLevel(completion) {
-      const { key } = completion;
       const pending = { ...completion, generation: this.#generation };
       this.#pending.add(pending);
       try {
-        return await this.#transaction(
-          'readwrite',
-          (store) => store.get(key),
-          (store, row = { key }) => {
-            const result = this.#updateRecord(row, completion);
-            if (result.changed) {
-              store.put(row);
-            }
-            return { row, result };
-          },
-        );
+        return await this.#transaction('readwrite', (tx) => this.#update(tx, completion));
       } finally {
         this.#pending.delete(pending);
       }

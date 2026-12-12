@@ -52,7 +52,6 @@
   <script src="./src/class-levels.js" defer></script>
 
   <script src="./src/class-record-store.js" defer></script>
-  <script src="./src/class-savedata.js" defer></script>
   <script src="./src/class-undo-info.js" defer></script>
   <script src="./src/class-elems.js" defer></script>
   <script src="./src/class-input.js" defer></script>
@@ -64,6 +63,7 @@
   <script src="./src/levels-special.js" defer></script>
   <script src="./src/levels-special-ex.js" defer></script>
 
+  <script src="./src/class-savedata.js" defer></script>
   <script src="./src/elems.js" defer></script>
 
   <script src="./src/solve.js" defer></script>
@@ -1095,6 +1095,8 @@
             </label>
           </div>
 
+          <div id="levels-read-warning" class="translatable-toggle" role="alert" hidden data-ja="このページの記録を読み込めませんでした。"
+            data-en="The records for this page could not be loaded."></div>
           <svg id="dialog-levels-svg">
           </svg>
 
@@ -1200,8 +1202,12 @@
         <p id="level-hint-message" class="hide translatable-toggle" role="status" data-ja="" data-en=""></p>
       </div>
 
-      <div id="completion-save-warning" class="translatable-toggle hide" role="alert" data-ja="クリア記録を保存できませんでした。"
-        data-en="Your clear record could not be saved."></div>
+      <div id="level-record-warnings">
+        <div id="level-read-warning" class="translatable-toggle" role="alert" hidden data-ja="このレベルの記録を読み込めませんでした。"
+          data-en="The records for this level could not be loaded."></div>
+        <div id="completion-save-warning" class="translatable-toggle hide" role="alert" data-ja="クリア記録を保存できませんでした。"
+          data-en="Your clear record could not be saved."></div>
+      </div>
 
       <div id="auto-widget" inert>
         <div id="buttons-auto" role="group" aria-labelledby="controller-auto-label">

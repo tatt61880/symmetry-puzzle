@@ -72,6 +72,7 @@
   let levelHintState = 'locked';
   let hintWallPressCount = 0;
   let completeFlag = false;
+  let levelRecordsRead = null;
   let recordedCompletion = null;
   let displayedCompletion = null;
   let symmetryFlag = false;
@@ -664,6 +665,7 @@
   function retryLevel() {
     if (editMode) return;
     cancelAutoSearch();
+    if (!elems.controller.readWarning.hidden) loadLevelRecords();
 
     resetLevelHint();
     elems.controller.shareLevel.open = false;
@@ -702,6 +704,7 @@
   function initLevel(levelObj) {
     stopReplay();
     common.level = createLevel(levelObj);
+    loadLevelRecords();
 
     app.sound.playStart();
 
@@ -962,8 +965,52 @@
     app.BoardRenderer.drawCornerGlow(elems.main.svg, common.checkMode, cornerGlowStart);
   }
 
+  function loadLevelRecords() {
+    const level = common.level;
+    const read = app.savedata.loadLevel(level, common.levelNum);
+    levelRecordsRead = read;
+    elems.controller.readWarning.hidden = true;
+    if (!read) return;
+    read.then(
+      () => {
+        if (levelRecordsRead !== read || common.level !== level) return;
+        levelRecordsRead = null;
+        refreshLevelRecords();
+      },
+      () => {
+        if (levelRecordsRead === read && common.level === level) {
+          elems.controller.readWarning.hidden = false;
+        }
+      },
+    );
+  }
+
+  function getBoardBestScore() {
+    if (editMode || common.levelId === null || levelRecordsRead) return undefined;
+    return app.savedata.getHighestScore(common.level, common.levelNum);
+  }
+
+  function refreshLevelRecords() {
+    app.dialog.shapes.finishDiscovery();
+    updateShapeButton();
+    if (elems.shapes.dialog.open) {
+      if (common.isHiddenElem(elems.shapes.buttonG)) {
+        elems.shapes.dialog.close();
+      } else {
+        app.dialog.shapes.update();
+      }
+    }
+    const layout = { blockSize, frameSizeW, frameSizeH };
+    const best = getBoardBestScore();
+    const lang = app.savedata.getLang();
+    for (const svg of [elems.main.svg, elems.main.replaySvg]) {
+      app.BoardRenderer.updateBestScore(svg, common.level, layout, best, common.level.getBestStep(), lang);
+    }
+    if (autoNextLevelWait !== null) scheduleAutoNextLevel();
+  }
+
   function updateShapeButton(discoveredShape = null) {
-    const shapesObj = common.level && app.savedata.getShapesObj(common.level, common.levelNum);
+    const shapesObj = !levelRecordsRead && common.level && app.savedata.getShapesObj(common.level, common.levelNum);
     const count = Object.keys(shapesObj ?? {}).length;
     if (count === 0) {
       common.hideElem(elems.shapes.buttonG);
@@ -1153,12 +1200,17 @@
     app.sound.playButton();
     switchToCustomLevel();
     if (!editMode) {
+      levelRecordsRead = null;
+      app.savedata.loadLevel(null);
+      elems.controller.readWarning.hidden = true;
+      common.hideElem(elems.shapes.buttonG);
       updateEditMode(true);
       updateEditAxisButton();
       updateEditElems();
     } else {
       sourceLevelObj = common.level.getEditedSourceLevelObj();
       common.level = createLevel(sourceLevelObj);
+      loadLevelRecords();
       updateEditMode(false);
       replaceUrl();
       updateShapeButton();
@@ -1340,9 +1392,11 @@
     if (common.checkMode === null) {
       common.updateTitleSeqModeButton();
     } else if (!editMode) {
-      updateShapeButton();
+      refreshLevelRecords();
     }
+    if (elems.levels.dialog.open) app.dialog.levels.refresh();
     if (elems.records.dialog.open) app.dialog.records.updateTable();
+    if (elems.achievements.dialog.open) app.dialog.achievements.refresh();
   }
 
   async function onloadApp() {
@@ -1359,6 +1413,7 @@
       common.hideElem(elems.saveLoadWarning);
       const lang = app.savedata.getLang();
       if (lang && document.documentElement.lang !== lang) common.applyLangAll(lang);
+      if (common.checkMode !== null && !editMode) loadLevelRecords();
       refreshRecords();
     };
 
@@ -1418,6 +1473,8 @@
 
   function gotoTitlePage() {
     stopReplay();
+    levelRecordsRead = null;
+    app.savedata.loadLevel(null);
     urlReplay = null;
     settings.sharedFlag = false;
 
@@ -2543,7 +2600,7 @@
         recordingEnabled: urlReplay === null,
         currentStep,
         bestStep: common.level.getBestStep(),
-        highestScore: !editMode && common.levelId !== null ? app.savedata.getHighestScore(common.level, common.levelNum) : undefined,
+        highestScore: getBoardBestScore(),
         highestScorePrev: completion?.highestScorePrev ?? null,
       },
     });
@@ -2574,7 +2631,17 @@
   }
 
   async function recordCompletion() {
-    if (urlReplay !== null) return { highestScorePrev: app.savedata.getHighestScore(common.level, common.levelNum) };
+    if (urlReplay !== null) {
+      const { level, levelNum } = common;
+      if (levelRecordsRead) {
+        try {
+          await levelRecordsRead;
+        } catch {
+          return { highestScorePrev: null };
+        }
+      }
+      return { highestScorePrev: app.savedata.getHighestScore(level, levelNum) };
+    }
     const replayStr = undoInfoForNormal.getReplayStr();
     if (replayStr === null) return { highestScorePrev: null };
 
@@ -2586,6 +2653,7 @@
     let result;
     try {
       result = await app.savedata.saveCompletion(level, shapeStr, replayStr, levelNum);
+      if (common.level === level && common.checkMode !== null && !editMode && !elems.controller.readWarning.hidden) loadLevelRecords();
     } catch (error) {
       console.warn('Could not save completion', error);
       return { highestScorePrev: previous, saveFailed: true };
@@ -2932,6 +3000,7 @@
     if (isAutoMode) {
       releaseGameInput();
       input.disable();
+      if (editMode) loadLevelRecords();
       updateEditMode(false, false);
       const replay = getAutoReplay();
       if (replay !== undefined && replay !== null) {
