@@ -1349,6 +1349,7 @@
     });
 
     await app.savedata.ready;
+    document.body.classList.remove('starting');
     app.savedata.onchange = () => {
       common.hideElem(elems.saveLoadWarning);
       const lang = app.savedata.getLang();

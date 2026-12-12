@@ -80,7 +80,7 @@
   <script src="./src/main.js" defer></script>
 </head>
 
-<body>
+<body class="starting">
   <svg class="svg-defs" width="0" height="0" aria-hidden="true">
     <defs>
       <!-- SafariでもSVG内のボタンを暗くできるよう、明るさ調整もSVGフィルターで行います。 -->
@@ -191,6 +191,8 @@
     <div id="save-load-warning" class="hide" role="alert">
       <span class="translatable-toggle" data-reason="unavailable" data-ja="現在のブラウザー設定では記録を保存できません。このまま遊ぶことはできます。"
         data-en="Your current browser settings prevent saving. You can still play."></span>
+      <span class="translatable-toggle" data-reason="timeout" data-ja="記録の読み込みがタイムアウトしました。このまま遊べますが、記録は保存されません。"
+        data-en="Loading your records timed out. You can still play, but progress will not be saved."></span>
       <span class="translatable-toggle" data-reason="invalid" data-ja="記録を読み込めませんでした。このまま遊べますが、記録は保存されません。記録画面でバックアップを復元すると、保存を再開できます。"
         data-en="Your records could not be loaded. You can still play, but progress will not be saved. Restore a backup from Records to resume saving."></span>
     </div>

@@ -50,16 +50,27 @@
       this.#updateRecord = updateRecord;
     }
 
-    async open(name) {
+    async open(name, signal) {
       this.#db = await new Promise((resolve, reject) => {
         const request = indexedDB.open(name, 1);
-        request.onupgradeneeded = () => request.result.createObjectStore('records', { keyPath: 'key' });
-        request.onerror = () => reject(request.error);
-        request.onblocked = () => {
+        function cancel(error) {
+          request.onupgradeneeded = () => request.transaction.abort();
           request.onsuccess = () => request.result.close();
-          reject(new Error('Database upgrade blocked'));
+          reject(error);
+        }
+        const abort = () => cancel(signal.reason);
+        signal.addEventListener('abort', abort, { once: true });
+        request.onupgradeneeded = () => request.result.createObjectStore('records', { keyPath: 'key' });
+        request.onerror = () => {
+          signal.removeEventListener('abort', abort);
+          reject(request.error);
+        };
+        request.onblocked = () => {
+          signal.removeEventListener('abort', abort);
+          cancel(new Error('Database upgrade blocked'));
         };
         request.onsuccess = () => {
+          signal.removeEventListener('abort', abort);
           const db = request.result;
           db.onversionchange = () => db.close();
           resolve(db);
@@ -89,14 +100,25 @@
     }
 
     // 読み取った結果に応じた書き込みも同じトランザクションで行い、確定するまで待ちます。
-    #transaction(mode, start, onRead) {
+    #transaction(mode, start, onRead, signal) {
       return new Promise((resolve, reject) => {
         const tx = this.#db.transaction('records', mode);
         const store = tx.objectStore('records');
         let result;
         let failure;
-        tx.oncomplete = () => resolve(result);
-        tx.onabort = () => reject(failure ?? tx.error ?? new Error('Transaction aborted'));
+        const cancel = () => {
+          reject(signal.reason);
+          tx.abort();
+        };
+        signal?.addEventListener('abort', cancel, { once: true });
+        tx.oncomplete = () => {
+          signal?.removeEventListener('abort', cancel);
+          resolve(result);
+        };
+        tx.onabort = () => {
+          signal?.removeEventListener('abort', cancel);
+          reject(failure ?? tx.error ?? new Error('Transaction aborted'));
+        };
 
         function abort(error) {
           failure = error;
@@ -120,7 +142,7 @@
       });
     }
 
-    async readAll(migrate) {
+    async readAll(migrate, signal) {
       const pending = migrate ? this.#readPending() : [];
       const records = await this.#transaction(
         migrate ? 'readwrite' : 'readonly',
@@ -144,6 +166,7 @@
           }
           return data;
         },
+        signal,
       );
       if (pending.length) {
         try {

@@ -30,6 +30,14 @@ body {
   background-color: #ccffff;
 }
 
+body.starting {
+  visibility: hidden;
+
+  & noscript {
+    visibility: visible;
+  }
+}
+
 .svg-defs {
   position: absolute;
   pointer-events: none;

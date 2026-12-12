@@ -103,16 +103,25 @@
 
     async init() {
       this.#store = new app.RecordStore(isValidBackup, updateRecord);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        await this.#store.open(STORAGE_KEY);
+        await this.#store.open(STORAGE_KEY, controller.signal);
         this.data = await this.#store.readAll(() => {
           // 移行の書き込みに失敗しても、読み込めた記録は表示・バックアップできます。
           this.data = readLegacyData();
           return this.data;
-        });
+        }, controller.signal);
       } catch (error) {
-        this.loadError = error instanceof SyntaxError ? 'invalid' : 'unavailable';
+        if (controller.signal.aborted) {
+          // 遅れて届いた記録で、このセッションのプレイ内容を上書きしません。
+          this.loadError = 'timeout';
+        } else {
+          this.loadError = error instanceof SyntaxError ? 'invalid' : 'unavailable';
+        }
         console.warn('Could not load saved records', error);
+      } finally {
+        clearTimeout(timer);
       }
 
       try {
@@ -128,6 +137,7 @@
     }
 
     async #refresh() {
+      if (this.loadError === 'timeout') return;
       try {
         const data = await this.#store.readAll();
         data.lang = this.#pendingLang ?? data.lang ?? this.data.lang;
