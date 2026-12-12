@@ -108,7 +108,14 @@
         let failure;
         const cancel = () => {
           reject(signal.reason);
-          tx.abort();
+          try {
+            tx.abort();
+          } catch (error) {
+            // コミット開始後はトランザクションを中止できません。
+            if (error.name !== 'InvalidStateError') {
+              throw error;
+            }
+          }
         };
         signal?.addEventListener('abort', cancel, { once: true });
         tx.oncomplete = () => {

@@ -101,10 +101,10 @@
     #channel;
     #pendingLang;
 
-    async init() {
+    async init(timeoutMs = 5000) {
       this.#store = new app.RecordStore(isValidBackup, updateRecord);
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         await this.#store.open(STORAGE_KEY, controller.signal);
         this.data = await this.#store.readAll(() => {

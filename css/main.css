@@ -30,10 +30,18 @@ body {
   background-color: #ccffff;
 }
 
+/* 起動スクリプトが途中で止まった場合も画面を表示します。 */
 body.starting {
   visibility: hidden;
+  animation: reveal-startup 0s 6s forwards;
 
   & noscript {
+    visibility: visible;
+  }
+}
+
+@keyframes reveal-startup {
+  to {
     visibility: visible;
   }
 }

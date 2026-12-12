@@ -945,7 +945,7 @@
     if (id_ === 1 && common.levelNum === null) {
       // 通常モードのレベル1をロード時、レベル1を未クリアのときはヘルプ画面を表示する。
       const playerScore = app.savedata.getHighestScore(common.level);
-      if (playerScore === null && app.savedata.loadError !== 'invalid') {
+      if (playerScore === null && shouldShowInitialHelp()) {
         app.dialog.help.show(false);
       }
     }
@@ -1308,6 +1308,11 @@
     }, interval);
   }
 
+  function shouldShowInitialHelp() {
+    const { loadError } = app.savedata;
+    return loadError === null || loadError === 'unavailable';
+  }
+
   function initLang() {
     const { loadError } = app.savedata;
     elems.saveLoadWarning.classList.toggle('hide', loadError === null);
@@ -1326,7 +1331,7 @@
           lang = 'en';
       }
       app.savedata.saveLang(lang);
-      if (loadError !== 'invalid') app.dialog.help.show(false);
+      if (shouldShowInitialHelp()) app.dialog.help.show(false);
     }
     common.applyLangAll(lang);
   }

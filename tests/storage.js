@@ -99,6 +99,22 @@ async function run() {
   check(reloaded.savedata.getHighestScore(reloaded.level) === null, '復元前の一時記録が混ざりました');
   check(sessionStorage.getItem(pendingKey) === null, '一時記録が残っています');
 
+  // 起動後に open が成功しても、プレイ中の記録を置き換えません。
+  const request = {};
+  game.IDBFactory.prototype.open = () => request;
+  const timedOut = new savedata.constructor();
+  await timedOut.init(0);
+  check(timedOut.loadError === 'timeout', 'データベースの応答待ちが終了しません');
+  await timedOut.saveCompletion(level, '#', '1121');
+  let closed = false;
+  request.result = {
+    close: () => {
+      closed = true;
+    },
+  };
+  request.onsuccess();
+  check(closed && timedOut.getHighestScore(level) === 4, '遅れて開いた接続を破棄して記録を保持できません');
+
   // IndexedDB が利用できない場合も、その場でのプレイと言語変更は可能です。
   game.IDBFactory.prototype.open = () => {
     throw new game.DOMException('Storage unavailable', 'SecurityError');
