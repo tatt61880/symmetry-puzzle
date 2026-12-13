@@ -365,24 +365,28 @@
               </div>
 
               <hr>
-              <div id="help-credits">
+              <div id="help-credits" class="flex">
                 <div class="flex">
                   <button class="icon-animation-button active-hover button-press" type="button" tabindex="-1"
-                    aria-labelledby="help-creator-name help-animation-label">
+                    aria-labelledby="help-creator-label help-creator-name help-animation-label">
                     <span class="tatt61880-icon">
                       <img class="front" alt="" src="./images/tatt61880.png?2026.01.31">
                       <img class="back" alt="" src="./images/tatt61880-back.png?2026.01.31">
                     </span>
                   </button>
-                  <div id="help-creator-name" class="help-mode-creator">
-                    <span class="translatable-toggle" data-en="Creator:" data-ja="作者:"></span>
-                    <a href="https://tatt61880.github.io/" target="_blank" rel="noopener noreferrer">tatt61880</a>
-                  </div>
-                  <button id="help-show-credits" class="credits-button active-hover button-press focus-ring translatable-toggle"
-                    type="button" aria-haspopup="dialog" aria-controls="dialog-credits" data-ja="クレジットを見る"
-                    data-en="View credits">クレジットを見る</button>
+                  <dl>
+                    <dt id="help-creator-label" class="translatable-toggle" data-en="Creator:" data-ja="作者:"></dt>
+                    <dd>
+                      <a id="help-creator-name" class="focus-ring" href="https://tatt61880.github.io/" target="_blank"
+                        rel="noopener noreferrer">tatt61880</a>
+                    </dd>
+                    <dt class="translatable-toggle" data-en="Tester:" data-ja="テスター:"></dt>
+                    <dd>Hatsuki</dd>
+                  </dl>
                 </div>
-                <div class="translatable-toggle help-mode-tester" data-en="Tester: Hatsuki" data-ja="テスター: Hatsuki"></div>
+                <button id="help-show-credits" class="credits-button active-hover button-press focus-ring translatable-toggle"
+                  type="button" aria-haspopup="dialog" aria-controls="dialog-credits" data-ja="クレジットを見る"
+                  data-en="View credits">クレジットを見る</button>
               </div>
             </div>
 

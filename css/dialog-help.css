@@ -105,10 +105,37 @@
   }
 
   & #help-credits {
-    margin: 0 5px 5px;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 20px 5px;
+    color: #333388;
+
+    & dl {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 4px 8px;
+      margin: 0 0 0 12px;
+      line-height: 1.5;
+    }
+
+    & dt {
+      color: #555588;
+      text-align: right;
+    }
+
+    & dd {
+      margin: 0;
+      text-align: left;
+    }
+
+    & a {
+      color: #294caa;
+      text-underline-offset: 0.18em;
+    }
 
     & #help-show-credits {
-      margin-inline-start: 12px;
+      min-height: 44px;
+      background-color: #ededff;
     }
   }
 
@@ -221,20 +248,6 @@
     &:has(input#help-tab-special:checked) .tab-mode-content-special {
       display: block;
     }
-  }
-
-  & .help-mode-creator {
-    margin-left: 5px;
-    font-size: 1.1rem;
-    font-weight: normal;
-    color: #333388;
-  }
-
-  & .help-mode-tester {
-    margin-top: 4px;
-    font-size: 1rem;
-    font-weight: normal;
-    color: #333388;
   }
 
   & .help-example-caption-svg {
