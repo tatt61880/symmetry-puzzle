@@ -64,7 +64,7 @@ const registerGameTests = (mode) => {
       describe('ソルバーの探索と解答手順', () => {
         test('探索用の盤面の符号化と復元', testSearchStateCodec);
         testWithSolverLogs('ソルバーの解答手順', testsSolve);
-        test('無効なモードを指定したときのバックアップの保護', testInvalidSolverModePreservesBackup);
+        test('ソルバーの引数エラー・探索打ち切り時のバックアップの保護', testSolverBackupProtection);
         test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
       });
   }
@@ -819,7 +819,7 @@ const registerGameTests = (mode) => {
     assert.equal(level.getMoveInfo(1, 2).bump, undefined);
   }
 
-  function testInvalidSolverModePreservesBackup() {
+  function testSolverBackupProtection() {
     const assert = require('node:assert/strict');
     const { execFileSync, spawnSync } = require('node:child_process');
     const fs = require('node:fs');
@@ -833,10 +833,21 @@ const registerGameTests = (mode) => {
       const backup = fs.readFileSync(path.join(cwd, filename), 'utf8');
       assert.equal(Object.keys(JSON.parse(backup).backupData.steps).length, 1);
 
-      const result = spawnSync(process.execPath, [...args, 'lnie'], { cwd, encoding: 'utf8' });
-      assert.equal(result.status, 1);
-      assert.match(result.stderr, /lnie/);
+      for (const params of [['lnie'], ['line', '--max', 'bad'], ['line', '--prefixStep', '7'], ['line', '--prefixStep', '3']]) {
+        const result = spawnSync(process.execPath, [...args, ...params], { cwd, encoding: 'utf8' });
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /error/i);
+        assert.deepEqual(fs.readdirSync(cwd), [filename]);
+        assert.equal(fs.readFileSync(path.join(cwd, filename), 'utf8'), backup);
+      }
+
+      const limited = [require.resolve('./solve.js'), '--mode', 'line', '--id', '3', '--all', '--backup', '--max'];
+      execFileSync(process.execPath, [...limited, '2'], { cwd, stdio: 'pipe' });
       assert.deepEqual(fs.readdirSync(cwd), [filename]);
+      execFileSync(process.execPath, [...limited, '3'], { cwd, stdio: 'pipe' });
+      const partial = fs.readdirSync(cwd).find((name) => name.endsWith('-partial.json'));
+      const { shapes } = JSON.parse(fs.readFileSync(path.join(cwd, partial), 'utf8')).backupData;
+      assert.equal(Object.keys(Object.values(shapes)[0]).length, 1);
       assert.equal(fs.readFileSync(path.join(cwd, filename), 'utf8'), backup);
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true });

@@ -58,6 +58,12 @@
 
     program.parse();
     options = program.opts();
+    if (options.max !== undefined && (!Number.isSafeInteger(options.max) || options.max < 0)) {
+      program.error("error: '--max' must be a non-negative integer.");
+    }
+    if (options.time !== undefined && (!Number.isFinite(options.time) || options.time < 0)) {
+      program.error("error: '--time' must be a non-negative number.");
+    }
     if (options.mode === 'all' && options.id === undefined) {
       program.error("error: '--mode all' requires '--id <id>'.");
     }
@@ -67,6 +73,7 @@
   }
 
   const rotateNum = Number(options.rotate ?? 0);
+  let partialBackup = false;
   let savedata;
   if (!isBrowser) {
     savedata = new app.Savedata();
@@ -151,20 +158,28 @@
     solveLevelObj(null, levelObj, app.Level.parseCheckMode(options.mode));
   }
 
-  if (!isBrowser) {
-    if (options.backup) {
-      savedata.saveLang('ja');
-      const data = savedata.createBackup();
-      const savedataText = JSON.stringify(data);
-
-      const fs = require('fs');
-      fs.writeFileSync(`symmetry-puzzle-solve-${data.yyyymmdd}.json`, savedataText);
+  if (!isBrowser && options.backup && !process.exitCode) {
+    savedata.saveLang('ja');
+    const data = savedata.createBackup();
+    if (Object.keys(data.backupData.steps).length === 0) {
+      app.console.warn('No solutions to back up.');
+    } else {
+      const fs = require('node:fs');
+      const filename = `symmetry-puzzle-solve-${data.yyyymmdd}${partialBackup ? '-partial' : ''}.json`;
+      const temp = `${filename}.${process.pid}.tmp`;
+      try {
+        fs.writeFileSync(temp, JSON.stringify(data));
+        fs.renameSync(temp, filename);
+      } finally {
+        fs.rmSync(temp, { force: true });
+      }
+      if (partialBackup) app.console.warn(`Search limit reached. Partial backup: ${filename}`);
     }
   }
 
   function solveLevelObj(levelId, levelObj, checkMode) {
-    if (levelObj === undefined) {
-      app.console.error(`Error: [LEVEL ${levelId}] levelObj === undefined`);
+    if (levelObj === undefined || levelObj === null) {
+      app.console.error(`Error: [LEVEL ${levelId}] levelObj is missing`);
       process.exitCode = 1;
       return;
     }
@@ -181,24 +196,17 @@
       reverseRotation: options.reverseRotation,
     });
 
-    const maxStep = (() => {
-      let res = options.max;
-      if (res === undefined) {
-        res = 1000;
-      }
-      return res;
-    })();
-
-    if (isNaN(maxStep)) {
-      app.console.error(`Error: [LEVEL ${levelId}] maxStep is NaN. maxStep === ${maxStep}`);
+    const result = solveLevel(levelId, level, {
+      maxStep: options.max,
+      timeLimit: options.time,
+      prefixStep: options.prefixStep,
+      sourceLevelObj: levelObj,
+    });
+    if (result.reason === 'invalid-prefix') {
       process.exitCode = 1;
-      return;
+    } else if (result.reason === 'step-limit' || result.reason === 'time-limit') {
+      partialBackup = true;
     }
-
-    const prefixStep = options.prefixStep;
-    const timeLimit = options.time;
-
-    solveLevel(levelId, level, { maxStep, timeLimit, prefixStep, sourceLevelObj: levelObj });
   }
 
   function solveLevel(levelId, level, params) {
@@ -211,8 +219,7 @@
     for (const c of prefixStep) {
       if (!validDirs.includes(c)) {
         app.console.error(`Error: invalid prefix step '${c}'. Use digits 0-${validDirs.length - 1}.`);
-        process.exitCode = 1;
-        return;
+        return { replayStr: null, reason: 'invalid-prefix' };
       }
     }
     const startTime = performance.now();
@@ -239,8 +246,6 @@
       const endTime = performance.now();
       app.console.info(`[Time: ${msToSecStr(endTime - startTime)}]`);
       if (prefixStepInfo !== '') app.console.warn(`${prefixStepInfo}`);
-
-      process.exitCode = 0;
     }
 
     return result;
@@ -272,7 +277,7 @@
           const dir = Number(dirChar);
           if (!level.move(dxs[dir], dys[dir], userMax)) {
             const errorMessage = 'Error: moveFlag failed on prefix-step.';
-            return { replayStr: null, errorMessage };
+            return { replayStr: null, reason: 'invalid-prefix', errorMessage };
           }
 
           const stateStr = level.getS();
@@ -283,7 +288,7 @@
 
           if (level.isCompleted()) {
             const errorMessage = `Error: Completed on prefix-step. (${step} steps)`;
-            return { replayStr: null, errorMessage };
+            return { replayStr: null, reason: 'invalid-prefix', errorMessage };
           }
         }
       }
