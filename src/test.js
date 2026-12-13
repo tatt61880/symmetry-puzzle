@@ -66,6 +66,7 @@ const registerGameTests = (mode) => {
         testWithSolverLogs('ソルバーの解答手順', testsSolve);
         test('ソルバーの引数エラー・探索打ち切り時のバックアップの保護', testSolverBackupProtection);
         test('ソルバーコマンドで生成したバックアップの記録', testSolverCommandBackup);
+        test('--reverse-rotation の解答にも形状数を出力すること', testReverseRotationOutput);
       });
   }
   // -------------------------------------------------------------------------
@@ -916,6 +917,14 @@ const registerGameTests = (mode) => {
       assert.deepEqual(steps, { [key]: sourceMoves });
       assert.ok(Object.values(shapes[key]).includes(sourceMoves));
     }
+  }
+
+  function testReverseRotationOutput() {
+    const assert = require('node:assert/strict');
+    const { execFileSync } = require('node:child_process');
+    const args = [require.resolve('./solve.js'), '--mode', 'point', '--id', '9', '--reverse-rotation'];
+    const output = execFileSync(process.execPath, args, { encoding: 'utf8' });
+    assert.match(output, /r: '240', step: 3, shapes: 2 }/);
   }
 
   function testSearchStateCodec() {

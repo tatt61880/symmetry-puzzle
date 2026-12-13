@@ -233,7 +233,7 @@
     let recordLevel = level;
     if (options.reverseRotation && !options.mirror && level.getAxisType() === app.Level.SYMMETRY_TYPE.POINT2) {
       recordLevel = new app.Level({
-        levelObj: level.getSourceLevelObj(true, 0, sourceLevelObj),
+        levelObj: { ...level.getSourceLevelObj(true, 0, sourceLevelObj), subject: sourceLevelObj.subject, shapes: sourceLevelObj.shapes },
         checkMode: level.getCheckMode(),
         mirrorFlag: true,
         rotateNum,
