@@ -57,7 +57,7 @@
   let isRemoving = false;
   let touchStart = false;
 
-  const undoInfoForEdit = new app.UndoInfo();
+  let undoInfoForEdit = new app.UndoInfo();
   let undoInfoForNormal;
   let undoFlag = false;
   let redoFlag = false;
@@ -1060,6 +1060,7 @@
     resetUndo();
     elems.controller.shareLevel.open = false;
 
+    undoInfoForEdit = new app.UndoInfo();
     sourceLevelObj = levelObj;
     const { mirrorFlag, rotateNum } = settings;
     const leavingUrlReplay = urlReplay !== null && replayStr === null;
