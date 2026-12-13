@@ -353,6 +353,11 @@
     ) {
       return;
     }
+    // 正規化後にフォーカスが移っても、長押しで隣の説明ボタンまで押さないようにします。
+    if (elems.edit.widget.contains(e.target) && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.repeat) e.preventDefault();
+      return;
+    }
     // 長押しは、キーを押し始めたダイアログ（通常画面なら null）でだけ受け付けます。
     if (e.repeat && heldKeyDialogs.get(e.code) !== dialog) return;
     heldKeyDialogs.set(e.code, dialog);
@@ -361,7 +366,7 @@
       (e.key === 'Enter' || e.key === ' ') &&
       (elems.controller.shareLevel.contains(e.target) ||
         elems.console.log.contains(e.target) ||
-        [elems.controller.replay, elems.edit.normalizeHelp, elems.hint.toggle, elems.console.copySolver].includes(e.target))
+        [elems.controller.replay, elems.hint.toggle, elems.console.copySolver].includes(e.target))
     ) {
       return;
     }
@@ -1904,7 +1909,7 @@
     // 軸変更ボタン
     elems.edit.buttons.axis.addEventListener('click', changeAxis);
 
-    // モード変更ボタン
+    // パズル切り替えボタン
     elems.edit.switchMode.addEventListener('click', () => {
       app.sound.playButton();
 
@@ -1946,13 +1951,11 @@
 
     // 正規化ボタン
     elems.edit.normalize.addEventListener('click', () => {
+      if (common.level.isNormalized()) return;
       app.sound.playButton();
-
-      if (!common.level.isNormalized()) {
-        common.level.normalize();
-        addUndo(null);
-        draw();
-      }
+      common.level.normalize();
+      addUndo(null);
+      draw();
     });
 
     const dialog = elems.edit.normalizeDialog;
@@ -2594,7 +2597,12 @@
   function drawBoard(svg, level, currentStep, { completion = null, animateCompletion = true, showCharsFlag = settings.debugFlag } = {}) {
     const edit = editMode ? { normalized: level.isNormalized(), splitBlock: level.hasSplitBlock(), moveAxis, resizeLevel } : null;
     const idleAnimationFlag = !showCharsFlag && !settings.autoMode && !completeFlag;
-    if (edit) elems.edit.normalize.classList.toggle('hide', edit.normalized);
+    if (edit) {
+      if (edit.normalized && document.activeElement === elems.edit.normalize) {
+        elems.edit.normalizeHelp.focus({ preventScroll: true });
+      }
+      elems.edit.normalize.disabled = edit.normalized;
+    }
 
     app.BoardRenderer.drawBoard(svg, level, {
       layout: { blockSize, frameSizeW, frameSizeH },

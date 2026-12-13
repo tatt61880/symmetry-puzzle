@@ -85,7 +85,9 @@
   function applyLang(elem, lang) {
     if (elem.tagName.toLowerCase() === 'a') {
       elem.setAttribute('href', elem.dataset[lang]);
-      const title = elem.dataset[lang + 'Title']; // 例: data-ja-title
+    }
+    const title = elem.dataset[lang + 'Title']; // 例: data-ja-title
+    if (title !== undefined) {
       elem.setAttribute('title', title);
       elem.setAttribute('aria-label', title);
     } else if (elem instanceof SVGTextElement) {

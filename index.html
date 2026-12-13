@@ -172,7 +172,7 @@
           </g>
         </svg>
 
-        <h1>
+        <h1 id="puzzle-title">
           <span id="app-title" class="translatable-toggle check-mode title-page" data-en="Symmetry Puzzle" data-ja="対称パズル">対称パズル</span>
           <span class="translatable-toggle check-mode line hide-mode" data-en="Line Symmetry Puzzle" data-ja="線対称パズル">線対称パズル</span>
           <span class="translatable-toggle check-mode point hide-mode" data-en="Point Symmetry Puzzle" data-ja="点対称パズル">点対称パズル</span>
@@ -1379,46 +1379,24 @@
           <g id="edit_d" class="button active-hover" transform="translate(250,125)"></g>
           <g id="edit_e" class="button active-hover" transform="translate(300,125)"></g>
           <g id="edit_f" class="button active-hover" transform="translate(350,125)"></g>
-
-          <!-- モードアイコン -->
-          <g transform="translate(11,187)">
-            <svg class="logo-line check-mode line hide-mode" data-block-size="13" width="40" height="27"></svg>
-            <svg class="logo-point check-mode point hide-mode" data-block-size="13" width="40" height="27"></svg>
-            <svg class="logo-special check-mode special hide-mode" data-block-size="13" width="27" height="27"></svg>
-          </g>
-
-          <!-- モード変更ボタン -->
-          <g transform="translate(116,200)" class="button active-hover button-press">
-            <rect id="edit-switch-mode" x="-60" y="-15" width="120" height="30" fill="#ffddff" stroke="#aa33aa" stroke-width="4" />
-            <text x="0" y="2" dominant-baseline="middle" text-anchor="middle" font-weight="bold" font-size="18" fill="#aa33aa"
-              class="translatable-toggle" data-en="Switch mode" data-ja="モード変更"></text>
-          </g>
-
-          <!-- 鏡映ボタン -->
-          <g transform="translate(224,200)" class="button active-hover button-press">
-            <rect id="edit-mirror" x="-40" y="-15" width="80" height="30" fill="#ffddff" stroke="#aa33aa" stroke-width="4" />
-            <text x="0" y="2" dominant-baseline="middle" text-anchor="middle" font-weight="bold" font-size="18" fill="#aa33aa"
-              class="translatable-toggle" data-en="Mirror" data-ja="鏡映"></text>
-          </g>
-
-          <!-- 回転ボタン -->
-          <g transform="translate(312,200)" class="button active-hover button-press">
-            <rect id="edit-rotate" x="-40" y="-15" width="80" height="30" fill="#ffddff" stroke="#aa33aa" stroke-width="4" />
-            <text x="0" y="2" dominant-baseline="middle" text-anchor="middle" font-weight="bold" font-size="18" fill="#aa33aa"
-              class="translatable-toggle" data-en="Rotate" data-ja="回転"></text>
-          </g>
-
-          <!-- 正規化ボタン -->
-          <g transform="translate(403,200)" class="button active-hover button-press">
-            <g id="edit-normalize">
-              <rect x="-43" y="-15" width="86" height="30" fill="#ffddff" stroke="#aa33aa" stroke-width="4" />
-              <text x="0" y="2" dominant-baseline="middle" text-anchor="middle" font-weight="bold" font-size="17" fill="#aa33aa"
-                class="translatable-toggle" data-en="Normalize" data-ja="正規化"></text>
-            </g>
-          </g>
         </svg>
-        <button id="edit-normalize-help" type="button" class="active-hover button-press focus-ring" aria-haspopup="dialog"
-          aria-labelledby="dialog-normalize-title">i</button>
+
+        <div class="edit-actions">
+          <button id="edit-switch-mode" type="button" class="active-hover button-press focus-ring translatable-toggle"
+            data-en-title="Switch puzzle" data-ja-title="パズルを切り替える" aria-label="パズルを切り替える" aria-describedby="puzzle-title">
+            <svg class="logo-line check-mode line hide-mode" data-block-size="16" width="48" height="32" aria-hidden="true"></svg>
+            <svg class="logo-point check-mode point hide-mode" data-block-size="16" width="48" height="32" aria-hidden="true"></svg>
+            <svg class="logo-special check-mode special hide-mode" data-block-size="16" width="32" height="32" aria-hidden="true"></svg>
+          </button>
+          <button id="edit-mirror" type="button" class="active-hover button-press focus-ring translatable-toggle"
+            data-en="Mirror" data-ja="鏡映">鏡映</button>
+          <button id="edit-rotate" type="button" class="active-hover button-press focus-ring translatable-toggle"
+            data-en="Rotate" data-ja="回転">回転</button>
+          <button id="edit-normalize" type="button" class="active-hover button-press focus-ring translatable-toggle"
+            data-en="Normalize" data-ja="正規化">正規化</button>
+          <button id="edit-normalize-help" type="button" class="active-hover button-press focus-ring" aria-haspopup="dialog"
+            aria-labelledby="dialog-normalize-title">i</button>
+        </div>
         <dialog id="dialog-normalize" aria-labelledby="dialog-normalize-title">
           <form method="dialog">
             <h2 id="dialog-normalize-title" class="translatable-toggle" data-en="What does Normalize do?" data-ja="正規化とは？">正規化とは？</h2>
