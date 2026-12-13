@@ -5,11 +5,6 @@ on:
     branches: ['main']
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: 'pages'
   cancel-in-progress: true
@@ -17,8 +12,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     outputs:
-      artifact_name: ${{ steps.artifact-name.outputs.name }}
+      artifact_name: ${{ env.PAGES_ARTIFACT }}
 
     steps:
       - name: Checkout
@@ -64,28 +63,29 @@ jobs:
         run: |
           node .github/scripts/hashfilenames.mjs dist
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v6
-
-      - name: Record artifact name
-        id: artifact-name
-        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: dist
-          name: ${{ steps.artifact-name.outputs.name }}
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
         with:
+          # 公開だけを再実行した場合も、ビルド時の名前で取得する。
           artifact_name: ${{ needs.build.outputs.artifact_name }}
