@@ -703,7 +703,7 @@
         cy: axisOffset,
       };
       if (axisStr !== undefined) {
-        const res = axisStr.match(/(\w\d)(?:-x(\d+))?(?:-y(\d+))?/);
+        const res = axisStr.match(/(\w\d)(?:-x(-?\d+))?(?:-y(-?\d+))?/);
         const type = (() => {
           switch (res[1]) {
             case 'l1':

@@ -334,6 +334,11 @@ const registerGameTests = (mode) => {
       }
     }
 
+    for (const axis of ['p2-x-1-y5', 'p2-x5-y-1', 'p1-x-2-y-2']) {
+      const outside = new app.Level({ levelObj: { ...levelObj, axis }, checkMode });
+      assert.equal(outside.getEditedSourceLevelObj().axis, axis);
+    }
+
     const mirrored = new app.Level({ levelObj, checkMode, mirrorFlag: true });
     const replay = mirrored.createReplayLevel(mirrored.getCurrentLevelObj());
     assert.equal(replay.move(0, 0), true);
