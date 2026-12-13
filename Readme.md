@@ -26,16 +26,15 @@
 
 ## レベルと記録の仕組み
 
-[通常の線対称レベル1](https://tatt61880.github.io/symmetry-puzzle/?mode=line&id=1) と [連番モードの1](https://tatt61880.github.io/symmetry-puzzle/?mode=line&num=1) は別の盤面です。URLの `id` は収録レベル、`num` は連番モードの番号です。手順 `r` を指定すると自動再生し、その再生結果は記録に残りません。
+レベルのURLでは、`mode` でパズルの種類を、`id` でレベル番号を指定します。`r` に手順を指定すると自動再生され、再生結果は記録に残りません。
 
 | 変更したい箇所 | 主なファイル |
 | --- | --- |
 | 収録レベルとお手本の手順 | [線対称](src/levels-line.js)・[点対称](src/levels-point.js)・[線対称＆点対称](src/levels-special.js) |
-| 連番モードの盤面生成 | [sequence.js](src/sequence.js) |
 | 移動とクリア判定、盤面の描画 | [class-level.js](src/class-level.js) と [class-board-renderer.js](src/class-board-renderer.js) |
 | クリア記録とバックアップ、IndexedDBへの保存 | [class-savedata.js](src/class-savedata.js) と [class-record-store.js](src/class-record-store.js) |
 
-通常のレベルの記録は、モードと盤面の内容にひも付きます。同じ番号でも盤面を差し替えると別の記録になります。
+収録レベルのクリア記録は、パズルの種類と盤面の内容にひも付きます。同じレベル番号でも盤面を差し替えると別の記録になります。
 
 ## ローカルでの実行
 
