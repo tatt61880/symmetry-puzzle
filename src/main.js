@@ -1061,7 +1061,7 @@
     elems.controller.shareLevel.open = false;
 
     if (editMode) updateEditMode(false, false);
-    undoInfoForEdit = new app.UndoInfo();
+    if (levelObj !== sourceLevelObj) undoInfoForEdit = new app.UndoInfo();
     sourceLevelObj = levelObj;
     const { mirrorFlag, rotateNum } = settings;
     const leavingUrlReplay = urlReplay !== null && replayStr === null;
@@ -3096,6 +3096,16 @@
     updateAutoMode(false);
     cancelAutoNextLevel();
     clearTimeout(redrawTimerId);
+    // 完成演出の予約を取り消しても、保存が済んだ形状は一覧から開けるようにします。
+    const completion = recordedCompletion;
+    if (completion && !editMode) {
+      completion.saved.then(() => {
+        if (completion === recordedCompletion && completion.discoveredShape && common.checkMode !== null && !editMode) {
+          updateShapeButton();
+          completion.discoveredShape = null;
+        }
+      });
+    }
     app.sound.playButton();
   }
 
@@ -3260,12 +3270,7 @@
     const snapshot = undoInfoForNormal.seekReplayPrefix(replay, target);
     common.level.applyObj(snapshot, false);
     common.level.applyAxis(snapshot.axis);
-    for (let i = undoInfoForNormal.getIndex(); i < target; i++) {
-      if (urlReplay !== null && common.level.isCompleted()) break;
-      const dir = Number(replay[i]);
-      if (!common.level.move(dxs[dir], dys[dir])) break;
-      undoInfoForNormal.pushData(createUndoData(dir));
-    }
+    advanceReplay(replay, target);
     if (urlReplay !== null) {
       const step = undoInfoForNormal.getIndex();
       if (step < target || step === replay.length || common.level.isCompleted()) finishUrlReplay(step);
@@ -3338,12 +3343,14 @@
     elems.controller.replay.lastElementChild.classList.toggle('hide', !visible);
   }
 
-  function execReplayStr(r) {
-    for (const dirChar of r) {
-      const dir = Number(dirChar);
-      tryMoving(dir);
+  // シークと完成形の復元では途中の各手でボタンやログを更新しません。
+  function advanceReplay(replay, target) {
+    for (let i = undoInfoForNormal.getIndex(); i < target; i++) {
+      if (urlReplay !== null && common.level.isCompleted()) break;
+      const dir = Number(replay[i]);
+      if (!common.level.move(dxs[dir], dys[dir])) break;
+      undoInfoForNormal.pushData(createUndoData(dir));
     }
-    draw();
   }
 
   function retryAndExecReplayStr(r) {
@@ -3354,7 +3361,8 @@
     } else {
       loadLevelObj(sourceLevelObj);
     }
-    execReplayStr(r);
+    advanceReplay(r, r.length);
+    draw();
   }
 
   function finishUrlReplay(step) {
