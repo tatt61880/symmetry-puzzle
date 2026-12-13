@@ -133,6 +133,9 @@
     }
 
     & a {
+      display: inline-flex;
+      gap: 0.2em;
+      align-items: center;
       color: #294caa;
       text-underline-offset: 0.18em;
     }
