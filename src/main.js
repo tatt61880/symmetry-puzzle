@@ -114,8 +114,12 @@
     if (!level.move(dx, dy)) return false;
     const axisMove = dx === 0 && dy === 0;
     app.sound.playStep(axisMove);
-    elem.style.setProperty('--animation-move-transform', `translate(${-dx * blockSize}px, ${-dy * blockSize}px)`);
+    setMoveTransform(elem, dx, dy);
     return true;
+  }
+
+  function setMoveTransform(elem, dx, dy) {
+    elem.style.setProperty('--animation-move-transform', `translate(${-dx * blockSize}px, ${-dy * blockSize}px)`);
   }
 
   function completeCheck() {
@@ -1346,7 +1350,7 @@
 
       elem.textContent = '';
 
-      elem.style.setProperty('--animation-move-transform', `translate(${-dx * blockSize}px, ${-dy * blockSize}px)`);
+      setMoveTransform(elem, dx, dy);
 
       const g = level.createSvgG({
         blockSize,
@@ -3362,6 +3366,9 @@
       loadLevelObj(sourceLevelObj);
     }
     advanceReplay(r, r.length);
+    // 完成形では復元した最後の一手だけをアニメーションさせます。
+    const { dir } = undoInfoForNormal.getTopData();
+    if (dir !== null) setMoveTransform(document.documentElement, dxs[dir], dys[dir]);
     draw();
   }
 

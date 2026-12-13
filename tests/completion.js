@@ -38,7 +38,7 @@ async function run() {
       doc.body.dispatchEvent(new game.KeyboardEvent(type, { key, code: key === 'r' ? 'KeyR' : key, bubbles: true, cancelable: true }));
     }
   }
-  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
+  async function move(key) {
     const previous = app.common.level.getS();
     const deadline = performance.now() + 5000;
     press(key);
@@ -49,6 +49,9 @@ async function run() {
       await wait(30);
       press(key);
     }
+  }
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
+    await move(key);
   }
   if (!app.common.level.isCompleted()) {
     throw new Error('線対称1が4手で完成していません');
@@ -88,6 +91,23 @@ async function run() {
     const score = app.savedata.getHighestScore(app.common.level, app.common.levelNum);
     centerElement(next).dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
     return { saveAttempts, completed, score, levelId: app.common.levelId, warningHidden: !warning.getClientRects().length };
+  }
+
+  if (location.search === '?restore-shape') {
+    const transform = () => doc.documentElement.style.getPropertyValue('--animation-move-transform');
+    const right = transform();
+    press('r');
+    await move('ArrowDown');
+    const down = transform();
+    const deadline = performance.now() + 5000;
+    while (!app.savedata.getShapeRecords(app.common.level).length) {
+      if (performance.now() >= deadline) throw new Error('完成形が保存されませんでした');
+      await wait(30);
+    }
+    app.dialog.shapes.show();
+    app.dialog.shapes.selectEnter();
+    const moving = doc.querySelectorAll('#main-svg .animation-move').length;
+    return { right, down, restored: transform(), moving, completed: app.common.level.isCompleted() };
   }
 
   if (retry) {

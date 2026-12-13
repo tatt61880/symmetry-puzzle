@@ -110,6 +110,14 @@ describe('UI', () => {
       assert.deepEqual({ steps, shapes }, { steps: '1121', shapes: { '0#-##-0#': '1121' } });
     });
 
+    test('完成形の復元では直前の操作にかかわらず最後の一手の向きに動くこと', async (t) => {
+      const { right, down, restored, moving, completed } = await runInChrome(t, 'restore-shape');
+      assert.ok(completed);
+      assert.ok(moving > 0);
+      assert.notEqual(right, down);
+      assert.equal(restored, right);
+    });
+
     test('クリア記録の保存に失敗しても通知が表示され、次のレベルへ進めること', async (t) => {
       const result = await runInChrome(t, 'save-failure');
       assert.deepEqual(result, { saveAttempts: 1, completed: true, score: null, levelId: 2, warningHidden: true });
