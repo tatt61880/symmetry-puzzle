@@ -1963,8 +1963,11 @@
       app.sound.playUiOpen();
       elems.edit.normalizeHelp.focus({ preventScroll: true });
       dialog.showModal();
-      // ポインター操作では閉じるボタンを強調せず、説明全体にフォーカスします。
-      if (!returnFocusToHelp) dialog.focus({ preventScroll: true });
+      // 説明が長いと、末尾の「閉じる」に初期フォーカスが移って冒頭が隠れます。
+      if (!returnFocusToHelp || dialog.scrollHeight > dialog.clientHeight) {
+        dialog.focus({ preventScroll: true });
+        dialog.scrollTop = 0;
+      }
     });
     dialog.addEventListener('keydown', () => (returnFocusToHelp = true));
     dialog.addEventListener('pointerdown', () => (returnFocusToHelp = false));
