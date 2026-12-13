@@ -107,20 +107,24 @@
   & #help-credits {
     flex-wrap: wrap;
     gap: 8px 24px;
-    margin: 20px 5px;
+    margin: 12px 5px;
     color: #333388;
 
     & dl {
       display: grid;
       grid-template-columns: auto auto;
-      gap: 4px 8px;
-      margin: 0 0 0 12px;
+      column-gap: 8px;
+      align-items: center;
+      margin: 0;
       line-height: 1.5;
     }
 
     & dt {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-end;
       color: #555588;
-      text-align: right;
     }
 
     & dd {
