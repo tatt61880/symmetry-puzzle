@@ -143,12 +143,16 @@
     dismissAlert = null;
     const backupJsonText = JSON.stringify(data);
 
-    const filename = `symmetry-puzzle-backup-${data.yyyymmdd}.json`;
-    const lang = app.savedata.getLang();
-    const confirmed = await customAlert(
-      lang === 'ja' ? `バックアップファイルを作成します。\n${filename}` : `Backup file will be created.\n${filename}`,
-      { cancelable: true },
-    );
+    const partial = Boolean(app.savedata.loadError);
+    const filename = `symmetry-puzzle-backup-${data.yyyymmdd}${partial ? '-partial' : ''}.json`;
+    const ja = app.savedata.getLang() === 'ja';
+    let message = ja ? 'バックアップファイルを作成します。' : 'Backup file will be created.';
+    if (partial) {
+      message = ja
+        ? '保存済みの記録を読み込めませんでした。\n現在表示できる記録だけを保存しますか？'
+        : 'Saved records could not be loaded.\nBack up only the available records?';
+    }
+    const confirmed = await customAlert(`${message}\n${filename}`, { cancelable: true });
     if (!confirmed) return;
     downloadJsonAsFile(filename, backupJsonText);
 

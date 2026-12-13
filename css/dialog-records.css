@@ -150,6 +150,7 @@
         font-weight: normal;
         line-height: 1.5;
         color: #333388;
+        overflow-wrap: anywhere;
         outline: none;
       }
 
