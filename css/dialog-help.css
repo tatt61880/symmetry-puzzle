@@ -416,7 +416,7 @@
 }
 
 .credits-button {
-  min-height: 40px;
+  min-height: 48px;
   padding: 4px 14px;
   font: inherit;
   color: #333388;
@@ -424,7 +424,7 @@
   -webkit-user-select: none;
   user-select: none;
   background-color: #f8f8ff;
-  border: 2px solid #aaaaff;
+  border: 3px solid #aaaaff;
   border-radius: 10px;
 }
 
@@ -437,7 +437,7 @@
   text-align: center;
   outline: none;
   background-color: #f8f8ff;
-  border: 2px solid #aaaaff;
+  border: 4px solid #aaaaff;
   border-radius: 12px;
 
   &[open] {
@@ -536,9 +536,11 @@
     display: flex;
     gap: 8px;
     padding: 0 12px 12px;
+    font-size: 1.125rem;
   }
 
   & #credits-close {
+    min-width: min(112px, 40%);
     margin-left: auto;
   }
 }
