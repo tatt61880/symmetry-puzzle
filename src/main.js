@@ -1060,6 +1060,7 @@
     resetUndo();
     elems.controller.shareLevel.open = false;
 
+    if (editMode) updateEditMode(false, false);
     undoInfoForEdit = new app.UndoInfo();
     sourceLevelObj = levelObj;
     const { mirrorFlag, rotateNum } = settings;
@@ -1204,12 +1205,15 @@
 
     app.sound.playButton();
     switchToCustomLevel();
+    releaseGameInput();
     if (!editMode) {
+      if (settings.autoMode) pauseAuto();
       levelRecordsRead = null;
       app.savedata.loadLevel(null);
       elems.controller.readWarning.hidden = true;
       common.hideElem(elems.shapes.buttonG);
       updateEditMode(true);
+      if (settings.autoMode) updateAutoSeek();
       updateEditAxisButton();
       updateEditElems();
     } else {
@@ -1501,10 +1505,6 @@
 
   function onloadId(id_, idFlag = true, replayStr = null) {
     window.getSelection().removeAllRanges();
-
-    if (editMode) {
-      updateEditMode(false);
-    }
 
     {
       const lists = common.getLevelLists(common.checkMode);
@@ -2978,6 +2978,7 @@
   }
 
   function getAutoReplay() {
+    if (editMode) return null;
     return urlReplay ?? common.level.getR();
   }
 
@@ -3008,8 +3009,6 @@
     if (isAutoMode) {
       releaseGameInput();
       input.disable();
-      if (editMode) loadLevelRecords();
-      updateEditMode(false, false);
       const replay = getAutoReplay();
       if (replay !== undefined && replay !== null) {
         // 現在の手数までで解答手順と一致する最後の盤面にそろえます。
@@ -3116,7 +3115,13 @@
 
   function onButtonStart() {
     if (autoSearchFrameId !== null) return;
-    app.sound.playButton();
+    if (editMode) {
+      // 試遊と同じ手順で開始盤面と履歴を確定します。分断されたブロックがあれば編集を続けます。
+      toggleEditLevel();
+      if (editMode) return;
+    } else {
+      app.sound.playButton();
+    }
     const replay = getAutoReplay();
     if (replay?.length !== undefined) {
       if (urlReplay !== null) {
