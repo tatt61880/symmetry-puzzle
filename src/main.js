@@ -23,7 +23,7 @@
 
   let moveIntervalCount = MOVE_INTERVAL_COUNT;
   let input;
-  const moveKeys = new Set();
+  const moveKeys = new Map();
   const undoKeys = new Set();
   const redoKeys = new Map(); // キーコードごとに、Shift が必要かを記録します。
   const heldKeyDialogs = new Map();
@@ -158,11 +158,11 @@
     startMoveInput(dir);
   }
 
-  function startMoveInput(dir, isRepeat = false) {
+  function startMoveInput(dir) {
     const previousDir = input.inputDir;
     input.update(dir);
 
-    if (common.level === null || settings.autoMode || isRepeat) return;
+    if (common.level === null || settings.autoMode) return;
     if (dir !== previousDir) countHintWallPress(dir);
     if (previousDir !== app.Input.DIRS.NEUTRAL || moveIntervalCount < MOVE_INTERVAL_COUNT) return;
     inputFunc(true);
@@ -548,8 +548,10 @@
 
         if (dir !== null) {
           e.preventDefault();
-          startMoveInput(dir, e.repeat);
-          moveKeys.add(e.code);
+          if (!e.repeat) {
+            moveKeys.set(e.code, dir);
+            startMoveInput(dir);
+          }
         }
       }
     }
@@ -597,8 +599,9 @@
       drawMainSvg();
     }
 
-    if (releasedMove && moveKeys.size === 0 && !settings.autoMode) {
-      input.update(app.Input.DIRS.NEUTRAL);
+    if (releasedMove && !settings.autoMode) {
+      // 同時に押している移動キーのうち、最後に押したキーを優先します。
+      input.update([...moveKeys.values()].at(-1) ?? app.Input.DIRS.NEUTRAL);
     }
     return false;
   }
