@@ -1052,6 +1052,7 @@
   }
 
   function loadLevelObj(levelObj, replayStr = null) {
+    releaseGameInput();
     cornerGlowStart = null;
     resetUndo();
     elems.controller.shareLevel.open = false;
@@ -1472,6 +1473,7 @@
   }
 
   function gotoTitlePage() {
+    releaseGameInput();
     stopReplay();
     levelRecordsRead = null;
     app.savedata.loadLevel(null);
@@ -1734,8 +1736,10 @@
       elems.menu.close.addEventListener('click', app.dialog.menu.close);
       elems.menu.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
 
-      document.addEventListener('pointerup', undoEnd);
-      document.addEventListener('pointerup', redoEnd);
+      for (const type of ['pointerup', 'pointercancel']) {
+        document.addEventListener(type, undoEnd, true);
+        document.addEventListener(type, redoEnd, true);
+      }
 
       input = new app.Input(elems.controller.buttons, () => common.level?.releaseBumpFaces());
     }
@@ -1777,7 +1781,7 @@
     });
     document.addEventListener('focusin', stopAutoStepRepeat);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopAutoStepRepeat();
+      if (document.hidden) releaseGameInput();
     });
     elems.auto.seek.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button !== 0) return;
