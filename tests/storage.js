@@ -60,6 +60,23 @@ async function checkChangedOfficialLevel({ game, savedata, level }, custom) {
   check(promoted['##'] === '112' && promoted['###'] === '1', '公式に加わった面の記録が分散しました');
 }
 
+async function checkMissingRecordsStore(name) {
+  // ストアを作らずに開いた v1 が残っていても、旧記録を移行し、新しい記録を保存できます。
+  const db = await requestResult(indexedDB.open(name, 1));
+  db.close();
+  localStorage.setItem(name, JSON.stringify({ steps: { old: '12' } }));
+  const a = await loadGame();
+  check(a.savedata.loadError === null, 'records のない v1 から起動できません');
+  await a.savedata.saveCompletion(a.level, '#', '1121');
+  a.frame.remove();
+  const b = await loadGame();
+  const { backupData } = await b.savedata.readBackup();
+  check(backupData.steps.old === '12' && b.savedata.getHighestScore(b.level) === 4, '旧記録または新しいクリア記録が残りません');
+  b.frame.remove();
+  localStorage.removeItem(name);
+  await requestResult(indexedDB.deleteDatabase(name));
+}
+
 async function checkRecordStoreMigration(name) {
   const officialKey = 'mode=line&w=5&h=3&s=00001-s0011-0002';
   const customKey = 'mode=line&w=5&h=4&s=s01-001';
@@ -189,6 +206,7 @@ async function checkReadTimeout(game, Savedata, committing) {
 
 async function run() {
   const name = 'tatt61880-symmetry-puzzle';
+  await checkMissingRecordsStore(name);
   await checkRecordStoreMigration(name);
   for (const raw of ['{', 'null', '[]', '{"steps":null}', '{"version":3}', '{"shapes":{"a":{"#":-1}}}']) {
     localStorage.setItem(name, raw);

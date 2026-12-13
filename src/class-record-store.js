@@ -79,10 +79,11 @@
       return data;
     }
 
-    #upgrade(request, oldVersion) {
+    #upgrade(request) {
       const db = request.result;
       const official = db.createObjectStore('official', { keyPath: 'key' });
-      if (oldVersion === 0) {
+      // データベースだけが作られた v1 も、新規作成時と同じ手順で初期化します。
+      if (!db.objectStoreNames.contains('records')) {
         db.createObjectStore('records', { keyPath: 'key' });
         return;
       }
@@ -121,7 +122,7 @@
         }
         const abort = () => cancel(signal.reason);
         signal.addEventListener('abort', abort, { once: true });
-        request.onupgradeneeded = (event) => this.#upgrade(request, event.oldVersion);
+        request.onupgradeneeded = () => this.#upgrade(request);
         request.onerror = () => {
           signal.removeEventListener('abort', abort);
           reject(request.error);
