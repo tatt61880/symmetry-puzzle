@@ -229,15 +229,24 @@
       if (prefixStepInfo !== '') app.console.warn(`${prefixStepInfo}`);
     }
 
+    // 従来の --reverse-rotation は鏡映済みの入力を受け取るため、出力用に元の向きを求めます。
+    let recordLevel = level;
+    if (options.reverseRotation && !options.mirror && level.getAxisType() === app.Level.SYMMETRY_TYPE.POINT2) {
+      recordLevel = new app.Level({
+        levelObj: level.getSourceLevelObj(true, 0, sourceLevelObj),
+        checkMode: level.getCheckMode(),
+        mirrorFlag: true,
+        rotateNum,
+      });
+    }
+
     const result = yield* solve(levelId, level);
 
     if (!isBrowser) {
       if (result.replayStr === null) {
         app.console.error(`[LEVEL ${levelId}] ${result.errorMessage}`);
       } else {
-        const r = result.replayStr;
-        const completedLevelObj = getCompletedLevelObj(r);
-        const completedLevelObjStr = levelObjToStr(completedLevelObj);
+        const completedLevelObjStr = recordLevel.formatSolution(result.replayStr);
         app.console.log(`/* [LEVEL ${levelId}] */ ${completedLevelObjStr}`);
         if (result.replayStr.length < sourceLevelObj.step) {
           app.console.log('===== New record! =====');
@@ -253,13 +262,6 @@
     function* solve(levelId, level) {
       const dxs = [0, 1, 0, -1, 0];
       const dys = [-1, 0, 1, 0, 0];
-
-      // 従来の --reverse-rotation 単独指定では、入力はすでに鏡映済みです。
-      let recordLevel = level;
-      const legacyMirror = options.reverseRotation && !options.mirror && rotateNum === 0;
-      if (options.backup && legacyMirror && level.getAxisType() === app.Level.SYMMETRY_TYPE.POINT2) {
-        recordLevel = new app.Level({ levelObj: level.getSourceLevelObj(true, 0), checkMode: level.getCheckMode(), mirrorFlag: true });
-      }
 
       const userMax = level.getMaxValue(app.states.isUser);
 
@@ -367,15 +369,14 @@
                 }
                 const r = replayStr;
                 const prefixStepInfo = prefixStep === '' ? '' : ` [prefix-step: ${prefixStep.length} steps ('${prefixStep}')]`;
-                const completedLevelObj = getCompletedLevelObj(r);
-                const completedLevelObjStr = levelObjToStr(completedLevelObj);
+                const completedLevelObjStr = recordLevel.formatSolution(r);
                 app.console.log(`/* [LEVEL ${levelId}][map.size: ${visited.size}] */ ${completedLevelObjStr}${prefixStepInfo}`);
                 const shapeStr = level.getShapeStr(app.states.isTarget).replace(/\n$/, '');
                 if (!shapeStrMap.has(shapeStr)) {
                   shapeStrInfoArray.push({
                     str: shapeStr,
                     step: step + 1,
-                    obj: completedLevelObj,
+                    replay: r,
                   });
                   const shapeId = shapeStrMap.size + 1;
                   shapeStrMap.set(shapeStr, shapeId);
@@ -439,10 +440,9 @@
 
             const shapes = shapeStrMap.size;
             for (const shapeStrInfo of shapeStrInfoArray) {
-              shapeStrInfo.obj.shapes = shapes;
               app.console.info(`${shapeStrInfo.step} steps`);
               app.console.log(shapeStrInfo.str);
-              app.console.log(levelObjToStr(shapeStrInfo.obj));
+              app.console.log(recordLevel.formatSolution(shapeStrInfo.replay, shapes));
             }
 
             const levelShapes = level.getShapes();
@@ -473,25 +473,6 @@
 
       const errorMessage = `Step limit over. [Step limit: ${maxStep}]`;
       return { replayStr: null, reason: 'step-limit', errorMessage };
-    }
-
-    function getCompletedLevelObj(r) {
-      const levelObj = structuredClone(level.getLevelObj());
-      levelObj.r = r;
-      return levelObj;
-    }
-
-    function levelObjToStr(levelObj) {
-      const w = levelObj.w;
-      const h = levelObj.h;
-      const s = levelObj.s;
-      const r = levelObj.r;
-      const axis = level.hasAxis() ? ` axis: '${level.getA()}',` : '';
-      const independent = levelObj.independent ? ' independent: true,' : '';
-      const subject = sourceLevelObj.subject !== undefined ? `, subject: '${sourceLevelObj.subject}'` : '';
-      const shapes = levelObj.shapes ? `, shapes: ${levelObj.shapes}` : '';
-      const res = `{ w: ${w}, h: ${h}, s: '${s}',${axis}${independent} r: '${r}', step: ${r.length}${subject}${shapes} },`;
-      return res;
     }
   }
 

@@ -249,6 +249,19 @@
       return Level.transformReplay(replay, this.#recordSource.mirrorFlag, this.#getInverseRecordRotation());
     }
 
+    // 貼り付け先で鏡映・回転を適用するため、盤面・軸・手順をすべて元の向きで出力します。
+    formatSolution(replay, shapes = this.#recordSource.levelObj.shapes) {
+      const { w, h, s, axis, independent, subject } = this.#recordSource.levelObj;
+      const quote = (value) => `'${JSON.stringify(value).slice(1, -1).replaceAll("'", "\\'")}'`;
+      const fields = [`w: ${w}`, `h: ${h}`, `s: ${quote(s)}`];
+      if (axis !== undefined) fields.push(`axis: ${quote(axis)}`);
+      if (independent) fields.push('independent: true');
+      fields.push(`r: '${this.toSourceReplay(replay)}'`, `step: ${replay.length}`);
+      if (subject !== undefined) fields.push(`subject: ${quote(subject)}`);
+      if (shapes) fields.push(`shapes: ${shapes}`);
+      return `{ ${fields.join(', ')} },`;
+    }
+
     fromSourceReplay(replay) {
       const { mirrorFlag, rotateNum } = this.#recordSource;
       return Level.transformReplay(replay, mirrorFlag, rotateNum);

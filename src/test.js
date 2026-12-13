@@ -693,6 +693,8 @@ const registerGameTests = (mode) => {
             assert.ok(level.move(dx[dir], dy[dir]));
           }
           assert.ok(level.isCompleted());
+          const original = new app.Level({ levelObj, checkMode });
+          assert.equal(level.formatSolution(replay), original.formatSolution(solution));
           views.push({ level, replay, shapeStr: level.getTargetShapeForSavedata() });
         }
       }

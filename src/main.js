@@ -2669,22 +2669,8 @@
 
     // ログ出力
     {
-      const levelObj = level.getLevelObj();
-      const w = levelObj.w;
-      const h = levelObj.h;
-      const s = levelObj.s;
-      const r = levelObj.r;
-      const axis = levelObj.axis !== undefined ? ` axis: '${levelObj.axis}',` : '';
-      const independent = levelObj.independent === true ? ' independent: true,' : '';
-      const levelParams = `w: ${w}, h: ${h}, s: '${s}',${axis}${independent} r: '${replayStr}', step: ${replayStr.length}, subject: '${
-        levelObj.subject ?? ''
-      }'`;
-
-      const levelObjStr = `{ ${levelParams} },`;
-      // if (common.levelId === null) {
-      //   copyTextToClipboard(levelObjStr);
-      // }
-      consoleLog(levelObjStr);
+      const r = level.getR();
+      consoleLog(level.formatSolution(replayStr, null));
 
       if (r === undefined) {
         consoleWarn('参照用公式記録の情報がありません！');
