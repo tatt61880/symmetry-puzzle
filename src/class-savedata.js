@@ -279,6 +279,15 @@
       return isBrowser ? this.readBackup() : backupFile(this.data);
     }
 
+    getOfficialClearCount(data = this.data) {
+      if (!isValidBackup(data)) return null;
+      let count = 0;
+      for (const key of this.#officialKeys) {
+        if (getBestSteps(data.steps[key], data.shapes[key]) !== null) count++;
+      }
+      return count;
+    }
+
     async restoreBackupData(data) {
       if (!isValidBackup(data)) return false;
       const restored = { ...data, version: 1 };

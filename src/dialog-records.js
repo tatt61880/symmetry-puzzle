@@ -183,7 +183,19 @@
       const text = await file.text();
       if (request !== fileRequest) return;
       const backup = JSON.parse(text);
-      if (typeof backup?.yyyymmdd !== 'string' || !(await app.savedata.restoreBackupData(backup.backupData))) {
+      const count = app.savedata.getOfficialClearCount(backup?.backupData ?? null);
+      if (typeof backup?.yyyymmdd !== 'string' || count === null) {
+        customAlert(invalidFile);
+        return;
+      }
+
+      const current = app.savedata.loadError ? '?' : app.savedata.getOfficialClearCount();
+      const message = ja
+        ? `現在の記録をすべて置き換えますか？\n公式面のクリア数：${current} → ${count}`
+        : `Replace all current records?\nOfficial levels cleared: ${current} → ${count}`;
+      const confirmed = await customAlert(message, { cancelable: true });
+      if (!confirmed || request !== fileRequest) return;
+      if (!(await app.savedata.restoreBackupData(backup.backupData))) {
         customAlert(invalidFile);
         return;
       }
