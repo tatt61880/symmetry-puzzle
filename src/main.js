@@ -1706,6 +1706,8 @@
         [elems.menu.button, openMenu],
         [elems.menu.title, menuGotoTitlePage],
         [elems.menu.retry, menuRetryLevel],
+        [elems.records.backup, () => activateRecordButton(elems.records.backup, app.dialog.records.backup)],
+        [elems.records.restore, () => activateRecordButton(elems.records.restore, app.dialog.records.restore)],
       ]) {
         let spacePressed = false;
         const clearPress = () => {
@@ -2175,6 +2177,11 @@
   }
 
   // 記録画面用
+  function activateRecordButton(button, action) {
+    button.querySelector('.record-file-arrow').classList.toggle('flipped');
+    action();
+  }
+
   function initElemsForRecords() {
     const size = Number(elems.records.buttonSvg.dataset.crownSize);
     const crown = common.createCrown(size, 0, 0, 1, 1);
@@ -2184,11 +2191,7 @@
     elems.records.dialog.addEventListener('cancel', app.dialog.records.cancel); // Escで閉じたとき用。
     elems.records.close.addEventListener('click', app.dialog.records.close);
     elems.records.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
-    for (const [button, action] of [
-      [elems.records.backup, app.dialog.records.backup],
-      [elems.records.restore, app.dialog.records.restore],
-    ]) {
-      const arrow = button.querySelector('.record-file-arrow');
+    for (const button of [elems.records.backup, elems.records.restore]) {
       // タッチでは外で離しても、押し始めた位置に click が届く場合があります。
       button.addEventListener('touchend', (event) => {
         for (const touch of event.changedTouches) {
@@ -2197,10 +2200,6 @@
             return;
           }
         }
-      });
-      button.addEventListener('click', () => {
-        arrow.classList.toggle('flipped');
-        action();
       });
     }
   }
