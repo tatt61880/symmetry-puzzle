@@ -54,6 +54,7 @@
   let temporaryShowCharsFlag = false;
   let secretSequence = '';
   let drawingPointerId = null;
+  let previousCell = null;
   let isRemoving = false;
   let touchStart = false;
 
@@ -725,6 +726,8 @@
   }
 
   function draw() {
+    // Undoや回転で座標系が変わった後に、以前の盤面から線をつながない。
+    previousCell = null;
     app.dialog.shapes.finishDiscovery();
     if (common.isHiddenElem(elems.category.game)) return;
 
@@ -1679,6 +1682,9 @@
     {
       elems.main.svg.addEventListener('pointerdown', pointerDown);
       elems.main.svg.addEventListener('pointermove', pointerMove);
+      elems.main.svg.addEventListener('pointerleave', (e) => {
+        if (e.pointerId === drawingPointerId) previousCell = null;
+      });
       document.addEventListener('pointerup', endEditDrag, true);
       document.addEventListener('pointercancel', endEditDrag, true);
       elems.main.svg.oncontextmenu = () => !editMode;
@@ -2776,6 +2782,7 @@
     if (editMode) {
       if (drawingPointerId !== null && drawingPointerId !== e.pointerId) return;
       drawingPointerId = e.pointerId;
+      previousCell = null;
       touchStart = e.pointerType === 'touch';
       isRemoving = !touchStart && e.button !== 0;
     }
@@ -2822,12 +2829,9 @@
       return;
     }
 
-    if (!common.level.isInsideInnerArea(x, y)) {
-      return;
-    }
-
-    // タッチ環境の場合は、画面左端は必ずスワイプ操作できるように編集操作を無効化します。
-    if (isTouchScreenAndNearLeftEdge(e)) {
+    // 盤外やタッチのスワイプ領域を経由したときは線をつながない。
+    if (!common.level.isInsideInnerArea(x, y) || isTouchScreenAndNearLeftEdge(e)) {
+      previousCell = null;
       return;
     }
 
@@ -2839,15 +2843,23 @@
     }
     touchStart = false;
 
-    if (!isRemoving && common.level.getState(x, y) !== drawingState) {
-      common.level.applyState(x, y, drawingState);
+    // pointermove が間引かれても、塗る・消すの区別とマスごとの Undo を保つ。
+    const state = isRemoving ? app.states.none : drawingState;
+    const start = previousCell ?? curXY;
+    previousCell = curXY;
+    const dx = x - start.x;
+    const dy = y - start.y;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+    let changed = false;
+    for (let i = 1; i <= steps; i++) {
+      const cx = Math.round(start.x + (dx * i) / steps);
+      const cy = Math.round(start.y + (dy * i) / steps);
+      if (common.level.getState(cx, cy) === state) continue;
+      common.level.applyState(cx, cy, state);
       addUndo(null);
-      drawMainSvg();
-    } else if (isRemoving && common.level.getState(x, y) !== app.states.none) {
-      common.level.applyState(x, y, app.states.none);
-      addUndo(null);
-      drawMainSvg();
+      changed = true;
     }
+    if (changed) drawMainSvg();
     return;
 
     // タッチ環境かつ画面左端付近か否か。
