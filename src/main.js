@@ -1744,7 +1744,11 @@
       });
 
       // メニューダイアログ
-      elems.menu.dialog.addEventListener('close', updateAutoForMenu);
+      // 入れ子のダイアログも含め、最後の1枚が閉じるまで再開しない。
+      const observer = new MutationObserver(updateAutoForDialog);
+      for (const dialog of document.querySelectorAll('dialog')) {
+        observer.observe(dialog, { attributeFilter: ['open'] });
+      }
       elems.menu.dialog.addEventListener('click', app.dialog.menu.close);
       elems.menu.close.addEventListener('click', app.dialog.menu.close);
       elems.menu.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
@@ -1760,13 +1764,15 @@
     function openMenu() {
       releaseGameInput();
       app.dialog.menu.show();
-      updateAutoForMenu();
     }
 
-    function updateAutoForMenu() {
-      if (!settings.autoMode) return;
+    function updateAutoForDialog() {
+      if (!settings.autoMode) {
+        updatePlaybackWakeLock();
+        return;
+      }
       updateAutoPlaybackState();
-      if (elems.menu.dialog.open) {
+      if (document.querySelector('dialog[open]')) {
         cancelAutoPlaybackTimers();
       } else if (displayedCompletion !== null) {
         scheduleAutoNextLevel();
@@ -3046,7 +3052,7 @@
   }
 
   function isAutoPlaying() {
-    return settings.autoMode && !autoPaused && !elems.menu.dialog.open;
+    return settings.autoMode && !autoPaused && !document.querySelector('dialog[open]');
   }
 
   function initPlaybackWakeLock() {
@@ -3054,10 +3060,6 @@
     document.addEventListener('visibilitychange', updatePlaybackWakeLock);
     window.addEventListener('pagehide', releasePlaybackWakeLock);
     window.addEventListener('pageshow', updatePlaybackWakeLock);
-    const observer = new MutationObserver(updatePlaybackWakeLock);
-    for (const dialog of document.querySelectorAll('dialog')) {
-      observer.observe(dialog, { attributeFilter: ['open'] });
-    }
   }
 
   async function updatePlaybackWakeLock() {
@@ -3154,14 +3156,15 @@
     updateAutoPlaybackState();
 
     function findSolution() {
-      if (elems.menu.dialog.open) {
+      const openDialog = document.querySelector('dialog[open]');
+      if (openDialog) {
         const waitingFrameId = autoSearchFrameId;
         const resumeSearch = () => {
           if (autoSearchFrameId === waitingFrameId) {
             autoSearchFrameId = requestAnimationFrame(findSolution);
           }
         };
-        elems.menu.dialog.addEventListener('close', resumeSearch, { once: true });
+        openDialog.addEventListener('close', resumeSearch, { once: true });
         return;
       }
       let next;
