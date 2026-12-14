@@ -153,6 +153,10 @@ text {
   pointer-events: none;
 }
 
+g.button:not(.hide) > text {
+  pointer-events: auto;
+}
+
 .hide,
 .hide-lang,
 .hide-mode {
