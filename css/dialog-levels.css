@@ -98,11 +98,6 @@
         cursor: inherit;
         opacity: 0;
 
-        &:focus-visible + .toggle-label {
-          outline: var(--button-focus-width) solid var(--button-focus-color);
-          outline-offset: var(--button-focus-offset);
-        }
-
         &:checked + .toggle-label > svg {
           transform: scale(-1, 1);
         }
