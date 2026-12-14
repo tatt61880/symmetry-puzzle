@@ -32,6 +32,7 @@
     updateTable();
     app.sound.playUiOpen();
     elems.records.dialog.showModal();
+    elems.records.dialog.scrollTop = 0;
   }
 
   function updateTable() {

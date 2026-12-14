@@ -6,7 +6,7 @@
   left: 0;
   box-sizing: border-box;
   width: 460px;
-  max-height: 618px;
+  max-height: min(618px, calc(100dvh - 20px));
   padding: 0;
   margin: auto;
   outline: none;

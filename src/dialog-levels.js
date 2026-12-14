@@ -67,6 +67,7 @@
     updateLevelsDialog();
     app.sound.playUiOpen();
     elems.levels.dialog.showModal();
+    elems.levels.dialog.scrollTop = 0;
   }
 
   function update() {
