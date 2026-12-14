@@ -23,6 +23,12 @@
     cursor: pointer;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    & .user-block-title {
+      cursor: default;
+    }
+  }
+
   & table {
     box-sizing: border-box;
     display: flex;

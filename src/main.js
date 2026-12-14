@@ -1301,11 +1301,17 @@
 
   function initBlock() {
     for (const elem of document.getElementsByClassName('user-block-title')) {
-      initTitleCharacter(elem, true);
+      let timer;
+      function start(first = true) {
+        clearInterval(timer);
+        timer = initTitleCharacter(elem, first, () => start(false));
+      }
+      reducedMotion.addEventListener('change', () => start());
+      start();
     }
   }
 
-  function initTitleCharacter(elem, firstFlag = false) {
+  function initTitleCharacter(elem, firstFlag, restart) {
     const getRand = (min, max) => Math.floor(Math.random() * (max - min + 1) + min);
 
     const interval = MOVE_INTERVAL_MSEC * (1.5 + 0.4 * getRand(1, 5));
@@ -1326,7 +1332,7 @@
       levelObj: {
         w: widthNum,
         h: 1,
-        s: 's' + (firstFlag ? '' : '1'.repeat(getRand(0, 16) ** 2 / 100)),
+        s: reducedMotion.matches ? '000000000s' : 's' + (firstFlag ? '' : '1'.repeat(getRand(0, 16) ** 2 / 100)),
       },
       checkMode,
     });
@@ -1336,12 +1342,17 @@
     const dy = 0;
 
     let blinkRequested = false;
+    if (reducedMotion.matches) {
+      elem.onpointerup = null;
+      drawCharacter(false);
+      return null;
+    }
     // pointerdown だと、スワイプ操作の無効化との相性が悪いので、 pointerup にします。
     elem.onpointerup = () => {
       blinkRequested = true;
     };
 
-    const intervalId = setInterval(() => {
+    return setInterval(() => {
       if (!common.isShownElem(elems.category.title)) {
         return;
       }
@@ -1350,12 +1361,15 @@
       if (!paused) {
         const moveFlag = level.move(dx, 0);
         if (!moveFlag) {
-          clearInterval(intervalId);
-          initTitleCharacter(elem);
+          restart();
           return;
         }
       }
 
+      drawCharacter(paused);
+    }, interval);
+
+    function drawCharacter(paused) {
       elem.textContent = '';
 
       setMoveTransform(elem, dx, dy, blockSize);
@@ -1378,7 +1392,7 @@
       elem.setAttribute('height', blockSize * 1.4);
       elem.appendChild(g);
       g.setAttribute('transform', `translate(${-4.5 * blockSize},${blockSize * 0.3})`);
-    }, interval);
+    }
   }
 
   function shouldShowInitialHelp() {
