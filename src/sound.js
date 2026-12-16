@@ -1133,7 +1133,7 @@
         return;
       }
       // ここまででダメなら「作り直し」を同じユーザー操作内で試す（最終手段）
-      // ※これでも復帰できないケースは iOS 側仕様/不具合寄りのことがあります :contentReference[oaicite:4]{index=4}
+      // ※これでも復帰できないケースは iOS 側仕様/不具合寄りのことがあります
       if (fromGesture) {
         teardownContext();
         ensureContext();

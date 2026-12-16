@@ -1033,8 +1033,8 @@
     }
 
     common.showElem(elems.shapes.buttonG);
-    const denumerator = common.level.getShapes() ?? '?';
-    elems.shapes.buttonDenumerator.textContent = denumerator;
+    const denominator = common.level.getShapes() ?? '?';
+    elems.shapes.buttonDenominator.textContent = denominator;
     const fill = common.isSeqMode ? app.colors.frameFillSeqMode : app.colors.frameFill;
     const stroke = common.isSeqMode ? app.colors.frameStrokeSeqMode : app.colors.frameStroke;
     elems.shapes.button.setAttribute('fill', fill);
@@ -1056,13 +1056,13 @@
 
     function showCount(numerator) {
       elems.shapes.buttonNumerator.textContent = numerator;
-      let fontColor = numerator === denumerator ? app.colors.shapeNumPerfect : app.colors.shapeNumNormal;
+      let fontColor = numerator === denominator ? app.colors.shapeNumPerfect : app.colors.shapeNumNormal;
       if (common.isSeqMode) {
         fontColor = app.colors.shapeNumSeqMode;
       }
       elems.shapes.buttonNumerator.setAttribute('fill', fontColor);
       elems.shapes.buttonLine.setAttribute('fill', fontColor);
-      elems.shapes.buttonDenumerator.setAttribute('fill', fontColor);
+      elems.shapes.buttonDenominator.setAttribute('fill', fontColor);
     }
   }
 

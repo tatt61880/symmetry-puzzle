@@ -90,7 +90,7 @@
     if (counts.hasUnknownShapes) {
       denominator = counts.knownShapeTotal ? `${counts.knownShapeTotal}+?` : '?';
     }
-    const { numerator, line, denumerator: denominatorText } = cells.shapes;
+    const { numerator, line, denominator: denominatorText } = cells.shapes;
     numerator.textContent = counts.shapes;
     denominatorText.textContent = denominator;
     const allShapesFound = !counts.hasUnknownShapes && counts.shapes === counts.knownShapeTotal;

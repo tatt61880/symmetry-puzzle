@@ -81,7 +81,7 @@
         shapes: {
           numerator: 'records-line-shapes-numerator',
           line: 'records-line-shapes-line',
-          denumerator: 'records-line-shapes-denumerator',
+          denominator: 'records-line-shapes-denominator',
         },
         num: 'records-line-seq',
       },
@@ -93,7 +93,7 @@
         shapes: {
           numerator: 'records-point-shapes-numerator',
           line: 'records-point-shapes-line',
-          denumerator: 'records-point-shapes-denumerator',
+          denominator: 'records-point-shapes-denominator',
         },
         num: 'records-point-seq',
       },
@@ -105,7 +105,7 @@
         shapes: {
           numerator: 'records-special-shapes-numerator',
           line: 'records-special-shapes-line',
-          denumerator: 'records-special-shapes-denumerator',
+          denominator: 'records-special-shapes-denominator',
         },
         num: 'records-special-seq',
       },
@@ -217,7 +217,7 @@
       button: 'button-shapes',
       buttonNumerator: 'button-shapes-numerator',
       buttonLine: 'button-shapes-line',
-      buttonDenumerator: 'button-shapes-denumerator',
+      buttonDenominator: 'button-shapes-denominator',
       dialog: 'dialog-shapes',
       dialogDiv: 'dialog-shapes-div',
       unknownTotalNote: 'shapes-unknown-total-note',
