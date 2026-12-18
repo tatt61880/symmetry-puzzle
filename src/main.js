@@ -1383,9 +1383,13 @@
         width: widthNum,
         height: 1,
       });
-      if (paused) {
-        g.classList.add(blinkRequested ? 'title-character-blink' : 'title-character-wink');
+      if (blinkRequested) {
+        g.classList.add('title-character-blink');
+        // 両目が同時に動くので、片方の開始時にだけ鳴らします。
+        g.querySelector('.player-eye').addEventListener('animationstart', app.sound.playBlink, { once: true });
         blinkRequested = false;
+      } else if (paused) {
+        g.classList.add('title-character-wink');
       }
 
       elem.setAttribute('width', blockSize * widthNum);

@@ -141,6 +141,29 @@
       }
     }
 
+    function playBlink() {
+      if (audioCtx.state !== 'running') return;
+      const t0 = audioCtx.currentTime;
+
+      // 目を閉じる動きに合わせて、短く「きゅっ」と音を上げます。
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760, t0);
+      osc.frequency.exponentialRampToValueAtTime(1280, t0 + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(1020, t0 + 0.095);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.1, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.075, t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+
+      osc.connect(g);
+      g.connect(destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.11);
+    }
+
     function playBump() {
       if (audioCtx.state !== 'running') return;
       const t0 = audioCtx.currentTime;
@@ -470,7 +493,7 @@
       osc.stop(t0 + 0.09);
     }
 
-    return { playStep, playSmile, playBump, playUndo, playRedo, playStart, playClear, playUiOpen, playUiClose, playButton };
+    return { playStep, playSmile, playBlink, playBump, playUndo, playRedo, playStart, playClear, playUiOpen, playUiClose, playButton };
   }
 
   /**
@@ -1312,6 +1335,10 @@
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
       sfx.playSmile();
     }
+    function playBlink() {
+      if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
+      sfx.playBlink();
+    }
     function playBump() {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
       sfx.playBump();
@@ -1411,6 +1438,7 @@
       resumeIfNeeded,
       playStep,
       playSmile,
+      playBlink,
       playBump,
       playUndo,
       playRedo,
