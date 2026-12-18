@@ -183,7 +183,8 @@
     }
   }
 
-  function replayIconAnimation(icon) {
+  function replayIconAnimation(icon, sound = true) {
+    if (sound) app.sound.playStep(true);
     icon.style.animationName = 'none';
     // 停止をスタイルに反映してから、CSSアニメーションを先頭から再生します。
     icon.getAnimations();

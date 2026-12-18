@@ -172,7 +172,8 @@
       crown.style.transformBox = 'fill-box';
       marginTop += Math.ceil(app.BoardRenderer.addPlayerCrown(crown, blockSize));
       jumpingCharacter.appendChild(crown);
-      crown.addEventListener('click', () => app.common.replayIconAnimation(crown));
+      // 青キャラの笑顔の効果音だけを鳴らします。
+      crown.addEventListener('click', () => app.common.replayIconAnimation(crown, false));
     }
     const height = blockSize + marginTop;
     g.setAttribute('transform', `translate(0, ${marginTop})`);
