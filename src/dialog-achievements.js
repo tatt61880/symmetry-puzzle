@@ -194,6 +194,7 @@
       button.setAttribute('aria-label', lang === 'ja' ? '青キャラを笑顔にする' : 'Make the blue character smile');
       let smileTimeout;
       button.addEventListener('click', () => {
+        app.sound.playSmile();
         clearTimeout(smileTimeout);
         button.classList.add('smiling');
         smileTimeout = setTimeout(() => button.classList.remove('smiling'), 500);

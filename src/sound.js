@@ -5,6 +5,7 @@
     const bumpBoost = typeof opts.bumpBoost === 'number' ? opts.bumpBoost : 1.4;
     // 連打抑制（秒）
     const minStepIntervalSec = typeof opts.minStepIntervalSec === 'number' ? opts.minStepIntervalSec : 0.06; // 60ms
+    const minSmileIntervalSec = typeof opts.minSmileIntervalSec === 'number' ? opts.minSmileIntervalSec : 0.12;
     const minBumpIntervalSec = typeof opts.minBumpIntervalSec === 'number' ? opts.minBumpIntervalSec : 0.06;
     const minUndoIntervalSec = typeof opts.minUndoIntervalSec === 'number' ? opts.minUndoIntervalSec : 0.04;
     const minRedoIntervalSec = typeof opts.minRedoIntervalSec === 'number' ? opts.minRedoIntervalSec : 0.04;
@@ -13,6 +14,7 @@
     const minUiIntervalSec = typeof opts.minUiIntervalSec === 'number' ? opts.minUiIntervalSec : 0.06;
     const minButtonIntervalSec = typeof opts.minButtonIntervalSec === 'number' ? opts.minButtonIntervalSec : 0.045;
     let lastStepAt = -1;
+    let lastSmileAt = -1;
     let lastBumpAt = -1;
     let lastUndoAt = -1;
     let lastRedoAt = -1;
@@ -108,6 +110,35 @@
       oscHi.stop(t0 + 0.15);
       oscLo.stop(t0 + 0.17);
       lfo.stop(t0 + 0.15);
+    }
+
+    function playSmile() {
+      if (audioCtx.state !== 'running') return;
+      const t0 = audioCtx.currentTime;
+      if (lastSmileAt >= 0 && t0 - lastSmileAt < minSmileIntervalSec) return;
+      lastSmileAt = t0;
+
+      // 王冠付きの青キャラが笑うとき、ドからミへ上がって2音目に余韻を残します。
+      const notes = [
+        { f: 1046.5, dt: 0, duration: 0.14 }, // C6
+        { f: 1318.51, dt: 0.08, duration: 0.23 }, // E6
+      ];
+      for (const n of notes) {
+        const t = t0 + n.dt;
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f, t);
+
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.009);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n.duration);
+
+        osc.connect(g);
+        g.connect(destination);
+        osc.start(t);
+        osc.stop(t + n.duration);
+      }
     }
 
     function playBump() {
@@ -439,7 +470,7 @@
       osc.stop(t0 + 0.09);
     }
 
-    return { playStep, playBump, playUndo, playRedo, playStart, playClear, playUiOpen, playUiClose, playButton };
+    return { playStep, playSmile, playBump, playUndo, playRedo, playStart, playClear, playUiOpen, playUiClose, playButton };
   }
 
   /**
@@ -1017,6 +1048,7 @@
         sfx = createSfx(audioCtx, master, {
           bumpBoost: options.bumpBoost,
           minStepIntervalSec: options.minStepIntervalSec,
+          minSmileIntervalSec: options.minSmileIntervalSec,
           minBumpIntervalSec: options.minBumpIntervalSec,
           minUndoIntervalSec: options.minUndoIntervalSec,
           minRedoIntervalSec: options.minRedoIntervalSec,
@@ -1276,6 +1308,10 @@
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
       sfx.playStep(axisMove);
     }
+    function playSmile() {
+      if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
+      sfx.playSmile();
+    }
     function playBump() {
       if (!enabled || !audioCtx || audioCtx.state !== 'running' || !sfx) return;
       sfx.playBump();
@@ -1374,6 +1410,7 @@
       setVolume,
       resumeIfNeeded,
       playStep,
+      playSmile,
       playBump,
       playUndo,
       playRedo,
