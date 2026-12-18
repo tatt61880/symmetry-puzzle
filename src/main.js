@@ -1753,7 +1753,11 @@
       }
       elems.controller.replay.addEventListener('click', toggleReplay);
       elems.controller.shareLevel.addEventListener('click', (e) => {
-        if (window.getComputedStyle(elems.controller.shareLevel).opacity <= 0.5) e.preventDefault();
+        if (window.getComputedStyle(elems.controller.shareLevel).opacity <= 0.5) {
+          e.preventDefault();
+          return;
+        }
+        if (e.target.closest('summary')) app.sound.playButton();
       });
       elems.controller.shareLevel.addEventListener('toggle', () => {
         if (!elems.controller.shareLevel.open) return;
@@ -3334,6 +3338,7 @@
 
   function toggleReplay() {
     if (replayTimerId !== null) {
+      app.sound.playButton();
       stopReplay();
       return;
     }
@@ -3341,6 +3346,7 @@
 
     const moves = undoInfoForNormal.getReplayStr();
     if (!moves) return;
+    app.sound.playButton();
     const level = common.level.createReplayLevel(undoInfoForNormal.undoArray[0]);
     const svg = elems.main.replaySvg;
     undoEnd();

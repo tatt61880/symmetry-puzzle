@@ -292,6 +292,7 @@
 
   function selectShape(record) {
     if (record === undefined) {
+      app.sound.playButton();
       common.showElem(elems.shapes.undiscoveredNote);
     } else if (record.replay !== undefined) {
       onSelectReplay(record.replay);
