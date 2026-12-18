@@ -3354,6 +3354,7 @@
     if (moves === '') {
       // 0手のときは完成演出だけを再生します。
       app.dialog.shapes.finishDiscovery();
+      app.sound.playClear();
       drawMainSvg(recordedCompletion);
       return;
     }
@@ -3372,8 +3373,10 @@
     }
 
     function nextStep() {
-      if (step === moves.length || !moveLevel(level, moves[step], svg)) {
-        stopReplay({ keepTrail: step === moves.length });
+      const finished = step === moves.length;
+      if (finished || !moveLevel(level, moves[step], svg)) {
+        stopReplay({ keepTrail: finished });
+        if (finished) app.sound.playClear();
         return;
       }
       step++;
