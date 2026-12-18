@@ -1033,7 +1033,7 @@
     }
 
     common.showElem(elems.shapes.buttonG);
-    const denominator = common.level.getShapes() ?? '?';
+    const denominator = app.dialog.shapes.getTotal(count) ?? '?';
     elems.shapes.buttonDenominator.textContent = denominator;
     const fill = common.isSeqMode ? app.colors.frameFillSeqMode : app.colors.frameFill;
     const stroke = common.isSeqMode ? app.colors.frameStrokeSeqMode : app.colors.frameStroke;

@@ -12,6 +12,7 @@
   window.app.dialog = window.app.dialog || {};
   window.app.dialog.shapes = {
     init,
+    getTotal,
     show,
     animateDiscovery,
     finishDiscovery,
@@ -42,6 +43,15 @@
 
   function init(onSelect) {
     onSelectReplay = onSelect;
+  }
+
+  function getTotal(count) {
+    const total = common.level.getShapes();
+    if (total !== undefined && total !== null) return total;
+
+    // 0手でクリアした面は初期状態から動かせないため、完成形は1種類だけです。
+    if (count === 1 && app.savedata.getHighestScore(common.level, common.levelNum) === 0) return 1;
+    return undefined;
   }
 
   function show() {
@@ -145,8 +155,8 @@
       elems.shapes.dialog.dataset.selectCount = 0;
     }
 
-    const levelShapes = common.level.getLevelObj().shapes;
-    if (levelShapes === undefined || levelShapes === null) {
+    const levelShapes = getTotal(records.length);
+    if (levelShapes === undefined) {
       common.showElem(elems.shapes.unknownTotalNote);
     } else {
       common.hideElem(elems.shapes.unknownTotalNote);
