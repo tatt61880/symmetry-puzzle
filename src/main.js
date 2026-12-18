@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSION_TEXT = 'v' + '2026.12.05';
+  const VERSION_TEXT = 'v' + '2026.12.18';
 
   const app = window.app;
   Object.freeze(app);
