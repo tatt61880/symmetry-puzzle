@@ -2477,7 +2477,7 @@
 
     if (completeFlag) {
       common.hideElem(elems.controller.buttons.base);
-      if (!editMode && !settings.autoMode && undoInfoForNormal.getReplayStr()) {
+      if (!editMode && !settings.autoMode && undoInfoForNormal.getReplayStr() !== null) {
         common.showElem(elems.controller.replay);
       }
 
@@ -3349,8 +3349,15 @@
     if (window.getComputedStyle(elems.controller.replay).opacity <= 0.5) return;
 
     const moves = undoInfoForNormal.getReplayStr();
-    if (!moves) return;
+    if (moves === null) return;
     app.sound.playButton();
+    if (moves === '') {
+      // 0手のときは完成演出だけを再生します。
+      app.dialog.shapes.finishDiscovery();
+      drawMainSvg(recordedCompletion);
+      return;
+    }
+
     const level = common.level.createReplayLevel(undoInfoForNormal.undoArray[0]);
     const svg = elems.main.replaySvg;
     undoEnd();
