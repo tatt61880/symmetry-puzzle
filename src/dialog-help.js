@@ -50,7 +50,10 @@
       redrawBlocks.push(redraw);
       if (char === 's') {
         // スワイプ操作を妨げないよう、指を離したときにもう一度跳ねます。
-        svg.addEventListener('pointerup', () => redraw(true));
+        svg.addEventListener('pointerup', () => {
+          app.sound.playStep();
+          redraw(true);
+        });
       }
     }
   }

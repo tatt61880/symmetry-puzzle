@@ -201,7 +201,10 @@
     } else {
       button.setAttribute('aria-label', lang === 'ja' ? '青キャラをジャンプさせる' : 'Make the blue character jump');
       button.addEventListener('click', () => {
-        for (const jump of jumpingCharacter.getAnimations()) {
+        const jumps = jumpingCharacter.getAnimations();
+        if (jumps.length === 0) return;
+        app.sound.playStep();
+        for (const jump of jumps) {
           jump.currentTime = 0;
           jump.play();
         }

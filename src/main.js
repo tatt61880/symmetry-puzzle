@@ -2338,7 +2338,10 @@
 
         if (event) {
           // pointerdown だと、スワイプ操作の無効化との相性が悪いので、 pointerup にします。
-          elem.addEventListener('pointerup', initElem);
+          elem.addEventListener('pointerup', () => {
+            app.sound.playStep();
+            initElem();
+          });
         }
       }
     }
