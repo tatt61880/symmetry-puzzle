@@ -1650,8 +1650,13 @@
       label.addEventListener('pointerleave', (e) => {
         if (e.pointerType === 'mouse') hide();
       });
-      label.addEventListener('click', (e) => {
-        if (e.pointerType === 'mouse') return;
+      // WebKitではタップでも click の pointerType が mouse になることがある。
+      let pressedWithMouse = false;
+      label.addEventListener('pointerdown', (e) => {
+        pressedWithMouse = e.pointerType === 'mouse';
+      });
+      label.addEventListener('click', () => {
+        if (pressedWithMouse) return;
         if (active === label) {
           hide();
         } else {
