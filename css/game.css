@@ -43,13 +43,12 @@
   }
 
   & #level-record-warnings {
-    /* 通常の配置位置を基準に、操作欄の上へ重ねます。 */
     position: absolute;
+    bottom: -5px; /* 盤面の下の余白を含め、操作欄の上端に合わせます。 */
     z-index: 1;
     width: var(--game-width);
     color: #402000;
     background-color: #ffddbb;
-    transform: translateY(-100%);
   }
 
   & #edit-widget {
@@ -233,26 +232,6 @@
     justify-content: center;
     padding-bottom: 1px; /* 押下時に沈むボタンの下端が切れないようにします。 */
 
-    & .auto-speed-control {
-      display: grid;
-      gap: 2px;
-      padding-inline: 8px;
-      font-size: 14px;
-      color: #205d30;
-
-      & select {
-        height: 34px;
-        padding-inline: 8px;
-        font: inherit;
-        font-size: 16px;
-        color: inherit;
-        text-align: start;
-        background-color: #ffffff;
-        border: 2px solid green;
-        border-radius: 6px;
-      }
-    }
-
     & #auto-search-controls,
     & #auto-seek {
       width: 145px;
@@ -282,9 +261,32 @@
         border-radius: 6px;
       }
     }
+  }
 
-    & #auto-seek {
-      --seek-color: green;
+  & .playback-speed:not(.hide) {
+    display: grid;
+    gap: 2px;
+    padding-inline: 8px;
+    font-size: 14px;
+    color: #205d30;
+
+    & select {
+      height: 34px;
+      padding-inline: 8px;
+      font: inherit;
+      font-size: 16px;
+      color: inherit;
+      text-align: start;
+      background-color: #ffffff;
+      border: 2px solid green;
+      border-radius: 6px;
+    }
+  }
+
+  & #buttons-auto,
+  & #replay-controls {
+    & input[type='range'] {
+      --seek-color: var(--playback-color, green);
       --seek-track-color: #cbd9cf;
 
       /* 色の境界を、両端から半径分だけ内側を動くつまみの中心に合わせます。 */
@@ -302,7 +304,7 @@
       border-radius: 4px;
 
       &:enabled {
-        filter: drop-shadow(0 1px 1px #205d30);
+        filter: drop-shadow(0 1px 1px var(--playback-color, #205d30));
       }
 
       &:disabled {
@@ -361,6 +363,81 @@
 
         forced-color-adjust: none;
       }
+    }
+  }
+
+  & #main-div:has(#replay-controls:not(.hide)) {
+    & .current-step {
+      visibility: hidden;
+    }
+
+    /* 記録の警告が出ていてもシークバーを操作できるようにします。 */
+    & #level-record-warnings {
+      bottom: calc(50% - var(--board-half-height) + 36px);
+    }
+  }
+
+  & #replay-controls:not(.hide) {
+    --playback-color: #335588;
+
+    position: absolute;
+    bottom: calc(50% - var(--board-half-height) - 4px);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    width: var(--board-width);
+    padding-right: 12px;
+    color: var(--playback-color);
+
+    & #replay-pause {
+      display: grid;
+      place-items: center;
+      height: 40px;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+
+      &[aria-labelledby='replay-pause-label'] path:last-child,
+      &[aria-labelledby='replay-play-label'] path:first-of-type {
+        display: none;
+      }
+    }
+
+    & #replay-seek {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+    }
+
+    & #replay-position {
+      font:
+        bold 18px/1 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+  }
+
+  & #replay-speed-control:not(.hide) {
+    position: absolute;
+    right: 0;
+    bottom: 39px;
+    justify-items: center;
+    width: 114px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #335588;
+
+    & select {
+      width: 98px;
+      height: 42px;
+      font-size: 18px;
+      border-color: #6688aa;
     }
   }
 

@@ -1198,6 +1198,20 @@
         <svg id="main-svg" width="480" height="230">
         </svg>
         <svg id="replay-svg" class="hide"></svg>
+        <span id="playback-seek-label" class="translatable-toggle" data-ja="再生位置" data-en="Playback position" hidden>再生位置</span>
+        <div id="replay-controls" class="hide">
+          <button type="button" id="replay-pause" class="button-press focus-ring" aria-labelledby="replay-pause-label">
+            <span id="replay-pause-label" class="translatable-toggle" data-ja="一時停止" data-en="Pause" hidden>一時停止</span>
+            <span id="replay-play-label" class="translatable-toggle" data-ja="再生" data-en="Play" hidden>再生</span>
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="14" r="14" fill="currentColor" />
+              <path d="M8 7h4v14H8zM16 7h4v14h-4z" fill="white" />
+              <path d="M10 6l12 8-12 8z" fill="white" />
+            </svg>
+          </button>
+          <input id="replay-seek" aria-labelledby="playback-seek-label" type="range" min="0" max="0" value="0">
+          <span id="replay-position" aria-hidden="true"></span>
+        </div>
         <div id="level-hint" class="hide" aria-hidden="true">
           <svg viewBox="0 0 100 60" overflow="visible">
             <g transform="translate(50,30) scale(1,0.6)">
@@ -1209,13 +1223,12 @@
           </svg>
         </div>
         <p id="level-hint-message" class="hide translatable-toggle" role="status" data-ja="" data-en=""></p>
-      </div>
-
-      <div id="level-record-warnings">
-        <div id="level-read-warning" class="translatable-toggle" role="alert" hidden data-ja="このレベルの記録を読み込めませんでした。"
-          data-en="The records for this level could not be loaded."></div>
-        <div id="completion-save-warning" class="translatable-toggle hide" role="alert" data-ja="クリア記録を保存できませんでした。"
-          data-en="Your clear record could not be saved."></div>
+        <div id="level-record-warnings">
+          <div id="level-read-warning" class="translatable-toggle" role="alert" hidden data-ja="このレベルの記録を読み込めませんでした。"
+            data-en="The records for this level could not be loaded."></div>
+          <div id="completion-save-warning" class="translatable-toggle hide" role="alert" data-ja="クリア記録を保存できませんでした。"
+            data-en="Your clear record could not be saved."></div>
+        </div>
       </div>
 
       <div id="auto-widget" inert>
@@ -1251,9 +1264,7 @@
             </g>
           </svg>
 
-          <label for="auto-seek" id="auto-seek-label" class="translatable-toggle" data-ja="再生位置" data-en="Playback position"
-            hidden>再生位置</label>
-          <input id="auto-seek" aria-labelledby="auto-seek-label" type="range" min="0" max="0" value="0" disabled>
+          <input id="auto-seek" aria-labelledby="playback-seek-label" type="range" min="0" max="0" value="0" disabled>
           <div id="auto-search-controls" class="hide">
             <span role="status" class="translatable-toggle" data-ja="解を探索中…" data-en="Searching…">解を探索中…</span>
             <button type="button" id="auto-search-cancel" class="translatable-toggle active-hover button-press" data-ja="中断"
@@ -1268,7 +1279,7 @@
             </g>
           </svg>
 
-          <label class="auto-speed-control">
+          <label class="playback-speed">
             <span class="translatable-toggle" data-ja="再生速度" data-en="Speed">再生速度</span>
             <select id="auto-speed">
               <option value="0.25">x0.25</option>
@@ -1532,6 +1543,10 @@
             <span class="translatable-toggle" data-en="Replay" data-ja="リプレイ"></span>
             <span class="translatable-toggle hide" data-en="Stop replay" data-ja="再生を停止"></span>
           </button>
+          <label id="replay-speed-control" class="playback-speed hide">
+            <span class="translatable-toggle" data-ja="再生速度" data-en="Speed">再生速度</span>
+            <select id="replay-speed"></select>
+          </label>
           <details id="share-level" class="hide">
             <summary class="active-hover button-press focus-ring">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

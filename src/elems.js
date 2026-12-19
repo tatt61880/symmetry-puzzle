@@ -241,6 +241,15 @@
       message: 'level-hint-message',
     },
 
+    replay: {
+      controls: 'replay-controls',
+      pause: 'replay-pause',
+      seek: 'replay-seek',
+      position: 'replay-position',
+      speedControl: 'replay-speed-control',
+      speed: 'replay-speed',
+    },
+
     // オートモード
     auto: {
       widget: 'auto-widget',

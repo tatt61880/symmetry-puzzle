@@ -2144,7 +2144,7 @@
         text: '',
         fill: color,
       });
-      text.classList.add('translatable-toggle');
+      text.classList.add('translatable-toggle', 'current-step');
       text.dataset.ja = `${currentStep}手目`;
       text.dataset.en = `${currentStep} step${currentStep === 1 ? '' : 's'}`; // 0 steps, 1 step, 2 steps, ......
       common.applyLang(text, lang);

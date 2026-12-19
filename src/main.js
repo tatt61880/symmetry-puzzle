@@ -44,7 +44,9 @@
   let autoNextLevelWait = null;
 
   let redrawTimerId = null;
+  let activeReplay = null;
   let replayTimerId = null;
+  let replaySeekPointerId = null;
   let playbackWakeLock = null;
   let playbackWakeLockRequest = null;
   let completedReplayData = null;
@@ -174,7 +176,7 @@
   }
 
   function undoStart() {
-    if (undoFlag || replayTimerId !== null) return;
+    if (undoFlag || activeReplay !== null) return;
     undoFlag = true;
     cancelAutoNextLevel();
     clearTimeout(redrawTimerId);
@@ -196,7 +198,7 @@
   }
 
   function redoStart() {
-    if (redoFlag) return;
+    if (redoFlag || activeReplay !== null) return;
     redoFlag = true;
     common.activeElem(elems.controller.redo);
     common.activeElem(elems.edit.redo);
@@ -346,10 +348,10 @@
     }
     const key = e.key.toLowerCase();
     const autoStepKey = settings.autoMode && !editMode && (key === 'z' || (key === 'y' && !e.shiftKey));
-    if (e.target === elems.auto.speed && e.key !== 'Escape' && !autoStepKey) return;
+    if (e.target === elems.replay.speed || (e.target === elems.auto.speed && e.key !== 'Escape' && !autoStepKey)) return;
     if (e.target === elems.auto.searchCancel && (e.key === 'Enter' || e.key === ' ')) return;
     if (
-      e.target === elems.auto.seek &&
+      (e.target === elems.auto.seek || e.target === elems.replay.seek) &&
       ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)
     ) {
       return;
@@ -367,7 +369,7 @@
       (e.key === 'Enter' || e.key === ' ') &&
       (elems.controller.shareLevel.contains(e.target) ||
         elems.console.log.contains(e.target) ||
-        [elems.controller.replay, elems.hint.toggle, elems.console.copySolver].includes(e.target))
+        [elems.controller.replay, elems.replay.pause, elems.hint.toggle, elems.console.copySolver].includes(e.target))
     ) {
       return;
     }
@@ -376,6 +378,13 @@
       handleDialogKey(e, dialog);
       return;
     }
+
+    if (activeReplay !== null && e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) toggleReplayPause();
+      return;
+    }
+    if (e.target === elems.replay.seek && (e.key === 'Enter' || e.key === ' ')) return;
 
     // ダイアログを閉じるEscを優先し、通常時は停止ボタンと同じ処理で抜けます。
     if (e.key === 'Escape' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.defaultPrevented && settings.autoMode) {
@@ -1073,7 +1082,10 @@
     elems.controller.shareLevel.open = false;
 
     if (editMode) updateEditMode(false, false);
-    if (levelObj !== sourceLevelObj) undoInfoForEdit = new app.UndoInfo();
+    if (levelObj !== sourceLevelObj) {
+      undoInfoForEdit = new app.UndoInfo();
+      elems.replay.speed.value = '1';
+    }
     sourceLevelObj = levelObj;
     const { mirrorFlag, rotateNum } = settings;
     const leavingUrlReplay = urlReplay !== null && replayStr === null;
@@ -1614,10 +1626,11 @@
 
   function initElems() {
     {
+      const playbackInputs = [elems.auto.seek, elems.auto.speed, elems.replay.seek, elems.replay.speed];
       [document.body, elems.contents].forEach((elem) => {
         elem.addEventListener('mousedown', (e) => {
           // シークバー・倍率選択・ダイアログでは、ブラウザーにフォーカスを移させます。
-          if (e.target === elems.auto.seek || e.target === elems.auto.speed || document.activeElement === elems.auto.speed) return;
+          if (playbackInputs.includes(e.target) || [elems.auto.speed, elems.replay.speed].includes(document.activeElement)) return;
           if (e.target === elems.auto.searchCancel) return;
           // ログの文字選択とコピーボタンへのフォーカス移動を妨げません。
           if (elems.console.log.contains(e.target)) return;
@@ -1633,9 +1646,7 @@
         elem.addEventListener(
           pointermoveEventName,
           (e) => {
-            if (e.target === elems.auto.seek || e.target === elems.auto.speed) {
-              return;
-            }
+            if (playbackInputs.includes(e.target)) return;
             if (elems.help.dialogDiv.contains(e.target) || elems.edit.normalizeDialog.open || common.isShownElem(elems.console.widget)) {
               return;
             }
@@ -1755,7 +1766,7 @@
         button.addEventListener('blur', clearPress);
         window.addEventListener('blur', clearPress);
       }
-      elems.controller.replay.addEventListener('click', toggleReplay);
+      initElemsForReplay();
       elems.controller.shareLevel.addEventListener('click', (e) => {
         if (window.getComputedStyle(elems.controller.shareLevel).opacity <= 0.5) {
           e.preventDefault();
@@ -1775,7 +1786,7 @@
 
       // メニューダイアログ
       // 入れ子のダイアログも含め、最後の1枚が閉じるまで再開しない。
-      const observer = new MutationObserver(updateAutoForDialog);
+      const observer = new MutationObserver(updatePlaybackForDialog);
       for (const dialog of document.querySelectorAll('dialog')) {
         observer.observe(dialog, { attributeFilter: ['open'] });
       }
@@ -1796,9 +1807,9 @@
       app.dialog.menu.show();
     }
 
-    function updateAutoForDialog() {
+    function updatePlaybackForDialog() {
       if (!settings.autoMode) {
-        updatePlaybackWakeLock();
+        scheduleReplayStep();
         return;
       }
       updateAutoPlaybackState();
@@ -2557,10 +2568,14 @@
     cancelAutoNextLevel();
     displayedCompletion = completion;
     document.getElementById('previous-board')?.remove();
-    if (!completeFlag || editMode || settings.autoMode) stopReplay();
-    // リサイズでは残し、Undo などで別の履歴に移ったら消します。
-    if (completedReplayData !== undoInfoForNormal?.getTopData()) {
-      completedReplayData = null;
+    // リサイズではシークバーと軌跡を残し、Undo などで別の履歴に移ったら消します。
+    if (
+      !completeFlag ||
+      editMode ||
+      settings.autoMode ||
+      (completedReplayData !== null && completedReplayData !== undoInfoForNormal.getTopData())
+    ) {
+      stopReplay();
     }
     updateController();
     renderMainBoard();
@@ -3012,12 +3027,16 @@
   function updateAutoSeek() {
     const length = getAutoReplay()?.length ?? 0;
     const step = Math.min(undoInfoForNormal.getIndex(), length);
-    elems.auto.seek.max = length;
-    elems.auto.seek.value = step;
-    elems.auto.seek.disabled = length === 0;
-    elems.auto.seek.style.setProperty('--seek-progress', length > 0 ? step / length : 0);
+    updateSeek(elems.auto.seek, step, length);
     elems.controller.undo.classList.toggle('hide', step === 0);
     elems.controller.redo.classList.toggle('hide', step === length);
+  }
+
+  function updateSeek(seek, step, length) {
+    seek.max = length;
+    seek.value = step;
+    seek.disabled = length === 0;
+    seek.style.setProperty('--seek-progress', length > 0 ? step / length : 0);
   }
 
   function getAutoReplay() {
@@ -3340,8 +3359,42 @@
     showAutoStep(getAutoReplay()?.length);
   }
 
+  function initElemsForReplay() {
+    const { seek, speed, pause } = elems.replay;
+    // 倍率の選択肢は共通にし、選択値はオートモードとは別に保持します。
+    speed.append(...Array.from(elems.auto.speed.options, (option) => option.cloneNode(true)));
+    elems.controller.replay.addEventListener('click', toggleReplay);
+    pause.addEventListener('click', toggleReplayPause);
+    speed.addEventListener('change', () => {
+      app.sound.playButton();
+      updateReplaySpeed();
+    });
+    seek.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      replaySeekPointerId = e.pointerId;
+      seek.setPointerCapture(e.pointerId);
+      scheduleReplayStep();
+    });
+    seek.addEventListener('lostpointercapture', (e) => {
+      if (e.pointerId !== replaySeekPointerId) return;
+      replaySeekPointerId = null;
+      scheduleReplayStep();
+    });
+    seek.addEventListener('input', () => {
+      const step = seek.valueAsNumber;
+      // 再生終了後に戻したときは、選んだ手で一時停止します。
+      if (activeReplay === null) {
+        if (completedReplayData === null || step === undoInfoForNormal.getIndex()) return;
+        startReplay(step, true);
+      } else {
+        showReplayStep(step);
+        scheduleReplayStep();
+      }
+    });
+  }
+
   function toggleReplay() {
-    if (replayTimerId !== null) {
+    if (activeReplay !== null) {
       app.sound.playButton();
       stopReplay();
       return;
@@ -3359,42 +3412,97 @@
       return;
     }
 
-    const level = common.level.createReplayLevel(undoInfoForNormal.undoArray[0]);
-    const svg = elems.main.replaySvg;
-    undoEnd();
-    setReplayVisible(true);
-    let step = 0;
-    drawStep();
-    updatePlaybackWakeLock();
-
-    function drawStep() {
-      drawBoard(svg, level, step);
-      replayTimerId = setTimeout(nextStep, REPLAY_STEP_MSEC);
-    }
-
-    function nextStep() {
-      const finished = step === moves.length;
-      if (finished || !moveLevel(level, moves[step], svg)) {
-        stopReplay({ keepTrail: finished });
-        if (finished) app.sound.playClear();
-        return;
-      }
-      step++;
-      drawStep();
-    }
+    startReplay(0, false);
   }
 
-  function stopReplay({ keepTrail = false } = {}) {
-    if (keepTrail || completedReplayData !== null) {
-      completedReplayData = keepTrail ? undoInfoForNormal.getTopData() : null;
+  function startReplay(step, paused) {
+    undoEnd();
+    redoEnd();
+    activeReplay = { step, paused, level: null };
+    // 手数の桁が増えてもシークバーの長さを変えません。
+    elems.replay.position.style.minWidth = `${String(undoInfoForNormal.getIndex()).length * 2 + 2}ch`;
+    setReplayVisible(true);
+    showReplayStep(step);
+    updateReplaySpeed();
+  }
+
+  function updateReplaySpeed() {
+    if (activeReplay === null) return;
+    activeReplay.interval = REPLAY_STEP_MSEC / Number(elems.replay.speed.value);
+    // 高速再生でも、移動アニメーションが次の一手にまたがらないようにします。
+    elems.main.replaySvg.style.setProperty('--animation-duration', `${Math.min(MOVE_INTERVAL_MSEC, activeReplay.interval)}ms`);
+    scheduleReplayStep();
+  }
+
+  function toggleReplayPause() {
+    if (activeReplay === null) {
+      toggleReplay();
+      return;
+    }
+    app.sound.playButton();
+    activeReplay.paused = !activeReplay.paused;
+    updateReplayPauseButton();
+    scheduleReplayStep();
+  }
+
+  function updateReplayPauseButton() {
+    const playing = activeReplay !== null && !activeReplay.paused;
+    elems.replay.pause.setAttribute('aria-labelledby', playing ? 'replay-pause-label' : 'replay-play-label');
+  }
+
+  function showReplayStep(step) {
+    // シークではプレイ中の履歴を動かさず、指定の手の盤面と軸を直接復元します。
+    activeReplay.step = step;
+    activeReplay.level = common.level.createReplayLevel(undoInfoForNormal.undoArray[step]);
+    drawReplay();
+  }
+
+  function drawReplay() {
+    const { level, step } = activeReplay;
+    const length = undoInfoForNormal.getIndex();
+    drawBoard(elems.main.replaySvg, level, step);
+    updateSeek(elems.replay.seek, step, length);
+    elems.replay.position.textContent = `${step} / ${length}`;
+  }
+
+  function scheduleReplayStep() {
+    const wasPlaying = replayTimerId !== null;
+    const playing =
+      activeReplay !== null && !activeReplay.paused && replaySeekPointerId === null && !document.querySelector('dialog[open]');
+    clearTimeout(replayTimerId);
+    replayTimerId = playing ? setTimeout(nextReplayStep, activeReplay.interval) : null;
+    if (playing !== wasPlaying) updatePlaybackWakeLock();
+  }
+
+  function nextReplayStep() {
+    if (activeReplay.step === undoInfoForNormal.getIndex()) {
+      stopReplay({ finished: true });
+      app.sound.playClear();
+      return;
+    }
+    const { dir } = undoInfoForNormal.undoArray[activeReplay.step + 1];
+    if (!moveLevel(activeReplay.level, dir, elems.main.replaySvg)) {
+      stopReplay();
+      return;
+    }
+    activeReplay.step++;
+    drawReplay();
+    scheduleReplayStep();
+  }
+
+  function stopReplay({ finished = false } = {}) {
+    if (activeReplay === null && completedReplayData === null) return;
+    if (finished || completedReplayData !== null) {
+      completedReplayData = finished ? undoInfoForNormal.getTopData() : null;
       app.BoardRenderer.updateMoveTrail(elems.main.svg, {
         blockSize,
-        moveTrail: keepTrail ? { history: undoInfoForNormal.undoArray, step: undoInfoForNormal.getIndex() } : null,
+        moveTrail: finished ? { history: undoInfoForNormal.undoArray, step: undoInfoForNormal.getIndex() } : null,
       });
     }
-    if (replayTimerId === null) return;
     clearTimeout(replayTimerId);
     replayTimerId = null;
+    replaySeekPointerId = null;
+    activeReplay = null;
     updatePlaybackWakeLock();
     elems.main.replaySvg.replaceChildren();
     setReplayVisible(false);
@@ -3404,6 +3512,9 @@
     if (visible) app.dialog.shapes.finishDiscovery();
     elems.main.svg.classList.toggle('hide', visible);
     elems.main.replaySvg.classList.toggle('hide', !visible);
+    elems.replay.controls.classList.toggle('hide', !visible && completedReplayData === null);
+    elems.replay.speedControl.classList.toggle('hide', !visible);
+    updateReplayPauseButton();
     updateUndoRedoButton();
     elems.controller.replay.firstElementChild.classList.toggle('hide', visible);
     elems.controller.replay.lastElementChild.classList.toggle('hide', !visible);
@@ -3588,6 +3699,7 @@
       app.dialog.shapes.finishDiscovery();
       updateLevelHint();
       renderMainBoard(false);
+      if (activeReplay !== null) showReplayStep(activeReplay.step);
       if (autoNextLevelWait !== null) scheduleAutoNextLevel();
     }
 
