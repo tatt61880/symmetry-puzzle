@@ -1467,11 +1467,7 @@
       refreshRecords();
     };
 
-    const versionText = elems.version.textContent;
-    elems.help.version.textContent = versionText;
-    elems.records.version.textContent = versionText;
-    elems.achievements.version.textContent = versionText;
-
+    initVersion();
     initElems();
     initBlock();
     updateEditMode(false);
@@ -1621,6 +1617,53 @@
         }
       }
     }
+  }
+
+  function initVersion() {
+    // 日付や LOCAL を押しても、親の #top からタイトル画面に戻らないようにする。
+    elems.version.addEventListener('click', (e) => e.stopPropagation());
+    for (const elem of [elems.help.version, elems.records.version, elems.achievements.version]) {
+      elem.replaceChildren(elems.version.firstChild.cloneNode(true));
+    }
+
+    const labels = document.querySelectorAll('.version-info');
+    if (labels.length === 0) return;
+
+    let active = null;
+    let timer;
+    function hide() {
+      clearTimeout(timer);
+      active?.classList.remove('show-time');
+      active = null;
+    }
+
+    function show(label) {
+      hide();
+      label.classList.add('show-time');
+      active = label;
+    }
+
+    for (const label of labels) {
+      label.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') show(label);
+      });
+      label.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') hide();
+      });
+      label.addEventListener('click', (e) => {
+        if (e.pointerType === 'mouse') return;
+        if (active === label) {
+          hide();
+        } else {
+          show(label);
+          timer = setTimeout(hide, 3000);
+        }
+      });
+      label.closest('dialog')?.addEventListener('close', hide);
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (active && e.target !== active) hide();
+    });
   }
 
   function initElems() {

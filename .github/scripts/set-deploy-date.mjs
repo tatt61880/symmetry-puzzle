@@ -21,11 +21,18 @@ if (html.slice(offset, offset + size) !== 'LOCAL') {
   throw new Error(`${file}: バージョン欄が LOCAL ではありません。`);
 }
 
-const date = new Date().toLocaleDateString('ja-JP', {
+const timestamp = new Date().toLocaleString('ja-JP', {
   timeZone: 'Asia/Tokyo',
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
 });
+const [date, time] = timestamp.split(' ');
 const version = 'v' + date.replaceAll('/', '.');
-fs.writeFileSync(file, html.slice(0, offset) + version + html.slice(offset + size));
+const datetime = `${date.replaceAll('/', '-')}T${time}+09:00`;
+const label = `<time class="version-info" datetime="${datetime}" aria-description="${timestamp} JST">${version}</time>`;
+fs.writeFileSync(file, html.slice(0, offset) + label + html.slice(offset + size));

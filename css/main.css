@@ -177,6 +177,50 @@ text {
   cursor: pointer;
 }
 
+#title-version {
+  cursor: default;
+}
+
+.version-info {
+  position: relative;
+  display: inline-block;
+  padding: 7px 3px;
+  margin: -7px -3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &.show-time::before,
+  &.show-time::after {
+    position: absolute;
+    top: 100%;
+    z-index: 2;
+    pointer-events: none;
+    content: '';
+  }
+
+  &.show-time::before {
+    left: 50%;
+    border: 6px solid transparent;
+    border-top: 0;
+    border-bottom-color: #333366;
+    transform: translateX(-50%);
+  }
+
+  &.show-time::after {
+    right: -8px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: white;
+    white-space: nowrap;
+    content: attr(aria-description);
+    background-color: #333366;
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgb(0 0 0 / 20%);
+  }
+}
+
 #controller-widget {
   height: 240px;
 }
