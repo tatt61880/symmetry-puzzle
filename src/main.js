@@ -3512,8 +3512,9 @@
     if (visible) app.dialog.shapes.finishDiscovery();
     elems.main.svg.classList.toggle('hide', visible);
     elems.main.replaySvg.classList.toggle('hide', !visible);
-    elems.replay.controls.classList.toggle('hide', !visible && completedReplayData === null);
-    elems.replay.speedControl.classList.toggle('hide', !visible);
+    const hideControls = !visible && completedReplayData === null;
+    elems.replay.controls.classList.toggle('hide', hideControls);
+    elems.replay.speedControl.classList.toggle('hide', hideControls);
     updateReplayPauseButton();
     updateUndoRedoButton();
     elems.controller.replay.firstElementChild.classList.toggle('hide', visible);
