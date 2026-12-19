@@ -1174,7 +1174,7 @@
   function isCompletionButtonEnabled(button) {
     if (elems.controller.playControls.inert || button.getClientRects().length === 0) return false;
     const style = window.getComputedStyle(button);
-    return style.visibility === 'visible' && style.opacity > 0.5;
+    return style.visibility === 'visible' && style.pointerEvents !== 'none';
   }
 
   function updateEditMode(isEditMode, resetFlag = true) {
@@ -1815,7 +1815,7 @@
       }
       initElemsForReplay();
       elems.controller.shareLevel.addEventListener('click', (e) => {
-        if (window.getComputedStyle(elems.controller.shareLevel).opacity <= 0.5) {
+        if (window.getComputedStyle(elems.controller.shareLevel).pointerEvents === 'none') {
           e.preventDefault();
           return;
         }
@@ -3446,7 +3446,7 @@
       stopReplay();
       return;
     }
-    if (window.getComputedStyle(elems.controller.replay).opacity <= 0.5) return;
+    if (window.getComputedStyle(elems.controller.replay).pointerEvents === 'none') return;
 
     const moves = undoInfoForNormal.getReplayStr();
     if (moves === null) return;

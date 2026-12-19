@@ -1112,13 +1112,16 @@
   animation-fill-mode: none;
 }
 
+/* フェードの中間で pointer-events が切り替わり、クリックとホバーが有効になります。 */
 @keyframes animation-next-level {
   0%,
   70% {
+    pointer-events: none;
     opacity: 0;
   }
 
   100% {
+    pointer-events: auto;
     opacity: 1;
   }
 }
