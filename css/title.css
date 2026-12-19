@@ -87,7 +87,7 @@
     &#button-achievements {
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
       background-color: #e4e4ff;
       border-color: #aaaaff;
       border-radius: 20%;
@@ -96,6 +96,6 @@
 
   & .title-button-text {
     font-weight: normal;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 }

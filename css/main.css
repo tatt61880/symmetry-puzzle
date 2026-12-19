@@ -9,9 +9,7 @@
 }
 
 :root {
-  --pseudo-bold-shadow:
-    0.015rem 0 currentColor, -0.015rem 0 currentColor, 0 0.015rem currentColor, 0 -0.015rem currentColor, 0.01rem 0.01rem currentColor,
-    -0.01rem 0.01rem currentColor, 0.01rem -0.01rem currentColor, -0.01rem -0.01rem currentColor;
+  --pseudo-bold-stroke-width: 0.65px;
 }
 
 html {
@@ -82,7 +80,7 @@ header {
     font-size: 1.3rem;
     font-weight: normal;
     color: #333388;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & .title-sub {
@@ -112,7 +110,7 @@ footer {
   font-size: 1rem;
   font-weight: normal;
   color: #333388;
-  text-shadow: var(--pseudo-bold-shadow);
+  -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   background-color: #ccccff;
 }
 
@@ -233,7 +231,7 @@ text {
   & #console-widget-caption {
     font-size: 1.3rem;
     font-weight: normal;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & #console-copy-solver {

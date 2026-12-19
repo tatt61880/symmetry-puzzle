@@ -34,7 +34,7 @@
       font-size: 1.5rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     }
   }
 
@@ -54,11 +54,11 @@
       font-size: 1.3rem;
       font-weight: normal;
       color: #663300;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
       border: 3px solid #aaaaff;
 
       & svg {
-        text-shadow: none;
+        -webkit-text-stroke-width: 0;
       }
 
       & * {
@@ -105,7 +105,7 @@
     font-size: 1.3rem;
     font-weight: normal;
     color: #333388;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & #record-dialog-version {

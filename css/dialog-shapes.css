@@ -33,7 +33,7 @@
       font-size: 1.5rem;
       font-weight: normal;
       color: #ff7700;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     }
   }
 

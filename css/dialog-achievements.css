@@ -43,7 +43,7 @@
       font-size: 1.5rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     }
   }
 
@@ -63,11 +63,11 @@
       font-size: 1.3rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
       border: 3px solid #aaaaff;
 
       & svg {
-        text-shadow: none;
+        -webkit-text-stroke-width: 0;
       }
 
       & * {
@@ -125,7 +125,7 @@
       margin-inline-start: 4%;
       font-size: 1rem;
       line-height: 1;
-      text-shadow: none;
+      -webkit-text-stroke-width: 0;
 
       /* 星の輪郭の中心に、括弧と王冠の見た目の中心を合わせる。 */
       transform: translateY(-0.25px);
@@ -148,7 +148,7 @@
     font-size: 1.3rem;
     font-weight: normal;
     color: #333388;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & #achievements-summary {
@@ -216,7 +216,7 @@
 
     & #achievements-complete-title {
       font-size: 1.3rem;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     }
   }
 

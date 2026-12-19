@@ -18,7 +18,7 @@
     margin-left: 10px;
     font-size: 0.9rem;
     font-weight: normal;
-    text-shadow: none;
+    -webkit-text-stroke-width: 0;
   }
 
   & #dialog-help-div {
@@ -43,7 +43,7 @@
       font-size: 1.2rem;
       font-weight: normal;
       color: #505050;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
       cursor: pointer;
       user-select: none;
       outline: none;
@@ -83,7 +83,7 @@
     font-weight: normal;
     color: #505050;
     text-align: center;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     cursor: pointer;
     user-select: none;
     background-color: #f8f8f8;
@@ -172,7 +172,7 @@
       font-size: 1.3rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
       background-color: #ccccff;
 
       & span {
@@ -186,7 +186,7 @@
       font-size: 1.1rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
 
       /* 操作キャラアイコン */
       & + svg {
@@ -216,7 +216,7 @@
       font-size: 1.1rem;
       font-weight: normal;
       color: #333388;
-      text-shadow: var(--pseudo-bold-shadow);
+      -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     }
   }
 
@@ -312,7 +312,7 @@
 
   & .bold {
     font-weight: normal;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & .example-div {
@@ -462,7 +462,7 @@
     margin: 0;
     font-size: 1.3rem;
     font-weight: normal;
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
     background-color: #ccccff;
   }
 
@@ -534,7 +534,7 @@
 
   & #credits-caption,
   & .credits-logos {
-    text-shadow: var(--pseudo-bold-shadow);
+    -webkit-text-stroke-width: var(--pseudo-bold-stroke-width);
   }
 
   & form {
