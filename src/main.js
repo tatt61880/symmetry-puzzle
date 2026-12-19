@@ -1694,6 +1694,11 @@
           pointermoveEventName,
           (e) => {
             if (playbackInputs.includes(e.target)) return;
+            // スクロールを許可する場合も、ダイアログを閉じた後に縮小できなくなるピンチ操作は防ぐ。
+            if (e.touches?.length > 1 && e.target.closest('dialog')) {
+              if (e.cancelable) e.preventDefault();
+              return;
+            }
             if (elems.help.dialogDiv.contains(e.target) || elems.edit.normalizeDialog.open || common.isShownElem(elems.console.widget)) {
               return;
             }

@@ -28,6 +28,11 @@ body {
   background-color: #edf4fb;
 }
 
+dialog,
+dialog::backdrop {
+  touch-action: pan-x pan-y;
+}
+
 /* 起動スクリプトが途中で止まった場合も画面を表示します。 */
 body.starting {
   visibility: hidden;
