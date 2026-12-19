@@ -186,7 +186,7 @@ text {
   display: inline-block;
   padding: 7px 3px;
   margin: -7px -3px;
-  cursor: pointer;
+  cursor: default;
   -webkit-tap-highlight-color: transparent;
 
   &.show-time::before,
