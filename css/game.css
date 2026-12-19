@@ -211,6 +211,10 @@
   & #dialog-normalize {
     outline: none;
 
+    &::backdrop {
+      cursor: pointer;
+    }
+
     & button:not(:focus-visible) {
       outline: none;
     }
