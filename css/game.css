@@ -426,7 +426,7 @@
   & #replay-speed-control:not(.hide) {
     position: absolute;
     right: 0;
-    bottom: 39px;
+    bottom: 14px;
     justify-items: center;
     width: 114px;
     font-size: 16px;
@@ -434,10 +434,12 @@
     color: #335588;
 
     & select {
+      box-sizing: border-box;
       width: 98px;
-      height: 42px;
+      height: 52px;
       font-size: 18px;
-      border-color: #6688aa;
+      border: 3px solid #6688aa;
+      border-radius: 12px;
     }
   }
 
