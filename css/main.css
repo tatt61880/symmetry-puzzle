@@ -58,6 +58,14 @@ body.starting {
   margin: 0 auto;
   text-align: center;
   background-color: white;
+
+  @media (width >= 502px) {
+    --edge-color: #cfdce9;
+
+    box-shadow:
+      -1px 0 var(--edge-color),
+      1px 0 var(--edge-color);
+  }
 }
 
 header {
