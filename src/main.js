@@ -1,6 +1,5 @@
 (function () {
   'use strict';
-  const VERSION_TEXT = 'v' + '2026.12.18';
 
   const app = window.app;
   Object.freeze(app);
@@ -1468,10 +1467,10 @@
       refreshRecords();
     };
 
-    elems.version.textContent = VERSION_TEXT;
-    elems.help.version.textContent = VERSION_TEXT;
-    elems.records.version.textContent = VERSION_TEXT;
-    elems.achievements.version.textContent = VERSION_TEXT;
+    const versionText = elems.version.textContent;
+    elems.help.version.textContent = versionText;
+    elems.records.version.textContent = versionText;
+    elems.achievements.version.textContent = versionText;
 
     initElems();
     initBlock();
