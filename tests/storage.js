@@ -263,6 +263,13 @@ async function run() {
   await c.savedata.saveCompletion(c.level, '##', '11210');
   check(c.savedata.getHighestScore(c.level) === 4, '形状だけの旧記録より最短手数が悪化しました');
 
+  const { w, h, s } = c.level.getLevelObj();
+  const edited = new c.game.app.Level({ levelObj: { w, h, s } });
+  await c.savedata.restoreBackupData({ steps: { [key]: '111211' }, shapes: { [key]: { '#': '11210' } } });
+  check(c.savedata.getHighestScore(edited) === 5, '短い形状記録が反映されません');
+  await c.savedata.saveCompletion(edited, '#', '1121');
+  check((await c.savedata.readBackup()).backupData.steps[key] === '1121', '編集後の公式面で自己ベストが更新されません');
+
   // 未確定のクリアを残して再読み込みした場合と、その間に復元した場合を再現します。
   const pendingKey = name + '-pending';
   const saving = c.savedata.saveCompletion(c.level, '###', '111');

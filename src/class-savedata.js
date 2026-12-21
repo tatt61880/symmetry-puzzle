@@ -67,8 +67,8 @@
   }
 
   function getBestSteps(steps, shapes) {
-    if (steps !== undefined) return getRecordSteps(steps);
-    let best = null;
+    // 編集画面を経由した旧記録では、形状の手数が自己ベストより短いことがあります。
+    let best = steps === undefined ? null : getRecordSteps(steps);
     for (const record of Object.values(shapes ?? {})) {
       const count = getRecordSteps(record);
       if (best === null || count < best) {
@@ -337,7 +337,7 @@
       const key = this.#getLevelKey(level, seqNum);
       const shapeKey = level.toSourceShape(targetShape);
       const record = createRecord(level, replay);
-      const saveSteps = level.getBestStep() !== undefined;
+      const saveSteps = level.getBestStep() !== undefined || this.#officialKeys.has(key);
       const completion = { key, shapeKey, record, saveSteps };
       let row;
       let result;
