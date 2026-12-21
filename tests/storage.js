@@ -237,6 +237,13 @@ async function run() {
   check(backupData.steps[key] === '1121' && backupData.lang === 'en', '別タブの操作で記録が失われました');
   check(backupData.shapes[key]['#'] === '1121' && backupData.shapes[key]['##'] === '11210', '形状が失われました');
 
+  // 確認中の別タブで、同じ面の記録だけが変わった場合も再確認が必要です。
+  const state = await savedata.getRestoreState();
+  await b.savedata.saveCompletion(b.level, '##', '1121');
+  const stale = await savedata.restoreBackupData({ steps: {}, shapes: {} }, state.snapshot);
+  check(stale === null && state.count === (await savedata.getRestoreState()).count, '確認中に変化した記録を上書きしました');
+  check((await savedata.readBackup()).backupData.shapes[key]['##'] === '1121', '別タブで更新した形状が失われました');
+
   const proto = game.IDBObjectStore.prototype;
   const put = proto.put;
   proto.put = () => {

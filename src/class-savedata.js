@@ -288,7 +288,13 @@
       return count;
     }
 
-    async restoreBackupData(data) {
+    async getRestoreState() {
+      const { data, snapshot } = await this.#store.readRestoreState();
+      return { count: data === null ? '?' : this.getOfficialClearCount(data), snapshot };
+    }
+
+    // 復元成功は true、形式不正は false、確認後に記録が変わった場合は null。
+    async restoreBackupData(data, expectedSnapshot) {
       if (!isValidBackup(data)) return false;
       const restored = { ...data, version: 1 };
       if (restored.lang === undefined && this.data.lang !== undefined) {
@@ -296,7 +302,8 @@
       }
       // 保存に失敗したときは、プレイ中の記録も元のままにします。
       if (isBrowser) {
-        const next = await this.#store.replace(restored);
+        const next = await this.#store.replace(restored, expectedSnapshot);
+        if (next === null) return null;
         this.#setSnapshot(restored, next, this.#cacheKeys());
         this.#channel?.postMessage(null);
       } else {

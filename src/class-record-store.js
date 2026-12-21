@@ -14,6 +14,10 @@
     });
   }
 
+  function readAllRows(tx) {
+    return Promise.all(STORES.map((name) => read(tx.objectStore(name).getAll())));
+  }
+
   function sequenceKey(mode, num) {
     return `mode=${mode}&num=${num}`;
   }
@@ -318,23 +322,40 @@
       return state;
     }
 
-    async readAll() {
-      return this.#transaction('readonly', async (tx) => {
-        const [records, official] = await Promise.all(STORES.map((name) => read(tx.objectStore(name).getAll())));
-        const settings = records.shift();
-        this.#checkSettings(settings);
-        return this.#toData(records.concat(official), settings);
-      });
+    #decodeRows([records, official]) {
+      const settings = records.shift();
+      this.#checkSettings(settings);
+      return this.#toData(records.concat(official), settings);
     }
 
-    async replace(data) {
+    async readAll() {
+      return this.#decodeRows(await this.#transaction('readonly', readAllRows));
+    }
+
+    async readRestoreState() {
+      const rows = await this.#transaction('readonly', readAllRows);
+      // 旧版のタブからの更新も検出できるよう、復元時だけ保存内容全体を比較します。
+      const snapshot = JSON.stringify(rows);
+      try {
+        return { data: this.#decodeRows(rows), snapshot };
+      } catch (error) {
+        // 記録が壊れていても、バックアップからの復元は可能にします。
+        if (!(error instanceof SyntaxError)) throw error;
+        return { data: null, snapshot };
+      }
+    }
+
+    async replace(data, expectedSnapshot) {
       const generation = crypto.getRandomValues(new Uint32Array(4)).join('-');
       const settings = await this.#transaction('readwrite', async (tx) => {
+        // 比較と置き換えの間に別タブの書き込みが入らないよう、同じトランザクションで行います。
+        if (expectedSnapshot !== undefined && JSON.stringify(await readAllRows(tx)) !== expectedSnapshot) return null;
         for (const name of STORES) {
           tx.objectStore(name).clear();
         }
         return this.#putAll(tx, data, generation);
       });
+      if (settings === null) return null;
       this.#generation = generation;
       return settings.next;
     }

@@ -194,15 +194,23 @@
         return;
       }
 
-      const current = app.savedata.loadError ? '?' : app.savedata.getOfficialClearCount();
-      const message = ja
-        ? `現在の記録をすべて置き換えますか？\n公式面のクリア数：${current} → ${count}`
-        : `Replace all current records?\nOfficial levels cleared: ${current} → ${count}`;
-      const confirmed = await customAlert(message, { cancelable: true });
-      if (!confirmed || request !== fileRequest) return;
-      if (!(await app.savedata.restoreBackupData(backup.backupData))) {
-        customAlert(invalidFile);
-        return;
+      let warning = '';
+      while (true) {
+        const { count: current, snapshot } = await app.savedata.getRestoreState();
+        if (request !== fileRequest) return;
+        const message = ja
+          ? `現在の記録をすべて置き換えますか？\n公式面のクリア数：${current} → ${count}`
+          : `Replace all current records?\nOfficial levels cleared: ${current} → ${count}`;
+        const confirmed = await customAlert(warning + message, { cancelable: true });
+        if (!confirmed || request !== fileRequest) return;
+        const result = await app.savedata.restoreBackupData(backup.backupData, snapshot);
+        if (result === true) break;
+        if (request !== fileRequest) return;
+        if (result === false) {
+          customAlert(invalidFile);
+          return;
+        }
+        warning = ja ? '確認中に記録が更新されました。\n' : 'Records changed during confirmation.\n';
       }
     } catch (error) {
       if (request !== fileRequest) return;
@@ -214,6 +222,7 @@
     try {
       app.savedata.onchange();
     } catch {
+      if (request !== fileRequest) return;
       customAlert(ja ? '記録を復元しました。画面を再読み込みしてください。' : 'Records restored. Please reload the page.');
       return;
     }
