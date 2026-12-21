@@ -97,6 +97,23 @@ async function run() {
     return { unlocked, toggled, locked, closed, hidden };
   }
 
+  if (location.search === '?input') {
+    const dispatch = (key, args = {}) =>
+      doc.body.dispatchEvent(new game.KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true, ...args }));
+    dispatch('ArrowRight');
+    const first = app.common.level.getS();
+    press('?');
+    await wait(3 * interval);
+    const stopped = first !== initial && app.common.level.getS() === first;
+    app.dialog.help.close();
+    press('ArrowRight');
+    press('ArrowDown');
+    press('r');
+    await wait(3 * interval);
+    const restarted = app.common.level.getS() === initial;
+    return { stopped, restarted };
+  }
+
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
     await move(key);
   }

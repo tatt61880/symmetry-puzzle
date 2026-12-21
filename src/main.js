@@ -238,6 +238,10 @@
   }
 
   function releaseGameInput() {
+    if (temporaryShowCharsFlag) {
+      temporaryShowCharsFlag = false;
+      if (common.level) renderMainBoard(false);
+    }
     pendingMove = null;
     drawingPointerId = null;
     stopAutoStepRepeat();
@@ -1767,7 +1771,7 @@
     initElemsForLevelWidget();
     initElemsForLevelsDialog();
     initElemsForShapesDialog();
-    initNavigationButtons();
+    const stopNavigation = initNavigationButtons();
     initLogo();
 
     // キー入力用
@@ -1878,6 +1882,8 @@
     }
 
     function updatePlaybackForDialog() {
+      stopNavigation();
+      if (document.querySelector('dialog[open]')) releaseGameInput();
       if (!settings.autoMode) {
         scheduleReplayStep();
         return;
@@ -2413,6 +2419,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopRepeat();
     });
+    return stopRepeat;
   }
 
   function initLogo() {
