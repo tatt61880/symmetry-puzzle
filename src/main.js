@@ -1126,9 +1126,14 @@
     const { mirrorFlag, rotateNum } = settings;
     const leavingUrlReplay = urlReplay !== null && replayStr === null;
     urlReplay = replayStr;
+    elems.controller.replayWarning.hidden = true;
     if (replayStr !== null) {
-      if (/[^0-4]/.test(replayStr)) {
-        consoleWarn('URLの再生手順には0〜4だけを指定してください。');
+      const invalid = replayStr.search(/[^0-4]/);
+      if (invalid >= 0) {
+        warnReplay(
+          `手順の${invalid + 1}文字目が0〜4の数字ではないため、再生できません。`,
+          `Cannot start playback. Character ${invalid + 1} must be a digit from 0 to 4.`,
+        );
         urlReplay = '';
       } else {
         urlReplay = app.Level.transformReplay(replayStr, mirrorFlag, rotateNum);
@@ -3661,7 +3666,29 @@
     draw();
   }
 
+  function warnReplay(ja, en) {
+    const warning = elems.controller.replayWarning;
+    warning.dataset.ja = ja;
+    warning.dataset.en = en;
+    common.applyLang(warning, app.savedata.getLang());
+    warning.hidden = false;
+    consoleWarn(warning.textContent);
+  }
+
+  function warnReplayMove(step, ja, en) {
+    warnReplay(`再生手順の${step + 1}手目を実行できません。${ja}`, `Cannot play move ${step + 1}. ${en}`);
+  }
+
   function finishUrlReplay(step) {
+    if (step < urlReplay.length) {
+      if (common.level.isCompleted()) {
+        warnReplayMove(step, 'すでに完成しています。', 'The level is already complete.');
+      } else if (urlReplay[step] === '4' && !common.level.hasAxis()) {
+        warnReplayMove(step, 'この面には軸がありません。', 'This level has no axis.');
+      } else {
+        warnReplayMove(step, 'この手では動けません。', 'This move is blocked.');
+      }
+    }
     // 到達できた手数をシーク上限にします。完成演出の描画予約は残します。
     urlReplay = urlReplay.slice(0, step);
     // ドラッグの途中で末尾に触れても、手前に戻して離せば再生を続けます。

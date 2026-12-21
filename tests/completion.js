@@ -127,6 +127,18 @@ async function run() {
     return { enabled, disabled, tooltip };
   }
 
+  if (location.search === '?invalid' || location.search === '?blocked') {
+    const warning = app.elems.controller.replayWarning;
+    if (location.search === '?blocked') {
+      press(' ');
+      const deadline = performance.now() + 5000;
+      while (warning.hidden && performance.now() < deadline) await wait(30);
+    }
+    if (warning.hidden) throw new Error('再生手順の警告がありません');
+    const { seek } = app.elems.auto;
+    return { step: seek.valueAsNumber, max: Number(seek.max), ja: warning.dataset.ja, en: warning.dataset.en };
+  }
+
   if (location.search === '?records') {
     press('Home');
     const seqHidden = () => doc.getElementById('button-toggle-to-seq-div').classList.contains('hide');

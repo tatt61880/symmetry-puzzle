@@ -300,6 +300,7 @@
       nextLevel: 'next-level',
       readWarning: 'level-read-warning',
       saveWarning: 'completion-save-warning',
+      replayWarning: 'url-replay-warning',
       replay: 'button-replay',
       prevLevel: 'prev-level',
       shareLevel: 'share-level',

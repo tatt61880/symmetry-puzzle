@@ -35,7 +35,7 @@ async function runInChrome(t, scenario) {
         res.end('<!doctype html><body><script src="/tests/storage.js"></script>');
         return;
       }
-      const level = scenario === 'sequence' ? 'num=1' : 'id=1';
+      const level = { sequence: 'num=1', invalid: 'id=1&amp;r=11x1', blocked: 'id=1&amp;r=3' }[scenario] ?? 'id=1';
       res.end(
         `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;${level}"></iframe><script src="/tests/completion.js"></script>`,
       );
@@ -147,6 +147,20 @@ describe('UI', () => {
     test('無効なサウンドボタンにはホバー・押下の効果がなく、理由を表示すること', async (t) => {
       const result = await runInChrome(t, 'sound');
       assert.deepEqual(result, { enabled: true, disabled: true, tooltip: true });
+    });
+
+    test('共有手順に不正な文字があるときは再生せず、文字の位置を知らせること', async (t) => {
+      const result = await runInChrome(t, 'invalid');
+      assert.equal(result.step, 0);
+      assert.equal(result.max, 0);
+      assert.match(result.ja, /3文字目.*再生できません/);
+      assert.match(result.en, /Cannot start playback.*Character 3/);
+    });
+
+    test('共有手順で移動できなかったときは手数と理由を知らせること', async (t) => {
+      const result = await runInChrome(t, 'blocked');
+      assert.match(result.ja, /1手目.*動けません/);
+      assert.match(result.en, /move 1.*blocked/);
     });
 
     test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
