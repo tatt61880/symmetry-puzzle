@@ -164,6 +164,7 @@ text {
   pointer-events: none;
 }
 
+dialog.hide-selection .selection-frame,
 .hide,
 .hide-lang,
 .hide-mode {

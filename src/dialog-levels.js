@@ -64,6 +64,7 @@
   }
 
   function show() {
+    elems.levels.dialog.classList.toggle('hide-selection', app.common.isTouchDevice());
     updateLevelsDialog();
     app.sound.playUiOpen();
     elems.levels.dialog.showModal();
@@ -99,9 +100,6 @@
   }
 
   function levelSelectUpdate(selectCount) {
-    if (app.common.isTouchDevice()) {
-      return;
-    }
     const currentPage = readIndex('page');
     const page = selectCount / BigInt(LEVEL_SELECT_NUM_PER_PAGE);
     if (page !== currentPage) {
@@ -254,7 +252,7 @@
     }
 
     // 選択枠
-    if (!app.common.isTouchDevice()) {
+    {
       const maxCount = Number(elems.levels.dialog.dataset.maxCount);
       if (maxCount !== -1 && readIndex('selectCount') > maxCount) {
         elems.levels.dialog.dataset.selectCount = maxCount;

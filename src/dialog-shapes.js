@@ -55,6 +55,7 @@
   }
 
   function show() {
+    elems.shapes.dialog.classList.toggle('hide-selection', common.isTouchDevice());
     finishDiscovery();
     updateDialog();
     app.sound.playUiOpen();
@@ -93,9 +94,6 @@
   }
 
   function selectUpdate(selectCount) {
-    if (common.isTouchDevice()) {
-      return;
-    }
     common.hideElem(elems.shapes.undiscoveredNote);
     const currentPage = Number(elems.shapes.dialog.dataset.page);
     const page = Math.floor(selectCount / SELECT_NUM_PER_PAGE);
@@ -197,7 +195,7 @@
     }
 
     // 選択枠
-    if (!common.isTouchDevice() && iEnd > 0) {
+    if (iEnd > 0) {
       const selectCount = Math.max(firstIndex, Math.min(Number(elems.shapes.dialog.dataset.selectCount), iEnd - 1));
       elems.shapes.dialog.dataset.selectCount = selectCount;
       const g = common.createSelectionFrame(SELECT_WIDTH, SELECT_HEIGHT);

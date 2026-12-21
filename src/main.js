@@ -639,13 +639,13 @@
     if (dialog === elems.help.dialog) {
       app.dialog.help.handleKey(e.key);
     } else if (dialog === elems.levels.dialog) {
-      handleListDialogKey(e, app.dialog.levels);
+      handleListDialogKey(e, dialog, app.dialog.levels);
     } else if (dialog === elems.shapes.dialog) {
-      handleListDialogKey(e, app.dialog.shapes);
+      handleListDialogKey(e, dialog, app.dialog.shapes);
     }
   }
 
-  function handleListDialogKey(e, dialog) {
+  function handleListDialogKey(e, dialogElem, dialog) {
     switch (e.key) {
       case 'ArrowUp':
       case 'w':
@@ -677,11 +677,15 @@
         break;
       case 'Enter':
         dialog.selectEnter();
-        break;
+        return;
       case '#':
         dialog.close();
-        break;
+        return;
+      default:
+        return;
     }
+    // タッチ対応端末でも、キーで移動したら選択枠を表示します。
+    dialogElem.classList.remove('hide-selection');
   }
 
   function retryLevel() {
