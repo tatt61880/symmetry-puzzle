@@ -35,6 +35,7 @@
     rotateNum: 0,
   };
 
+  let seqModeUnlocked = false;
   let autoPaused = true;
   let urlReplay = null;
   let sourceLevelObj; // URL の鏡映・回転を適用する前の初期盤面。
@@ -1440,7 +1441,7 @@
 
   function refreshRecords() {
     if (common.checkMode === null) {
-      common.updateTitleSeqModeButton();
+      updateTitleSeqModeButton();
     } else if (!editMode) {
       refreshLevelRecords();
     }
@@ -1504,6 +1505,7 @@
     if (id !== null) {
       onloadId(id, true, queryParams.replayStr);
     } else if (num !== null) {
+      seqModeUnlocked = isSeqModeUnlocked();
       onloadId(num, false, queryParams.replayStr);
     } else {
       onloadObj(queryParams.levelObj, queryParams.replayStr);
@@ -1537,7 +1539,7 @@
     app.sound.playButton();
 
     // ある程度クリアするまで連番モードを隠します。
-    common.updateTitleSeqModeButton();
+    updateTitleSeqModeButton();
   }
 
   function onloadId(id_, idFlag = true, replayStr = null) {
@@ -2211,6 +2213,23 @@
     } else {
       onloadId(1);
     }
+  }
+
+  function isSeqModeUnlocked() {
+    return Object.values(app.Level.CHECK_MODE).every((checkMode) => {
+      const { levelsList } = common.getLevelLists(checkMode);
+      const level = new app.Level({ levelObj: levelsList[1], checkMode });
+      return app.savedata.getHighestScore(level) !== null;
+    });
+  }
+
+  function updateTitleSeqModeButton() {
+    const wasUnlocked = seqModeUnlocked;
+    seqModeUnlocked = isSeqModeUnlocked();
+    // num 指定で直接開いた場合は連番のまま。復元などで解放条件を失ったときだけ通常に戻します。
+    if (common.isSeqMode && wasUnlocked && !seqModeUnlocked) updateNormalSeqMode(false);
+    elems.title.buttonToggleToSeqDiv.classList.toggle('hide', !seqModeUnlocked || common.isSeqMode);
+    elems.records.seqMode.classList.toggle('hide', !seqModeUnlocked && !common.isSeqMode);
   }
 
   function updateNormalSeqMode(isSeqMode) {

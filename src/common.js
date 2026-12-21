@@ -50,7 +50,6 @@
     createCrownButton,
     replayIconAnimation,
     createSelectionFrame,
-    updateTitleSeqModeButton,
   };
 
   function applyLangAll(lang) {
@@ -230,31 +229,6 @@
     g.setAttribute('pointer-events', 'none');
     g.appendChild(rect);
     return g;
-  }
-
-  // タイトル画面の連番モード用のボタンを表示するか否かを判定して更新します。
-  function updateTitleSeqModeButton() {
-    if (common.isShownElem(app.elems.title.buttonNormalsTr)) {
-      common.showElem(app.elems.title.buttonToggleToSeqDiv);
-      common.showElem(app.elems.records.seqMode);
-      for (const [levelsList, checkMode] of [
-        [app.levelsLine, app.Level.CHECK_MODE.LINE],
-        [app.levelsPoint, app.Level.CHECK_MODE.POINT],
-        [app.levelsSpecial, app.Level.CHECK_MODE.SPECIAL],
-      ]) {
-        const levels = new app.Levels({ levelsList, levelsListEx: undefined });
-        const levelObj = levels.getLevelObj(1);
-        const level = new app.Level({
-          levelObj,
-          checkMode,
-        });
-        const highestScore = app.savedata.getHighestScore(level);
-        if (highestScore === null) {
-          common.hideElem(app.elems.title.buttonToggleToSeqDiv);
-          common.hideElem(app.elems.records.seqMode);
-        }
-      }
-    }
   }
 
   if (isBrowser) {

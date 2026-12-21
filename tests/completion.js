@@ -50,6 +50,39 @@ async function run() {
       press(key);
     }
   }
+  if (location.search === '?sequence') {
+    press('Home');
+    const seqTitle = () =>
+      app.common.isSeqMode &&
+      !app.elems.title.buttonSeqsTr.classList.contains('hide') &&
+      !app.elems.records.seqMode.classList.contains('hide');
+    const home = seqTitle();
+    app.savedata.onchange();
+    const refreshed = seqTitle();
+    press('+');
+    const normal = !app.common.isSeqMode && !app.elems.title.buttonNormalsTr.classList.contains('hide');
+    return { home, refreshed, normal };
+  }
+
+  if (location.search === '?records') {
+    press('Home');
+    const seqHidden = () => doc.getElementById('button-toggle-to-seq-div').classList.contains('hide');
+    const steps = {};
+    for (const checkMode of Object.values(app.Level.CHECK_MODE)) {
+      const first = app.common.getLevelLists(checkMode).levelsList[1];
+      steps[app.Level.getUrlQuery(first, checkMode)] = first.r;
+    }
+    await app.savedata.restoreBackupData({ steps, shapes: {} });
+    app.savedata.onchange();
+    const unlocked = !seqHidden();
+    press('+');
+    const toggled = app.common.isSeqMode;
+    await app.savedata.restoreBackupData({ steps: {}, shapes: {} });
+    app.savedata.onchange();
+    const locked = seqHidden() && !app.common.isSeqMode && app.elems.records.seqMode.classList.contains('hide');
+    return { unlocked, toggled, locked };
+  }
+
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
     await move(key);
   }

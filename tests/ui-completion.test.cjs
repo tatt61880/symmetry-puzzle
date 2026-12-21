@@ -35,8 +35,9 @@ async function runInChrome(t, scenario) {
         res.end('<!doctype html><body><script src="/tests/storage.js"></script>');
         return;
       }
+      const level = scenario === 'sequence' ? 'num=1' : 'id=1';
       res.end(
-        '<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;id=1"></iframe><script src="/tests/completion.js"></script>',
+        `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;${level}"></iframe><script src="/tests/completion.js"></script>`,
       );
       return;
     }
@@ -121,6 +122,16 @@ describe('UI', () => {
     test('クリア記録の保存に失敗しても通知が表示され、次のレベルへ進めること', async (t) => {
       const result = await runInChrome(t, 'save-failure');
       assert.deepEqual(result, { saveAttempts: 1, completed: true, score: null, levelId: 2, warningHidden: true });
+    });
+
+    test('復元後に連番モードの表示を更新すること', async (t) => {
+      const result = await runInChrome(t, 'records');
+      assert.deepEqual(result, { unlocked: true, toggled: true, locked: true });
+    });
+
+    test('未解放でも連番のURLからタイトルに戻ったら連番モードを維持すること', async (t) => {
+      const result = await runInChrome(t, 'sequence');
+      assert.deepEqual(result, { home: true, refreshed: true, normal: true });
     });
 
     test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
