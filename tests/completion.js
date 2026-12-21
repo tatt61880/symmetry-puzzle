@@ -175,6 +175,8 @@ async function run() {
       }
       await wait(30);
     }
+    press(' ');
+    if (!warning.getClientRects().length) throw new Error('Space で保存失敗の通知が消えました');
     const controls = doc.getElementById('controller-widget');
     const footer = doc.querySelector('footer');
     const controlsTop = controls.getBoundingClientRect().top;
@@ -225,6 +227,8 @@ async function run() {
 
   await wait(1500); // 紙吹雪が終わってから表示領域を縮めます。
   const before = { ...effects };
+  press(' ');
+  if (!doc.querySelector('#main-svg .animation-congratulations')) throw new Error('Space で完成表示が消えました');
   const board = doc.getElementById('main-svg');
   const initialHeight = board.height.baseVal.value;
   // 表示倍率の推定後も、横幅いっぱいの盤面が縦に収まらない高さまで縮めます。

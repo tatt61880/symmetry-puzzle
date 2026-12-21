@@ -541,7 +541,7 @@
         }
       } else if (!temporaryShowCharsFlag) {
         temporaryShowCharsFlag = true;
-        drawMainSvg();
+        renderMainBoard(false);
       }
     } else if (e.key === '@') {
       toggleEditLevel();
@@ -643,7 +643,7 @@
     if (releasedRedo && redoKeys.size === 0) redoEnd();
     if (temporaryShowCharsFlag && e.key === ' ') {
       temporaryShowCharsFlag = false;
-      drawMainSvg();
+      renderMainBoard(false);
     }
 
     if (releasedMove && !settings.autoMode) {
@@ -3361,7 +3361,8 @@
 
   function onButtonPause() {
     app.sound.playButton();
-    clearTimeout(redrawTimerId);
+    // 最終手の直後でも完成表示の予約は残します。
+    if (!completeFlag) clearTimeout(redrawTimerId);
     pauseAuto();
   }
 
