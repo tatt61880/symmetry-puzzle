@@ -149,7 +149,11 @@ async function run() {
     press('r');
     await wait(3 * interval);
     const restarted = app.common.level.getS() === initial;
-    return { ignored, stopped, restarted };
+    press('@');
+    const axis = app.common.level.getA();
+    dispatch('-', { ctrlKey: true });
+    const unchanged = app.common.level.getA() === axis;
+    return { ignored, stopped, restarted, unchanged };
   }
 
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {

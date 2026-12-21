@@ -407,7 +407,7 @@
       return;
     }
 
-    if (activeReplay !== null && e.key === ' ') {
+    if (activeReplay !== null && e.key === ' ' && !e.ctrlKey) {
       e.preventDefault();
       if (!e.repeat) toggleReplayPause();
       return;
@@ -506,6 +506,8 @@
           break;
         }
       }
+      // Ctrl＋V以外の組み合わせも、下の編集用ショートカットには渡しません。
+      return;
     } else if (e.shiftKey) {
       switch (e.key) {
         case 'ArrowLeft': {
