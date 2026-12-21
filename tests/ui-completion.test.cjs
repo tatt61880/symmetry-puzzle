@@ -124,9 +124,9 @@ describe('UI', () => {
       assert.deepEqual(result, { saveAttempts: 1, completed: true, score: null, levelId: 2, warningHidden: true });
     });
 
-    test('復元後に連番モードの表示を更新すること', async (t) => {
+    test('復元後に連番モードの表示を更新し、Escで閉じた後は読込中のファイルを無視すること', async (t) => {
       const result = await runInChrome(t, 'records');
-      assert.deepEqual(result, { unlocked: true, toggled: true, locked: true });
+      assert.deepEqual(result, { unlocked: true, toggled: true, locked: true, closed: true, hidden: true });
     });
 
     test('未解放でも連番のURLからタイトルに戻ったら連番モードを維持すること', async (t) => {

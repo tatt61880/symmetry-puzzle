@@ -116,8 +116,12 @@
   }
 
   function cancel(event) {
-    if (dismissAlert === null) return;
     event?.preventDefault();
+    if (dismissAlert === null) {
+      // Esc で閉じる場合も、復元用ファイルの読み取り結果を破棄します。
+      close();
+      return;
+    }
     app.sound.playButton();
     dismissAlert();
   }

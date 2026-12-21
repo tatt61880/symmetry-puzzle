@@ -80,7 +80,22 @@ async function run() {
     await app.savedata.restoreBackupData({ steps: {}, shapes: {} });
     app.savedata.onchange();
     const locked = seqHidden() && !app.common.isSeqMode && app.elems.records.seqMode.classList.contains('hide');
-    return { unlocked, toggled, locked };
+
+    // ファイルの読み込み完了より先に Esc で閉じ、開き直しても古い通知が出ないことを確認します。
+    const { records } = app.dialog;
+    records.show();
+    const input = doc.querySelector('input[type=file]');
+    let finish;
+    const stale = new Promise((resolve) => (finish = resolve));
+    Object.defineProperty(input, 'files', { value: [{ text: () => stale }] });
+    input.dispatchEvent(new game.Event('change'));
+    app.elems.records.dialog.dispatchEvent(new game.Event('cancel', { cancelable: true }));
+    const closed = !app.elems.records.dialog.open;
+    records.show();
+    finish('invalid');
+    await wait(50);
+    const hidden = !app.elems.records.alert.backdrop.getClientRects().length;
+    return { unlocked, toggled, locked, closed, hidden };
   }
 
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
