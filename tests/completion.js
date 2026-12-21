@@ -47,7 +47,6 @@ async function run() {
         throw new Error(`移動できませんでした: ${key}`);
       }
       await wait(30);
-      press(key);
     }
   }
   if (location.search === '?sequence') {

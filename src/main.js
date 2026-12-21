@@ -22,6 +22,7 @@
 
   let moveIntervalCount = MOVE_INTERVAL_COUNT;
   let input;
+  let pendingMove = null;
   const moveKeys = new Map();
   const undoKeys = new Set();
   const redoKeys = new Map(); // キーコードごとに、Shift が必要かを記録します。
@@ -137,6 +138,7 @@
 
     const symmetryFlagPrev = symmetryFlag;
     completeFlag = common.level.isCompleted(); // 連結した対称図形であるとき
+    if (completeFlag) pendingMove = null;
     symmetryFlag = common.level.isSymmetry(app.states.isTarget); // 連結しているか否かに関わらず対称図形であるとき
     const redrawFlag =
       completeFlag || // 完成したとき。
@@ -165,18 +167,24 @@
     startMoveInput(dir);
   }
 
-  function startMoveInput(dir) {
+  function startMoveInput(dir, source) {
     const previousDir = input.inputDir;
     input.update(dir);
 
     if (common.level === null || settings.autoMode) return;
     if (dir !== previousDir) countHintWallPress(dir);
-    if (previousDir !== app.Input.DIRS.NEUTRAL || moveIntervalCount < MOVE_INTERVAL_COUNT) return;
+    if (previousDir !== app.Input.DIRS.NEUTRAL || undoFlag || redoFlag || (!editMode && completeFlag)) return;
+    // 一度離して押し直したときだけ、移動間隔内の次の1手を覚えておきます。
+    if (moveIntervalCount < MOVE_INTERVAL_COUNT) {
+      pendingMove ??= { dir, source };
+      return;
+    }
     inputFunc(true);
   }
 
   function undoStart() {
     if (undoFlag || activeReplay !== null) return;
+    pendingMove = null;
     undoFlag = true;
     cancelAutoNextLevel();
     clearTimeout(redrawTimerId);
@@ -199,6 +207,7 @@
 
   function redoStart() {
     if (redoFlag || activeReplay !== null) return;
+    pendingMove = null;
     redoFlag = true;
     common.activeElem(elems.controller.redo);
     common.activeElem(elems.edit.redo);
@@ -229,6 +238,7 @@
   }
 
   function releaseGameInput() {
+    pendingMove = null;
     drawingPointerId = null;
     stopAutoStepRepeat();
     heldKeyDialogs.clear();
@@ -690,6 +700,7 @@
 
   function retryLevel() {
     if (editMode) return;
+    pendingMove = null;
     cancelAutoSearch();
     if (!elems.controller.readWarning.hidden) loadLevelRecords();
 
@@ -2473,29 +2484,32 @@
   }
 
   function inputFunc(immediate = false) {
-    if (input.inputDir === app.Input.DIRS.NEUTRAL) return;
+    const dir = pendingMove?.dir ?? input.inputDir;
+    pendingMove = null;
+    if (dir === app.Input.DIRS.NEUTRAL) return;
     if (undoFlag) return;
     if (redoFlag) return;
     if (!editMode && completeFlag) return;
 
     if (settings.autoMode) {
-      input.update(input.inputDir);
+      input.update(dir);
     }
     // 即時入力後の最初のタイマーでは 0 に進め、長押しの次の一手が従来より早まるのを防ぎます。
     moveIntervalCount = immediate ? -1 : 0;
 
-    const movedFlag = tryMoving(input.inputDir);
+    const movedFlag = tryMoving(dir);
     if (movedFlag) {
       drawMainSvg();
       completeCheck();
     } else {
+      if (input.inputDir !== dir) common.level.releaseBumpFaces();
       drawMainSvg(); // 目の向きをリセットするために、描画し直します。
       app.sound.playBump();
       if (reducedMotion.matches) return;
 
-      if (input.inputDir !== app.Input.DIRS.AXIS) {
-        const dx = dxs[input.inputDir];
-        const dy = dys[input.inputDir];
+      if (dir !== app.Input.DIRS.AXIS) {
+        const dx = dxs[dir];
+        const dy = dys[dir];
 
         const pixel = 4;
         document.documentElement.style.setProperty('--animation-illegal-move', `translate(${dx * pixel}px, ${dy * pixel}px)`);
