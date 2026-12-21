@@ -63,6 +63,42 @@ async function run() {
     return { home, refreshed, normal };
   }
 
+  if (location.search === '?pointer') {
+    const { buttons, undo, redo } = app.elems.controller;
+    // 合成イベントのポインターはブラウザーに登録されないため、キャプチャだけを省きます。
+    game.Element.prototype.setPointerCapture = () => {};
+    function pointer(elem, type, pointerId, button = 0) {
+      elem.dispatchEvent(
+        new game.PointerEvent(type, {
+          bubbles: true,
+          pointerType: button ? 'mouse' : 'touch',
+          pointerId,
+          isPrimary: pointerId === 1,
+          button,
+        }),
+      );
+    }
+    function tap(elem, id, button) {
+      pointer(elem, 'pointerdown', id, button);
+      pointer(elem, 'pointerup', id, button);
+    }
+    tap(buttons.right, 1, 2);
+    const ignored = app.common.level.getS() === initial;
+    pointer(doc.body, 'pointerdown', 1);
+    pointer(buttons.right, 'pointerdown', 2);
+    const first = app.common.level.getS();
+    tap(undo, 3);
+    const held = app.common.level.getS() === first;
+    pointer(buttons.right, 'pointerup', 2);
+    tap(undo, 4);
+    const undone = app.common.level.getS() === initial;
+    tap(redo, 5);
+    const redone = app.common.level.getS() === first;
+    tap(app.elems.level.next, 6);
+    pointer(doc.body, 'pointerup', 1);
+    return { ignored, moved: first !== initial, held, undone, redone, next: app.common.levelId };
+  }
+
   if (location.search === '?records') {
     press('Home');
     const seqHidden = () => doc.getElementById('button-toggle-to-seq-div').classList.contains('hide');

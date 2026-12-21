@@ -24,19 +24,42 @@
       this.#buttons = buttons;
       this.#onDirectionRelease = onDirectionRelease;
       this.#enable = true;
-      this.#init();
 
       this.inputDir = Input.DIRS.NEUTRAL;
 
       return this;
     }
 
-    #init() {
-      const release = () => {
-        if (this.#enable) this.update(Input.DIRS.NEUTRAL);
-      };
-      document.addEventListener('pointerup', release);
-      document.addEventListener('pointercancel', release);
+    // ボタンの外に出ても、押し始めた指を離すか操作がキャンセルされるまで長押しを続けます。
+    static trackPress(e, onRelease) {
+      const { currentTarget: button, pointerId } = e;
+      const controller = new AbortController();
+      const { signal } = controller;
+      button.setPointerCapture(pointerId);
+      button.addEventListener(
+        'lostpointercapture',
+        (event) => {
+          if (event.target === button && event.pointerId === pointerId) stop(true);
+        },
+        { signal },
+      );
+      for (const type of ['pointerup', 'pointercancel']) {
+        document.addEventListener(
+          type,
+          (event) => {
+            if (event.pointerId === pointerId) stop(type === 'pointercancel');
+          },
+          { capture: true, signal },
+        );
+      }
+      return stop;
+
+      function stop(canceled = true) {
+        if (signal.aborted) return;
+        controller.abort();
+        if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId);
+        onRelease(canceled);
+      }
     }
 
     isEnable() {

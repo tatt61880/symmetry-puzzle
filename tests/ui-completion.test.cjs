@@ -139,6 +139,11 @@ describe('UI', () => {
       assert.deepEqual(result, { home: true, refreshed: true, normal: true });
     });
 
+    test('別の指が画面に触れていても移動、取り消し、やり直し、レベル移動ができること', async (t) => {
+      const result = await runInChrome(t, 'pointer');
+      assert.deepEqual(result, { ignored: true, moved: true, held: true, undone: true, redone: true, next: 2 });
+    });
+
     test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
       const result = await runInChrome(t, 'storage');
       assert.deepEqual(result, { passed: true });

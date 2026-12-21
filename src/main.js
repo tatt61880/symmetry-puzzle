@@ -23,6 +23,7 @@
   let moveIntervalCount = MOVE_INTERVAL_COUNT;
   let input;
   let pendingMove = null;
+  let stopControlPress = null;
   const moveKeys = new Map();
   const undoKeys = new Set();
   const redoKeys = new Map(); // キーコードごとに、Shift が必要かを記録します。
@@ -162,9 +163,14 @@
   }
 
   function moveButtonStart(dir, e) {
-    if (!input.isEnable()) return;
+    if (!input.isEnable() || e.button !== 0 || stopControlPress) return;
     e.preventDefault();
-    startMoveInput(dir);
+    stopControlPress = app.Input.trackPress(e, (canceled) => {
+      stopControlPress = null;
+      if (canceled && pendingMove?.source === e) pendingMove = null;
+      input.update([...moveKeys.values()].at(-1) ?? app.Input.DIRS.NEUTRAL);
+    });
+    startMoveInput(dir, e);
   }
 
   function startMoveInput(dir, source) {
@@ -225,10 +231,16 @@
   }
 
   function historyButtonDown(delta, e) {
+    if (e.button !== 0 || stopControlPress) return;
     e.preventDefault();
-    if (settings.autoMode && !editMode) {
-      if (!e.isPrimary || e.button !== 0) return;
-      e.currentTarget.setPointerCapture(e.pointerId);
+    const auto = settings.autoMode && !editMode;
+    stopControlPress = app.Input.trackPress(e, () => {
+      stopControlPress = null;
+      if (auto) stopAutoStepRepeat();
+      else if (delta < 0) undoEnd();
+      else redoEnd();
+    });
+    if (auto) {
       startAutoStepRepeat(delta, e);
     } else if (delta < 0) {
       undoStart();
@@ -238,6 +250,7 @@
   }
 
   function releaseGameInput() {
+    stopControlPress?.();
     if (temporaryShowCharsFlag) {
       temporaryShowCharsFlag = false;
       if (common.level) renderMainBoard(false);
@@ -1868,11 +1881,6 @@
       elems.menu.close.addEventListener('click', app.dialog.menu.close);
       elems.menu.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
 
-      for (const type of ['pointerup', 'pointercancel']) {
-        document.addEventListener(type, undoEnd, true);
-        document.addEventListener(type, redoEnd, true);
-      }
-
       input = new app.Input(elems.controller.buttons, () => common.level?.releaseBumpFaces());
     }
 
@@ -1912,9 +1920,6 @@
   // Autoモード用
   function initElemsForAuto() {
     document.addEventListener('pointerdown', stopAutoStepRepeat, true);
-    document.addEventListener('lostpointercapture', (e) => {
-      if (e.pointerId === autoStepRepeat?.pointerId) stopAutoStepRepeat();
-    });
     document.addEventListener('focusin', stopAutoStepRepeat);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) releaseGameInput();
@@ -2380,18 +2385,8 @@
   }
 
   function initNavigationButtons() {
-    let pointerId = null;
-    let intervalId = null;
-
-    function stopRepeat() {
-      clearInterval(intervalId);
-      intervalId = null;
-      pointerId = null;
-    }
-
-    function endPress(e) {
-      if (e.pointerId === pointerId) stopRepeat();
-    }
+    let stop = null;
+    const stopRepeat = () => stop?.();
 
     for (const [button, navigate] of [
       [elems.level.prev, gotoPrevLevel],
@@ -2402,19 +2397,16 @@
       [elems.shapes.next, app.dialog.shapes.nextPage],
     ]) {
       button.addEventListener('pointerdown', (e) => {
-        if (e.button === 2 || pointerId !== null) return;
-        button.setPointerCapture(e.pointerId);
-        pointerId = e.pointerId;
+        if (e.button !== 0 || stop) return;
+        stop = app.Input.trackPress(e, () => {
+          clearInterval(intervalId);
+          stop = null;
+        });
+        const intervalId = setInterval(navigate, MOVE_INTERVAL_MSEC * 1.5);
         navigate();
-        intervalId = setInterval(navigate, MOVE_INTERVAL_MSEC * 1.5);
-      });
-      button.addEventListener('lostpointercapture', (e) => {
-        if (e.target === button) endPress(e);
       });
     }
 
-    document.addEventListener('pointerup', endPress, true);
-    document.addEventListener('pointercancel', endPress, true);
     window.addEventListener('blur', stopRepeat);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopRepeat();
