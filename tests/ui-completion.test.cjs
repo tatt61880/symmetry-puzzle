@@ -16,7 +16,7 @@ const chrome =
   }[process.platform] ||
   'google-chrome';
 
-async function runInChrome(t, scenario) {
+async function runInChrome(t, scenario, replay) {
   const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
     const { pathname } = new URL(req.url, 'http://localhost');
@@ -35,7 +35,8 @@ async function runInChrome(t, scenario) {
         res.end('<!doctype html><body><script src="/tests/storage.js"></script>');
         return;
       }
-      const level = { sequence: 'num=1', invalid: 'id=1&amp;r=11x1', blocked: 'id=1&amp;r=3' }[scenario] ?? 'id=1';
+      let level = scenario === 'sequence' ? 'num=1' : 'id=1';
+      if (replay !== undefined) level += `&amp;r=${encodeURIComponent(replay)}`;
       res.end(
         `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;${level}"></iframe><script src="/tests/completion.js"></script>`,
       );
@@ -150,17 +151,27 @@ describe('UI', () => {
     });
 
     test('共有手順に不正な文字があるときは再生せず、文字の位置を知らせること', async (t) => {
-      const result = await runInChrome(t, 'invalid');
+      const result = await runInChrome(t, 'invalid', '11x1');
       assert.equal(result.step, 0);
       assert.equal(result.max, 0);
       assert.match(result.ja, /3文字目.*再生できません/);
       assert.match(result.en, /Cannot start playback.*Character 3/);
     });
 
-    test('共有手順で移動できなかったときは手数と理由を知らせること', async (t) => {
-      const result = await runInChrome(t, 'blocked');
+    test('共有手順の1手目で移動できないときは再生位置とシーク上限が0になり、手数と理由を知らせること', async (t) => {
+      const result = await runInChrome(t, 'blocked', '3');
+      assert.equal(result.step, 0);
+      assert.equal(result.max, 0);
       assert.match(result.ja, /1手目.*動けません/);
       assert.match(result.en, /move 1.*blocked/);
+    });
+
+    test('共有手順の3手目で移動できないときは2手目まで再生し、手数と理由を知らせること', async (t) => {
+      const result = await runInChrome(t, 'blocked', '1111');
+      assert.equal(result.step, 2);
+      assert.equal(result.max, 2);
+      assert.match(result.ja, /3手目.*動けません/);
+      assert.match(result.en, /move 3.*blocked/);
     });
 
     test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
