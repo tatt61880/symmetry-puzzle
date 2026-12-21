@@ -5,6 +5,23 @@
   width: var(--game-width);
   background-color: #f1f8ff;
 
+  /* 長押し中に指がずれても画面を移動せず、ピンチ操作は許可します。
+     SVG の g 要素が inline のままだと touch-action が効かないため、block にします。 */
+  & #controller-buttons-base > .button,
+  & #button-undo,
+  & #button-redo,
+  & #button-undo-edit,
+  & #button-redo-edit,
+  & #button-level-prev,
+  & #button-level-next,
+  & #button-levels-prev,
+  & #button-levels-next,
+  & #button-shapes-prev,
+  & #button-shapes-next {
+    display: block;
+    touch-action: pinch-zoom;
+  }
+
   & #level-widget {
     box-sizing: border-box;
     background-color: #ddeeff;

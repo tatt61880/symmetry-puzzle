@@ -99,6 +99,20 @@ async function run() {
     return { ignored, moved: first !== initial, held, undone, redone, next: app.common.levelId };
   }
 
+  if (location.search === '?repeat') {
+    const { controller, edit, level, levels, shapes } = app.elems;
+    const { up, right, down, left, axis } = controller.buttons;
+    const buttons = [up, right, down, left, axis];
+    for (const group of [controller, edit]) buttons.push(group.undo, group.redo);
+    for (const group of [level, levels, shapes]) buttons.push(group.prev, group.next);
+    return buttons
+      .filter((button) => {
+        const style = game.getComputedStyle(button);
+        return style.display !== 'block' || style.touchAction !== 'pinch-zoom';
+      })
+      .map((button) => button.id);
+  }
+
   if (location.search === '?zoom') {
     const { svg } = app.elems.main;
     const { dialogDiv } = app.elems.help;

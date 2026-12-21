@@ -146,6 +146,11 @@ describe('UI', () => {
       assert.deepEqual(result, { ignored: true, moved: true, held: true, undone: true, redone: true, next: 2 });
     });
 
+    test('長押しで繰り返し操作できるボタンは1本指の画面移動を防ぎ、ピンチ操作を許可する設定になっていること', async (t) => {
+      const invalidButtons = await runInChrome(t, 'repeat');
+      assert.deepEqual(invalidButtons, []);
+    });
+
     test('ヘルプを閉じた後も拡大・縮小でき、ピンチや拡大中の画面移動でマスを変更しないこと', async (t) => {
       const result = await runInChrome(t, 'zoom');
       assert.deepEqual(result, {
