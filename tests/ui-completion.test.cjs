@@ -129,9 +129,9 @@ describe('UI', () => {
       assert.deepEqual(result, { unlocked: true, toggled: true, locked: true, closed: true, hidden: true });
     });
 
-    test('ダイアログ、リトライによる入力の制御', async (t) => {
+    test('Metaキー、ダイアログ、リトライによる入力の制御', async (t) => {
       const result = await runInChrome(t, 'input');
-      assert.deepEqual(result, { stopped: true, restarted: true });
+      assert.deepEqual(result, { ignored: true, stopped: true, restarted: true });
     });
 
     test('未解放でも連番のURLからタイトルに戻ったら連番モードを維持すること', async (t) => {

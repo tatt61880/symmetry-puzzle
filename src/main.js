@@ -332,7 +332,7 @@
   }
 
   function handleTabKey(e, dialog) {
-    if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+    if (e.ctrlKey || e.altKey || e.defaultPrevented) return;
 
     const active = document.activeElement;
     let scope = dialog ?? elems.contents;
@@ -358,6 +358,7 @@
   }
 
   async function keydown(e) {
+    if (e.metaKey) return;
     if (!e.repeat) stopAutoStepRepeat();
     const openDialogs = document.querySelectorAll('dialog[open]');
     // ダイアログが重なっている間は、フォーカスのあるダイアログだけを操作します。
@@ -414,7 +415,7 @@
     if (e.target === elems.replay.seek && (e.key === 'Enter' || e.key === ' ')) return;
 
     // ダイアログを閉じるEscを優先し、通常時は停止ボタンと同じ処理で抜けます。
-    if (e.key === 'Escape' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.defaultPrevented && settings.autoMode) {
+    if (e.key === 'Escape' && !e.repeat && !e.ctrlKey && !e.defaultPrevented && settings.autoMode) {
       e.preventDefault();
       onButtonStop();
       return;
@@ -463,7 +464,7 @@
     }
 
     if (autoStepKey) {
-      if (!e.ctrlKey && !e.metaKey && !e.defaultPrevented && !e.repeat) {
+      if (!e.ctrlKey && !e.defaultPrevented && !e.repeat) {
         e.preventDefault();
         startAutoStepRepeat(key === 'z' && !e.shiftKey ? -1 : 1, e);
       }

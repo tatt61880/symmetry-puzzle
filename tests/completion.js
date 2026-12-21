@@ -136,6 +136,8 @@ async function run() {
   if (location.search === '?input') {
     const dispatch = (key, args = {}) =>
       doc.body.dispatchEvent(new game.KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true, ...args }));
+    dispatch('d', { metaKey: true });
+    const ignored = app.common.level.getS() === initial;
     dispatch('ArrowRight');
     const first = app.common.level.getS();
     press('?');
@@ -147,7 +149,7 @@ async function run() {
     press('r');
     await wait(3 * interval);
     const restarted = app.common.level.getS() === initial;
-    return { stopped, restarted };
+    return { ignored, stopped, restarted };
   }
 
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight']) {
