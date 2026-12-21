@@ -514,14 +514,15 @@
     ) {
       gotoLevelAfterCompletion();
     } else if (e.key === ' ') {
+      e.preventDefault();
       if (settings.autoMode) {
+        if (e.repeat) return;
         if (autoPaused) {
           onButtonStart();
         } else {
           onButtonPause();
         }
       } else if (!temporaryShowCharsFlag) {
-        e.preventDefault();
         temporaryShowCharsFlag = true;
         drawMainSvg();
       }
