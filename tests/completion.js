@@ -99,6 +99,55 @@ async function run() {
     return { ignored, moved: first !== initial, held, undone, redone, next: app.common.levelId };
   }
 
+  if (location.search === '?zoom') {
+    const { svg } = app.elems.main;
+    const { dialogDiv } = app.elems.help;
+    function touch(target, type, count) {
+      const touches = Array.from({ length: count }, (_, identifier) => new game.Touch({ identifier, target }));
+      return target.dispatchEvent(new game.TouchEvent(type, { touches, bubbles: true, cancelable: true }));
+    }
+    const normal = !touch(svg, 'touchmove', 1) && touch(svg, 'touchmove', 2);
+    app.dialog.help.show();
+    const help = touch(dialogDiv, 'touchmove', 1) && touch(dialogDiv, 'touchmove', 2);
+    const dialogs = [...doc.querySelectorAll('dialog')].every((dialog) =>
+      [null, '::backdrop'].every((pseudo) => game.getComputedStyle(dialog, pseudo).touchAction === 'manipulation'),
+    );
+    // 端末によっては拡大後も倍率が1未満なので、表示幅だけを変えて確認します。
+    Object.defineProperty(game.visualViewport, 'width', { value: doc.documentElement.clientWidth / 2, configurable: true });
+    app.dialog.help.close();
+    const pan = touch(svg, 'touchmove', 1) && touch(svg, 'touchmove', 2);
+
+    app.elems.level.edit.dispatchEvent(new game.MouseEvent('click'));
+    doc.getElementById('edit_1').dispatchEvent(new game.MouseEvent('click'));
+    const rect = svg.getBoundingClientRect();
+    function point(type, dx = 0) {
+      const clientX = rect.left + rect.width / 2 + dx;
+      const clientY = rect.top + rect.height / 2;
+      svg.dispatchEvent(new game.PointerEvent(type, { pointerType: 'touch', pointerId: 1, buttons: 1, clientX, clientY, bubbles: true }));
+    }
+    point('pointerdown');
+    point('pointermove', 60);
+    point('pointerup', 60);
+    point('pointerdown');
+    point('pointercancel');
+    const unpainted = app.common.level.getS() === initial;
+    point('pointerdown');
+    point('pointerup');
+    const painted = app.common.level.getS();
+    const tap = painted !== initial;
+    delete game.visualViewport.width;
+    const restored = !touch(svg, 'touchmove', 1);
+    point('pointerdown');
+    touch(doc.body, 'touchstart', 2);
+    point('pointerup');
+    const pinch = app.common.level.getS() === painted;
+    point('pointerdown');
+    point('pointermove', 100);
+    point('pointerup', 100);
+    const drag = app.common.level.getS() !== painted;
+    return { normal, help, dialogs, pan, unpainted, tap, restored, pinch, drag };
+  }
+
   if (location.search === '?sound') {
     app.dialog.help.show();
     const button = doc.querySelector('dialog[open] .sound-toggle');

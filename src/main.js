@@ -57,7 +57,7 @@
   let editMode = false;
   let temporaryShowCharsFlag = false;
   let secretSequence = '';
-  let drawingPointerId = null;
+  let drawingPointer = null;
   let previousCell = null;
   let isRemoving = false;
   let touchStart = false;
@@ -256,7 +256,7 @@
       if (common.level) renderMainBoard(false);
     }
     pendingMove = null;
-    drawingPointerId = null;
+    drawingPointer = null;
     stopAutoStepRepeat();
     heldKeyDialogs.clear();
     moveKeys.clear();
@@ -1220,7 +1220,7 @@
   }
 
   function updateEditMode(isEditMode, resetFlag = true) {
-    drawingPointerId = null;
+    drawingPointer = null;
     editMode = isEditMode;
     updatePlaybackWakeLock();
     elems.level.edit.classList.toggle('editing', editMode);
@@ -1734,6 +1734,12 @@
     });
   }
 
+  function isViewportZoomed() {
+    // 幅500pxを端末に収めた初期倍率は1とは限らないため、表示幅を比較します。
+    const width = window.visualViewport?.width;
+    return width > 0 && width < document.documentElement.clientWidth - 1;
+  }
+
   function initElems() {
     {
       const playbackInputs = [elems.auto.seek, elems.auto.speed, elems.replay.seek, elems.replay.speed];
@@ -1756,19 +1762,16 @@
         elem.addEventListener(
           pointermoveEventName,
           (e) => {
+            // ピンチ操作と拡大中の画面移動は、ダイアログを閉じた後もブラウザーに任せます。
+            if (e.touches && (e.touches.length > 1 || isViewportZoomed())) return;
             if (playbackInputs.includes(e.target)) return;
-            // スクロールを許可する場合も、ダイアログを閉じた後に縮小できなくなるピンチ操作は防ぐ。
-            if (e.touches?.length > 1 && e.target.closest('dialog')) {
-              if (e.cancelable) e.preventDefault();
-              return;
-            }
             if (elems.help.dialogDiv.contains(e.target) || elems.edit.normalizeDialog.open || common.isShownElem(elems.console.widget)) {
               return;
             }
-            // スワイプ操作を無効化する。
-            e.preventDefault();
+            // 通常倍率では盤面操作で画面がずれないようにします。
+            if (e.cancelable) e.preventDefault();
           },
-          { passive: false }, // Safari on iOS で passive のデフォルトが true になっていないために body を拡大縮小できてしまう問題に対する対策。
+          { passive: false },
         );
       });
     }
@@ -1829,8 +1832,15 @@
       elems.main.svg.addEventListener('pointerdown', pointerDown);
       elems.main.svg.addEventListener('pointermove', pointerMove);
       elems.main.svg.addEventListener('pointerleave', (e) => {
-        if (e.pointerId === drawingPointerId) previousCell = null;
+        if (e.pointerId === drawingPointer?.pointerId) previousCell = null;
       });
+      document.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 1) drawingPointer = null;
+        },
+        { capture: true, passive: true },
+      );
       document.addEventListener('pointerup', endEditDrag, true);
       document.addEventListener('pointercancel', endEditDrag, true);
       elems.main.svg.oncontextmenu = () => !editMode;
@@ -2938,29 +2948,40 @@
 
   function pointerDown(e) {
     if (editMode) {
-      if (drawingPointerId !== null && drawingPointerId !== e.pointerId) return;
-      drawingPointerId = e.pointerId;
+      if (drawingPointer !== null && drawingPointer.pointerId !== e.pointerId) return;
+      drawingPointer = e;
       previousCell = null;
       touchStart = e.pointerType === 'touch';
       isRemoving = !touchStart && e.button !== 0;
+      // ピンチの最初の指でマスを変更しないよう、タップかドラッグが確定するまで待ちます。
+      if (touchStart) return;
     }
     editSvg(e, true);
   }
 
   function pointerMove(e) {
-    if (e.pointerId !== drawingPointerId) return;
+    if (e.pointerId !== drawingPointer?.pointerId) return;
     if (e.buttons === 0) {
       // ウィンドウの外でボタンを離すと、pointerup が届かない場合があります。
-      drawingPointerId = null;
+      drawingPointer = null;
       return;
+    }
+    if (touchStart) {
+      // 指のわずかなぶれは無視し、拡大中のドラッグは画面移動に使います。
+      if (Math.hypot(e.clientX - drawingPointer.clientX, e.clientY - drawingPointer.clientY) < 5) return;
+      if (isViewportZoomed()) {
+        drawingPointer = null;
+        return;
+      }
+      editSvg(drawingPointer, true);
     }
     editSvg(e, false);
   }
 
   function endEditDrag(e) {
-    if (e.pointerId === drawingPointerId) {
-      drawingPointerId = null;
-    }
+    if (e.pointerId !== drawingPointer?.pointerId) return;
+    if (e.type === 'pointerup' && touchStart) editSvg(drawingPointer, true);
+    drawingPointer = null;
   }
 
   function editSvg(e, isPointerDown) {

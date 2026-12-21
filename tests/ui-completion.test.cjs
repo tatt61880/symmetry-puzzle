@@ -64,6 +64,7 @@ async function runInChrome(t, scenario, replay) {
     chrome,
     [
       '--headless',
+      ...(scenario === 'zoom' ? ['--touch-events=enabled'] : []),
       '--no-first-run',
       '--disable-background-networking',
       '--proxy-server=http://127.0.0.1:9',
@@ -143,6 +144,21 @@ describe('UI', () => {
     test('別の指が画面に触れていても移動、取り消し、やり直し、レベル移動ができること', async (t) => {
       const result = await runInChrome(t, 'pointer');
       assert.deepEqual(result, { ignored: true, moved: true, held: true, undone: true, redone: true, next: 2 });
+    });
+
+    test('ヘルプを閉じた後も拡大・縮小でき、ピンチや拡大中の画面移動でマスを変更しないこと', async (t) => {
+      const result = await runInChrome(t, 'zoom');
+      assert.deepEqual(result, {
+        normal: true,
+        help: true,
+        dialogs: true,
+        pan: true,
+        unpainted: true,
+        tap: true,
+        restored: true,
+        pinch: true,
+        drag: true,
+      });
     });
 
     test('無効なサウンドボタンにはホバー・押下の効果がなく、理由を表示すること', async (t) => {
