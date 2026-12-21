@@ -1058,7 +1058,22 @@
 
     let hooksInstalled = false;
     let unlockHookInstalled = false;
+    let available = typeof (global.AudioContext || global.webkitAudioContext) === 'function';
+
     function ensureContext() {
+      if (!available) return;
+      try {
+        initContext();
+      } catch {
+        // 初期化に失敗した場合だけ無効にします。操作待ちの suspended は復帰を試みます。
+        available = false;
+        enabled = false;
+        teardownContext();
+        sound.onUnavailable?.();
+      }
+    }
+
+    function initContext() {
       // iOSで稀に closed になる／壊れるケースに備える
       if (audioCtx && audioCtx.state === 'closed') {
         teardownContext();
@@ -1192,6 +1207,7 @@
       if (fromGesture) {
         teardownContext();
         ensureContext();
+        if (!audioCtx) return;
 
         playSilentTick();
         const ok2 = await resumeWithTimeout(250);
@@ -1294,8 +1310,10 @@
 
     // public
     async function enable(fromGesture = true) {
+      if (!available) return;
       enabled = true;
       ensureContext();
+      if (!audioCtx) return;
       if (master) {
         master.gain.value = effectiveMasterGainValue();
       }
@@ -1434,6 +1452,7 @@
       enable,
       disable,
       isEnabled,
+      isAvailable: () => available,
       setVolume,
       resumeIfNeeded,
       playStep,

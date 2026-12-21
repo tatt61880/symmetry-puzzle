@@ -144,6 +144,11 @@ describe('UI', () => {
       assert.deepEqual(result, { ignored: true, moved: true, held: true, undone: true, redone: true, next: 2 });
     });
 
+    test('無効なサウンドボタンにはホバー・押下の効果がなく、理由を表示すること', async (t) => {
+      const result = await runInChrome(t, 'sound');
+      assert.deepEqual(result, { enabled: true, disabled: true, tooltip: true });
+    });
+
     test('旧記録の移行、複数タブでの保存、復元失敗時の保護', async (t) => {
       const result = await runInChrome(t, 'storage');
       assert.deepEqual(result, { passed: true });

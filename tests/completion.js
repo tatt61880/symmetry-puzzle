@@ -99,6 +99,34 @@ async function run() {
     return { ignored, moved: first !== initial, held, undone, redone, next: app.common.levelId };
   }
 
+  if (location.search === '?sound') {
+    app.dialog.help.show();
+    const button = doc.querySelector('dialog[open] .sound-toggle');
+    // ヘッドレスでも同じセレクターでホバー・押下時の描画を調べます。
+    const sheet = [...doc.styleSheets].find((sheet) => sheet.href?.endsWith('/buttons.css'));
+    for (const rule of sheet.cssRules) {
+      if (rule.media?.mediaText === '(hover: hover)') rule.media.mediaText = 'all';
+      for (const style of rule.media ? rule.cssRules : [rule]) {
+        if (style.selectorText?.includes('.sound-toggle')) {
+          style.selectorText = style.selectorText.replaceAll(':hover', '.test-hover').replaceAll(':active', '.test-active');
+        }
+      }
+    }
+    function filter(state) {
+      button.classList.add(state);
+      const filter = game.getComputedStyle(button).filter;
+      button.classList.remove(state);
+      return filter;
+    }
+    const enabled = filter('test-hover').includes('button-hover') && filter('test-active').includes('button-active-press');
+    game.AudioContext = game.webkitAudioContext = undefined;
+    button.click();
+    const disabled = button.getAttribute('aria-pressed') === 'false' && filter('test-hover') === 'none' && filter('test-active') === 'none';
+    const tooltip =
+      button.classList.contains('show-time') && button.dataset.tooltip === doc.getElementById('sound-unavailable').textContent;
+    return { enabled, disabled, tooltip };
+  }
+
   if (location.search === '?records') {
     press('Home');
     const seqHidden = () => doc.getElementById('button-toggle-to-seq-div').classList.contains('hide');

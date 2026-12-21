@@ -1504,7 +1504,6 @@
       refreshRecords();
     };
 
-    initVersion();
     initElems();
     initBlock();
     updateEditMode(false);
@@ -1637,7 +1636,20 @@
       button.addEventListener('click', toggleSound);
     }
 
+    app.sound.onUnavailable = disableButtons;
+    if (!app.sound.isAvailable()) disableButtons();
+
+    function disableButtons() {
+      for (const button of buttons) {
+        button.setAttribute('aria-disabled', 'true');
+        button.removeAttribute('title');
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-describedby', 'sound-unavailable');
+      }
+    }
+
     async function toggleSound() {
+      if (!app.sound.isAvailable()) return;
       const enable = !app.sound.isEnabled();
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(enable));
@@ -1664,7 +1676,7 @@
       elem.replaceChildren(elems.version.firstChild.cloneNode(true));
     }
 
-    const labels = document.querySelectorAll('.version-info');
+    const labels = document.querySelectorAll('.version-info, .sound-toggle');
     if (labels.length === 0) return;
 
     let active = null;
@@ -1676,6 +1688,10 @@
     }
 
     function show(label) {
+      if (label.matches('.sound-toggle')) {
+        if (app.sound.isAvailable()) return;
+        label.dataset.tooltip = document.getElementById('sound-unavailable').textContent;
+      }
       hide();
       label.classList.add('show-time');
       active = label;
@@ -1694,7 +1710,11 @@
         pressedWithMouse = e.pointerType === 'mouse';
       });
       label.addEventListener('click', () => {
-        if (pressedWithMouse) return;
+        if (label.matches('.sound-toggle') && app.sound.isAvailable()) return;
+        if (pressedWithMouse) {
+          if (active !== label) show(label);
+          return;
+        }
         if (active === label) {
           hide();
         } else {
@@ -1705,7 +1725,7 @@
       label.closest('dialog')?.addEventListener('close', hide);
     }
     document.addEventListener('pointerdown', (e) => {
-      if (active && e.target !== active) hide();
+      if (active && !active.contains(e.target)) hide();
     });
   }
 
@@ -1778,6 +1798,8 @@
       updateLevelHint();
     });
     initSoundButtons();
+    // 初回の音声初期化に失敗した場合も、同じクリックで理由を案内します。
+    initVersion();
     initIconAnimationButtons();
     app.dialog.help.init();
     app.dialog.credits.init();

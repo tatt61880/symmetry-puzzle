@@ -139,7 +139,7 @@
 
 @media (hover: hover) {
   .active-hover:hover,
-  .sound-toggle:hover,
+  .sound-toggle:not([aria-disabled='true']):hover,
   .setting-lang-button:not(.active):hover,
   .tab:hover {
     filter: var(--button-hover-filter);
@@ -164,7 +164,7 @@ svg.button-transform-parent {
 
 /* 要素全体を描画だけ下げるボタン。選択済みの言語・タブは対象外です。 */
 .button-press:active,
-.sound-toggle:active,
+.sound-toggle:not([aria-disabled='true']):active,
 .setting-lang-button:not(.active):active,
 input:not(:checked):active + .tab,
 input:not(:checked) + .tab:active,

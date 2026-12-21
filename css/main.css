@@ -192,7 +192,15 @@ dialog.hide-selection .selection-frame,
   margin: -7px -3px;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
+}
 
+.sound-toggle[aria-disabled='true'] {
+  position: relative;
+  cursor: default;
+}
+
+.version-info,
+.sound-toggle[aria-disabled='true'] {
   &.show-time::before,
   &.show-time::after {
     position: absolute;
@@ -223,6 +231,10 @@ dialog.hide-selection .selection-frame,
     border-radius: 7px;
     box-shadow: 0 2px 5px rgb(0 0 0 / 20%);
   }
+}
+
+.sound-toggle[aria-disabled='true'].show-time::after {
+  content: attr(data-tooltip);
 }
 
 #controller-widget {
