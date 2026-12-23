@@ -2343,8 +2343,34 @@
 
   function initIconAnimationButtons() {
     for (const button of document.querySelectorAll('.icon-animation-button')) {
-      button.addEventListener('click', () => common.replayIconAnimation(button.firstElementChild));
+      const icon = button.firstElementChild;
+      if (icon.classList.contains('tatt61880-icon')) {
+        initCreatorAnimation(button, icon);
+      } else {
+        button.addEventListener('click', () => common.replayIconAnimation(icon));
+      }
     }
+  }
+
+  function initCreatorAnimation(button, icon) {
+    // ヘルプを開いたときの自動再生は数えず、押すたびに回転と線対称を交互に再生します。
+    let presses = 0;
+    const reset = () => icon.classList.remove('reflect');
+    elems.help.dialog.addEventListener('close', reset);
+    elems.help.dialog.addEventListener('change', reset);
+    icon.querySelector('.reflection').addEventListener('animationend', reset);
+
+    button.addEventListener('click', () => {
+      reset();
+      if (++presses % 2 === 1) {
+        common.replayIconAnimation(icon);
+        return;
+      }
+
+      app.sound.playStep(true);
+      for (const animation of icon.getAnimations()) animation.finish();
+      icon.classList.add('reflect');
+    });
   }
 
   // 記録画面用

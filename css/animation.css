@@ -1426,6 +1426,11 @@
   animation: rotate-once 0.3s linear;
 }
 
+/* SVGフィルターの範囲でボタンの左に移動した本体が切れないようにする。 */
+.icon-animation-button:has(> .tatt61880-icon.reflect) {
+  filter: none;
+}
+
 .tatt61880-icon {
   position: relative;
   width: 48px;
@@ -1449,25 +1454,101 @@
   }
 
   & .front {
+    visibility: var(--creator-front, visible);
     transform: rotateY(0deg);
   }
 
   & .back {
+    visibility: var(--creator-back, hidden);
     transform: rotateY(180deg);
+  }
+
+  & .reflection {
+    display: none;
+  }
+
+  &.reflect {
+    --duration: calc(var(--animation-duration-symmetry) * 3);
+
+    /* 左の余白に本体を寄せ、右の鏡像と向かい合わせる。軸はボタンの左端から12px。 */
+    & .front {
+      animation: creator-slide var(--duration) ease-in-out;
+    }
+
+    & .reflection {
+      inset: 0 36px 0 auto;
+      display: block;
+      transform-origin: right center;
+      backface-visibility: visible;
+      animation: creator-reflection var(--duration) ease-in-out both;
+    }
+
+    &::after {
+      position: absolute;
+      inset: 1px auto 1px 11px;
+      content: '';
+      border-left: 2px dashed #7777cc;
+      animation: creator-axis var(--duration) ease-in-out both;
+    }
   }
 }
 
+@keyframes creator-slide {
+  18%,
+  82% {
+    transform: translateX(-32px) scale(calc(2 / 3));
+  }
+}
+
+@keyframes creator-reflection {
+  0%,
+  22%,
+  78%,
+  100% {
+    transform: scale(0, calc(2 / 3)) translateX(-6px);
+  }
+
+  35%,
+  65% {
+    transform: scale(calc(-2 / 3), calc(2 / 3)) translateX(-6px);
+  }
+}
+
+@keyframes creator-axis {
+  0%,
+  18%,
+  82%,
+  100% {
+    transform: scaleY(0);
+  }
+
+  26%,
+  74% {
+    transform: scaleY(1);
+  }
+}
+
+/* 裏面が透ける環境でも、真横の90度と270度で表示面を切り替える。 */
 @keyframes animation-tatt61880 {
   0% {
+    --creator-front: visible;
+    --creator-back: hidden;
+
     transform: rotateY(0deg);
   }
 
   30%,
   70% {
+    --creator-front: hidden;
+    --creator-back: visible;
+
     transform: rotateY(180deg);
   }
 
   100% {
+    --creator-front: visible;
+    --creator-back: hidden;
+
     transform: rotateY(360deg);
   }
 }
