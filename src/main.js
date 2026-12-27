@@ -2684,7 +2684,7 @@
         const lang = app.savedata.getLang();
         for (const [elem, base] of [
           // Twitter
-          [elems.controller.shareLevelX, 'https://twitter.com/intent/tweet'],
+          [elems.controller.shareLevelX, 'https://x.com/intent/tweet'],
           // Bluesky
           [elems.controller.shareLevelBluesky, 'https://bsky.app/intent/compose'],
         ]) {
