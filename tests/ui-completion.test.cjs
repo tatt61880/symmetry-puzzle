@@ -36,6 +36,7 @@ async function runInChrome(t, scenario, replay) {
         return;
       }
       let level = scenario === 'sequence' ? 'num=1' : 'id=1';
+      if (scenario === 'auto-qr') level = 'num=0&amp;auto';
       if (replay !== undefined) level += `&amp;r=${encodeURIComponent(replay)}`;
       res.end(
         `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;${level}"></iframe><script src="/tests/completion.js"></script>`,
@@ -139,6 +140,11 @@ describe('UI', () => {
     test('未解放でも連番のURLからタイトルに戻ったら連番モードを維持すること', async (t) => {
       const result = await runInChrome(t, 'sequence');
       assert.deepEqual(result, { home: true, refreshed: true, normal: true });
+    });
+
+    test('連番モードのQR面でクリア後に自動停止し、再生ボタンで最初から再生できること', async (t) => {
+      const result = await runInChrome(t, 'auto-qr');
+      assert.deepEqual(result, { completed: true, restarted: true, playing: true });
     });
 
     test('別の指が画面に触れていても移動、取り消し、やり直し、レベル移動ができること', async (t) => {

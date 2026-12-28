@@ -63,6 +63,24 @@ async function run() {
     return { home, refreshed, normal };
   }
 
+  if (location.search === '?auto-qr') {
+    const { buttonStart, buttonEnd, seek } = app.elems.auto;
+    const click = (button) => button.dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
+    click(buttonStart);
+    click(buttonEnd);
+    const completed = app.common.level.isCompleted() && seek.value === seek.max;
+    const deadline = performance.now() + 15000;
+    while (app.common.isHiddenElem(buttonStart)) {
+      if (performance.now() >= deadline) throw new Error('クリア後に自動停止しませんでした');
+      await wait(30);
+    }
+    click(buttonStart);
+    const restarted = seek.valueAsNumber === 0 && app.common.level.getS() === initial;
+    await wait(interval * 3);
+    const playing = app.common.isHiddenElem(buttonStart) && seek.valueAsNumber > 0 && !app.common.level.isCompleted();
+    return { completed, restarted, playing };
+  }
+
   if (location.search === '?pointer') {
     const { buttons, undo, redo } = app.elems.controller;
     // 合成イベントのポインターはブラウザーに登録されないため、キャプチャだけを省きます。
