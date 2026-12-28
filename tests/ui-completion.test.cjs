@@ -16,7 +16,7 @@ const chrome =
   }[process.platform] ||
   'google-chrome';
 
-async function runInChrome(t, scenario, replay) {
+async function runInChrome(t, scenario, level = { id: 1 }) {
   const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
     const { pathname } = new URL(req.url, 'http://localhost');
@@ -35,11 +35,9 @@ async function runInChrome(t, scenario, replay) {
         res.end('<!doctype html><body><script src="/tests/storage.js"></script>');
         return;
       }
-      let level = scenario === 'sequence' ? 'num=1' : 'id=1';
-      if (scenario === 'auto-qr') level = 'num=0&amp;auto';
-      if (replay !== undefined) level += `&amp;r=${encodeURIComponent(replay)}`;
+      const query = new URLSearchParams({ mode: 'line', ...level }).toString().replaceAll('&', '&amp;');
       res.end(
-        `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?mode=line&amp;${level}"></iframe><script src="/tests/completion.js"></script>`,
+        `<!doctype html><iframe style="width:900px;height:900px" src="/index.html?${query}"></iframe><script src="/tests/completion.js"></script>`,
       );
       return;
     }
@@ -138,14 +136,21 @@ describe('UI', () => {
     });
 
     test('未解放でも連番のURLからタイトルに戻ったら連番モードを維持すること', async (t) => {
-      const result = await runInChrome(t, 'sequence');
+      const result = await runInChrome(t, 'sequence', { num: 1 });
       assert.deepEqual(result, { home: true, refreshed: true, normal: true });
     });
 
-    test('連番モードのQR面でクリア後に自動停止し、再生ボタンで最初から再生できること', async (t) => {
-      const result = await runInChrome(t, 'auto-qr');
-      assert.deepEqual(result, { completed: true, restarted: true, playing: true });
-    });
+    for (const [name, level] of [
+      ['連番モードのQR面', { num: 0, auto: '' }],
+      ['通常モードの最終面', { id: 50, auto: '' }],
+      ['自作面', { w: 6, h: 3, s: '00001-s0011-0002', auto: '' }],
+      ['共有手順', { id: 1, r: '1121' }],
+    ]) {
+      test(`${name}でクリア後に自動停止し、再生ボタンで最初から再生できること`, async (t) => {
+        const result = await runInChrome(t, 'auto-restart', level);
+        assert.deepEqual(result, { completed: true, restarted: true, playing: true });
+      });
+    }
 
     test('別の指が画面に触れていても移動、取り消し、やり直し、レベル移動ができること', async (t) => {
       const result = await runInChrome(t, 'pointer');
@@ -178,7 +183,7 @@ describe('UI', () => {
     });
 
     test('共有手順に不正な文字があるときは再生せず、文字の位置を知らせること', async (t) => {
-      const result = await runInChrome(t, 'invalid', '11x1');
+      const result = await runInChrome(t, 'invalid', { id: 1, r: '11x1' });
       assert.equal(result.step, 0);
       assert.equal(result.max, 0);
       assert.match(result.ja, /3文字目.*再生できません/);
@@ -186,7 +191,7 @@ describe('UI', () => {
     });
 
     test('共有手順の1手目で移動できないときは再生位置とシーク上限が0になり、手数と理由を知らせること', async (t) => {
-      const result = await runInChrome(t, 'blocked', '3');
+      const result = await runInChrome(t, 'blocked', { id: 1, r: '3' });
       assert.equal(result.step, 0);
       assert.equal(result.max, 0);
       assert.match(result.ja, /1手目.*動けません/);
@@ -194,7 +199,7 @@ describe('UI', () => {
     });
 
     test('共有手順の3手目で移動できないときは2手目まで再生し、手数と理由を知らせること', async (t) => {
-      const result = await runInChrome(t, 'blocked', '1111');
+      const result = await runInChrome(t, 'blocked', { id: 1, r: '1111' });
       assert.equal(result.step, 2);
       assert.equal(result.max, 2);
       assert.match(result.ja, /3手目.*動けません/);

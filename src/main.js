@@ -3358,8 +3358,8 @@
     }
     const replay = getAutoReplay();
     if (replay?.length !== undefined) {
-      // 連番モードのQR面（num=0）も次の面がないので、再生終了後は先頭から再生する。
-      if (urlReplay !== null || common.levelId === 0n) {
+      // 共有手順と、クリア後に進む先がない面は、再生終了後に先頭から再生する。
+      if (urlReplay !== null || getLevelIdAfterCompletion() === null) {
         if (replay.length === 0 || (completeFlag && undoInfoForNormal.getIndex() === 0)) return;
         if (completeFlag || undoInfoForNormal.getIndex() >= replay.length) retryLevel();
       }

@@ -63,13 +63,18 @@ async function run() {
     return { home, refreshed, normal };
   }
 
-  if (location.search === '?auto-qr') {
+  if (location.search === '?auto-restart') {
     const { buttonStart, buttonEnd, seek } = app.elems.auto;
     const click = (button) => button.dispatchEvent(new game.MouseEvent('click', { bubbles: true }));
     click(buttonStart);
+    // 自作面は再生開始時に手順を探索します。
+    const deadline = performance.now() + 15000;
+    while (seek.disabled) {
+      if (performance.now() >= deadline) throw new Error('再生手順が見つかりませんでした');
+      await wait(30);
+    }
     click(buttonEnd);
     const completed = app.common.level.isCompleted() && seek.value === seek.max;
-    const deadline = performance.now() + 15000;
     while (app.common.isHiddenElem(buttonStart)) {
       if (performance.now() >= deadline) throw new Error('クリア後に自動停止しませんでした');
       await wait(30);
