@@ -26,6 +26,7 @@
 
   <link rel="canonical" href="https://tatt61880.github.io/symmetry-puzzle/">
 
+  <link rel="stylesheet" href="./css/breadcrumbs.css">
   <link rel="stylesheet" href="./css/main.css">
   <link rel="stylesheet" href="./css/buttons.css">
   <link rel="stylesheet" href="./css/title.css">
@@ -195,6 +196,12 @@
         </g>
       </svg>
     </header>
+    <nav class="breadcrumbs check-mode title-page" aria-labelledby="breadcrumbs-label">
+      <ol>
+        <li><a href="https://tatt61880.github.io/"><span class="translatable-toggle" data-ja="トップ" data-en="Home">トップ</span></a></li>
+        <li><span class="translatable-toggle" data-ja="対称パズル" data-en="Symmetry Puzzle" aria-current="page">対称パズル</span></li>
+      </ol>
+    </nav>
     <div id="save-load-warning" class="hide" role="alert">
       <span class="translatable-toggle" data-reason="unavailable" data-ja="現在のブラウザー設定では記録を保存できません。このまま遊ぶことはできます。"
         data-en="Your current browser settings prevent saving. You can still play."></span>
@@ -204,6 +211,7 @@
         data-en="Your records could not be loaded. You can still play, but progress will not be saved. Restore a backup from Records to resume saving."></span>
     </div>
 
+    <span id="breadcrumbs-label" class="translatable-toggle" data-ja="パンくず" data-en="Breadcrumb" hidden>パンくず</span>
     <span id="sound-toggle-label" class="translatable-toggle" data-ja="サウンド" data-en="Sound" hidden></span>
     <span id="sound-unavailable" class="translatable-toggle" data-ja="この環境では音を再生できません。" data-en="Audio is unavailable." hidden></span>
     <template id="sound-toggle-icon">
