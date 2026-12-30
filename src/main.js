@@ -377,7 +377,7 @@
     const key = e.key.toLowerCase();
     const autoStepKey = settings.autoMode && !editMode && (key === 'z' || (key === 'y' && !e.shiftKey));
     if (e.target === elems.replay.speed || (e.target === elems.auto.speed && e.key !== 'Escape' && !autoStepKey)) return;
-    if (e.target === elems.auto.searchCancel && (e.key === 'Enter' || e.key === ' ')) return;
+    if ((e.target === elems.auto.searchCancel || elems.header.contains(e.target)) && (e.key === 'Enter' || e.key === ' ')) return;
     if (
       (e.target === elems.auto.seek || e.target === elems.replay.seek) &&
       ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)
@@ -1299,6 +1299,7 @@
       cornerGlowStart = document.timeline.currentTime ?? performance.now();
     }
     common.checkMode = mode;
+    elems.top.setAttribute('aria-labelledby', mode === null ? 'animate-logo-label' : 'return-title-label');
     const className = (() => {
       switch (mode) {
         case app.Level.CHECK_MODE.LINE:
@@ -1674,9 +1675,31 @@
     }
   }
 
+  function initHeader() {
+    elems.top.addEventListener('click', () => {
+      if (common.checkMode !== null) {
+        gotoTitlePage();
+        return;
+      }
+      app.sound.playButton();
+      if (!reducedMotion.matches) addAnimationClass(common.isSeqMode ? elems.iconTitle123 : elems.iconTitle, 'animation-icon-title');
+    });
+
+    const title = elems.header.querySelector('h1 a');
+    function updateTitleLink() {
+      title.toggleAttribute('href', window.scrollY > 0);
+    }
+    updateTitleLink();
+    window.addEventListener('scroll', updateTitleLink);
+    window.addEventListener('pageshow', updateTitleLink);
+    title.addEventListener('click', (event) => {
+      if (!title.hasAttribute('href') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+    });
+  }
+
   function initVersion() {
-    // 日付や LOCAL を押しても、親の #top からタイトル画面に戻らないようにする。
-    elems.version.addEventListener('click', (e) => e.stopPropagation());
     for (const elem of [elems.help.version, elems.records.version, elems.achievements.version]) {
       elem.replaceChildren(elems.version.firstChild.cloneNode(true));
     }
@@ -1776,7 +1799,7 @@
       });
     }
 
-    elems.top.addEventListener('click', gotoTitlePage);
+    initHeader();
     elems.console.copySolver.addEventListener('click', () => copyTextToClipboard(common.level.getSolverCommand({ normalize: editMode })));
     // コンソールを再表示しても重複しないよう、画像のクリック処理は初期化時に一度だけ登録します。
     elems.console.image.addEventListener('click', () => {

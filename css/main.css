@@ -178,11 +178,21 @@ dialog.hide-selection .selection-frame,
 }
 
 #top {
-  cursor: pointer;
+  --button-focus-offset: -2px;
+
+  display: grid;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
-#title-version {
-  cursor: default;
+#puzzle-title a {
+  color: inherit;
+  text-decoration: none;
+
+  &[href]:hover {
+    text-decoration: underline;
+  }
 }
 
 .version-info {

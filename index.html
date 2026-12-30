@@ -120,8 +120,8 @@
 
   <div id="contents" class="user-select-none">
     <header id="header">
-      <div id="top" class="flex">
-        <svg width="40" height="40">
+      <button id="top" class="button active-hover focus-ring" type="button" aria-labelledby="animate-logo-label">
+        <svg width="40" height="40" aria-hidden="true">
           <g id="icon-title" class="check-mode title-page normal-mode">
             <rect x="1.5" y="1.5" rx="7.6" width="37" height="37" fill="#ffeedd" stroke="#ffbb77" stroke-width="3" />
             <g class="logo-app" data-block-size="11" transform="translate(3.5,3.5)"></g>
@@ -174,18 +174,20 @@
             <g class="logo-123" data-block-size="6" transform="translate(5,5)"></g>
           </g>
         </svg>
+      </button>
 
-        <h1 id="puzzle-title">
+      <h1 id="puzzle-title">
+        <a class="focus-ring">
           <span id="app-title" class="translatable-toggle check-mode title-page" data-en="Symmetry Puzzle" data-ja="対称パズル">対称パズル</span>
           <span class="translatable-toggle check-mode line hide-mode" data-en="Line Symmetry Puzzle" data-ja="線対称パズル">線対称パズル</span>
           <span class="translatable-toggle check-mode point hide-mode" data-en="Point Symmetry Puzzle" data-ja="点対称パズル">点対称パズル</span>
           <span class="translatable-toggle check-mode special hide-mode" data-en="Line & Point Symmetry Puzzle"
             data-ja="線対称＆点対称パズル">線対称＆点対称パズル</span>
-        </h1>
+        </a>
+      </h1>
 
-        <span id="title-version" class="normal-mode title-sub">LOCAL</span>
-        <span id="seq-mode-label" class="translatable-toggle seq-mode hide title-sub" data-en="Sequential Mode" data-ja="連番モード"></span>
-      </div>
+      <span id="title-version" class="normal-mode title-sub">LOCAL</span>
+      <span id="seq-mode-label" class="translatable-toggle seq-mode hide title-sub" data-en="Sequential Mode" data-ja="連番モード"></span>
 
       <svg width="40" height="40" class="button-transform-parent">
         <g id="button-help" class="button active-hover">
@@ -211,6 +213,8 @@
         data-en="Your records could not be loaded. You can still play, but progress will not be saved. Restore a backup from Records to resume saving."></span>
     </div>
 
+    <span id="animate-logo-label" class="translatable-toggle" data-ja="ロゴのアニメーションを再生" data-en="Play logo animation" hidden></span>
+    <span id="return-title-label" class="translatable-toggle" data-ja="タイトル画面に戻る" data-en="Return to title" hidden></span>
     <span id="breadcrumbs-label" class="translatable-toggle" data-ja="パンくず" data-en="Breadcrumb" hidden>パンくず</span>
     <span id="sound-toggle-label" class="translatable-toggle" data-ja="サウンド" data-en="Sound" hidden></span>
     <span id="sound-unavailable" class="translatable-toggle" data-ja="この環境では音を再生できません。" data-en="Audio is unavailable." hidden></span>

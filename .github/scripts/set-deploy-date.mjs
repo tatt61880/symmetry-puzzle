@@ -8,7 +8,7 @@ const targets = new Parser(config).parseHtml(html).querySelectorAll('#title-vers
 const [title] = targets;
 if (
   targets.length !== 1 ||
-  !title.matches('#header #top > span') ||
+  !title.matches('#header > span') ||
   title.childNodes.length !== 1 ||
   !(title.firstChild instanceof TextNode)
 ) {
