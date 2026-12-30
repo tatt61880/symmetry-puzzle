@@ -33,11 +33,7 @@ jobs:
         run: npm ci
 
       - name: Run linters
-        run: |
-          npm exec -- eslint eslint.config.js "./src/*.js"
-          npm run html-validate
-          npm exec -- stylelint "./css/*.css"
-          npm run format:check
+        run: npm run lint:check
 
       - name: Generate UI font
         run: npm run font

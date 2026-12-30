@@ -6,12 +6,7 @@ const html = fs.readFileSync(file, 'utf8');
 const config = await new HtmlValidate().getConfigFor(file);
 const targets = new Parser(config).parseHtml(html).querySelectorAll('#title-version');
 const [title] = targets;
-if (
-  targets.length !== 1 ||
-  !title.matches('#header > span') ||
-  title.childNodes.length !== 1 ||
-  !(title.firstChild instanceof TextNode)
-) {
+if (targets.length !== 1 || !title.matches('#header > span') || title.childNodes.length !== 1 || !(title.firstChild instanceof TextNode)) {
   throw new Error(`${file}: タイトルのバージョン欄を一意に特定できません。`);
 }
 

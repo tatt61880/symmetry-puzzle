@@ -91,11 +91,17 @@ function hashFiles(files, mapping) {
 function main() {
   const files = walk(distDir);
   const mapping = new Map();
-  hashFiles(files.filter((abs) => path.extname(abs).toLowerCase() === '.woff2'), mapping);
+  hashFiles(
+    files.filter((abs) => path.extname(abs).toLowerCase() === '.woff2'),
+    mapping,
+  );
   for (const abs of files) {
     if (abs.toLowerCase().endsWith('.css')) rewriteFontUrls(abs, mapping);
   }
-  hashFiles(files.filter((abs) => extsToHash.has(path.extname(abs).toLowerCase())), mapping);
+  hashFiles(
+    files.filter((abs) => extsToHash.has(path.extname(abs).toLowerCase())),
+    mapping,
+  );
   for (const abs of files) {
     if (abs.toLowerCase().endsWith('.html')) {
       processHtml(abs, mapping);

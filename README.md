@@ -48,6 +48,9 @@
 | `npm run solve -- --mode line --id 1` | 線対称レベル1の解を探索 |
 | `npm run format:check` | ファイルを書き換えずに書式を確認 |
 | `npm run lint` | コードの検査と自動修正・整形 |
+| `npm run lint:check` | ファイルを書き換えずにコードと書式を検査 |
+
+GitHub Pages には、`npm run lint:check` とテストに合格したコミットだけを公開します。
 
 ブラウザのテストにはChromeを使います。既定の場所にない場合は、環境変数 `CHROME_BIN` に実行ファイルのパスを指定してください。
 
