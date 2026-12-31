@@ -46,14 +46,10 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist
-          rsync -a --delete \
-            --exclude ".git" \
-            --exclude ".github" \
-            --exclude "/node_modules/" \
-            --exclude "/.cache/fonts/" \
-            --exclude "/fonts/kosugi-maru/subset.mjs" \
-            --exclude "dist" \
-            ./ dist/
+          cp index.html robots.txt sitemap.xml dist/
+          cp -R css images src dist/
+          mkdir -p dist/fonts/kosugi-maru
+          cp fonts/kosugi-maru/{AUTHORS,LICENSE,KosugiMaru-UI.woff2} dist/fonts/kosugi-maru/
 
       - name: Hash filenames and update CSS and HTML references
         run: |
