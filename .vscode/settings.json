@@ -23,7 +23,7 @@
   "files.insertFinalNewline": true,
   "html.format.indentInnerHtml": false,
   "html.format.wrapLineLength": 140,
-  "liveServer.settings.port": 5501,
+  "liveServer.settings.port": 5510,
   "search.exclude": {
     "package-lock.json": true
   }
