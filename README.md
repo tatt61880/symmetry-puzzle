@@ -44,7 +44,8 @@
 
 | コマンド | 内容 |
 | --- | --- |
-| `npm run test-all` または `make test` | レベルデータ、ゲームの動作、ブラウザでの操作をテスト |
+| `npm test` または `make test` | レベルデータ、ゲームの動作、ブラウザでの操作、公開時のファイル名と参照先の書き換えをテスト |
+| `npm run test-basic` | ゲームの基本動作のみをテスト |
 | `npm run solve -- --mode line --id 1` | 線対称レベル1の解を探索 |
 | `npm run format:check` | ファイルを書き換えずに書式を確認 |
 | `npm run lint` | コードの検査と自動修正・整形 |

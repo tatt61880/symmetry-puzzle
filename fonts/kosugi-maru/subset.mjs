@@ -53,10 +53,10 @@ function addSubsetDescription(font) {
     throw new Error('Unexpected metadata or private block in the generated WOFF2.');
   }
   const xml = Buffer.from(
-    '<metadata version="1.0"><description><text>Subset of Kosugi Maru for the Symmetry Puzzle UI.</text></description></metadata>'
+    '<metadata version="1.0"><description><text>Subset of Kosugi Maru for the Symmetry Puzzle UI.</text></description></metadata>',
   );
   const metadata = brotliCompressSync(xml);
-  const padding = Buffer.alloc((4 - font.length % 4) % 4);
+  const padding = Buffer.alloc((4 - (font.length % 4)) % 4);
   const result = Buffer.concat([font, padding, metadata]);
   result.writeUInt32BE(result.length, 8);
   result.writeUInt32BE(font.length + padding.length, 28);
