@@ -74,6 +74,7 @@
   let autoLayoutAnimations = [];
   let autoSearchFrameId = null;
 
+  let diffView = null;
   let levelHintState = 'locked';
   let hintWallPressCount = 0;
   let completeFlag = false;
@@ -396,6 +397,7 @@
     if (
       (e.key === 'Enter' || e.key === ' ') &&
       (elems.controller.shareLevel.contains(e.target) ||
+        elems.diff.controls.contains(e.target) ||
         elems.console.log.contains(e.target) ||
         [elems.controller.replay, elems.replay.pause, elems.hint.toggle, elems.console.copySolver].includes(e.target))
     ) {
@@ -761,6 +763,7 @@
 
   function initLevel(levelObj) {
     stopReplay();
+    diffView?.reset();
     common.level = createLevel(levelObj);
     loadLevelRecords();
 
@@ -830,6 +833,7 @@
           elems.header,
           elems.saveLoadWarning,
           elems.level.widget,
+          elems.diff.controls,
           elems.controller.widget,
           elems.edit.widget,
           elems.footer,
@@ -1526,6 +1530,8 @@
       }
       console.warn('Invalid level URL', error);
     }
+
+    if (settings.diffFlag) diffView = app.createDiffView();
 
     setInterval(intervalFunc, INPUT_INTERVAL_MSEC);
 
@@ -2856,6 +2862,9 @@
         highestScorePrev: completion?.highestScorePrev ?? null,
       },
     });
+    if (diffView && (activeReplay === null || svg === elems.main.replaySvg)) {
+      diffView.draw(svg, level, { blockSize, frameSizeW, frameSizeH });
+    }
   }
 
   function scheduleAutoNextLevel() {
@@ -3159,7 +3168,7 @@
 
   function replaceUrlTitle() {
     const base = location.href.split('?')[0];
-    const url = base;
+    const url = settings.diffFlag ? `${base}?diff` : base;
     history.replaceState(null, '', url);
   }
 
@@ -3205,7 +3214,8 @@
     }
     const base = location.href.split('?')[0];
     const query = getLevelUrlQuery({ auto: settings.autoMode, debug: settings.debugFlag, shared: settings.sharedFlag });
-    const url = `${base}?${query}`;
+    // 共有用のURLにはズレ表示の設定を含めません。
+    const url = `${base}?${query}${settings.diffFlag ? '&diff' : ''}`;
     history.replaceState(null, '', url);
   }
 
@@ -3697,6 +3707,7 @@
     updatePlaybackWakeLock();
     elems.main.replaySvg.replaceChildren();
     setReplayVisible(false);
+    diffView?.draw(elems.main.svg, common.level, { blockSize, frameSizeW, frameSizeH });
   }
 
   function setReplayVisible(visible) {

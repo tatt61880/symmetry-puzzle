@@ -49,6 +49,30 @@ async function run() {
       await wait(30);
     }
   }
+  if (location.search === '?diff') {
+    const { controls, toggle, next, position, count } = app.elems.diff;
+    const { seek } = app.elems.auto;
+    const overlay = () => app.elems.main.svg.querySelector('.diff-overlay');
+    const off = !overlay() && controls.getBoundingClientRect().height > 0;
+    toggle.click();
+    const first = overlay().innerHTML;
+    next.click();
+    const switched = position.textContent === '2/2' && overlay().innerHTML !== first;
+    const unchanged = app.common.level.getS() === initial;
+    function jump(step) {
+      seek.value = step;
+      seek.dispatchEvent(new game.Event('input', { bubbles: true }));
+    }
+    jump(1);
+    const retained = position.textContent === '2/2';
+    jump(4);
+    const solved = count.dataset.ja === 'ズレ 0組' && !overlay().querySelector('path');
+    jump(0);
+    const reset = count.dataset.ja.startsWith('ズレ 1組') && overlay().querySelector('path') !== null;
+    toggle.click();
+    return { off, switched, unchanged, retained, solved, reset, hidden: !overlay() && !count.textContent };
+  }
+
   if (location.search === '?sequence') {
     press('Home');
     const seqTitle = () =>

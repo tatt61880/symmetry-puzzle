@@ -235,6 +235,14 @@
       replaySvg: 'replay-svg',
     },
 
+    diff: {
+      controls: 'diff-controls',
+      toggle: 'diff-toggle',
+      count: 'diff-count',
+      next: 'diff-next',
+      position: 'diff-position',
+    },
+
     hint: {
       toggle: 'level-hint-toggle',
       arrow: 'level-hint',

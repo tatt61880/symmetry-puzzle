@@ -98,6 +98,11 @@ async function runInChrome(t, scenario, level = { id: 1 }) {
 
 describe('UI', () => {
   describe('クリア後の画面動作と記録の保存', { concurrency: 2 }, () => {
+    test('ズレ表示で同率候補を切り替え、再生位置に追従して表示を更新できること', async (t) => {
+      const result = await runInChrome(t, 'diff', { id: 1, diff: '', r: '1121' });
+      assert.deepEqual(result, { off: true, switched: true, unchanged: true, retained: true, solved: true, reset: true, hidden: true });
+    });
+
     test('完成後のリサイズで保存・クリア音・紙吹雪を繰り返さないこと', async (t) => {
       const { before, after } = await runInChrome(t, 'resize');
       assert.ok(before.save > 0);

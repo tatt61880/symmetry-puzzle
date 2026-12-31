@@ -31,6 +31,7 @@
     if (queryStrs === undefined) return res;
 
     const params = new URLSearchParams(location.search);
+    res.settings.diffFlag = params.has('diff');
     res.replayStr = params.getAll('r').at(-1) ?? null;
     res.settings.autoMode = res.replayStr !== null;
     // r のない既存URLでは、エスケープやフラグメントも含めて従来の読み方を保ちます。
