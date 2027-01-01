@@ -105,18 +105,27 @@
     }
   }
 
+  & .share-button-div,
   & #help-credits {
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin: 8px 5px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
     color: #333388;
+  }
+
+  & #help-credits {
+    margin-block: 8px;
 
     & dl {
       display: grid;
       grid-template-columns: auto auto;
       column-gap: 8px;
       align-items: center;
+      justify-self: start;
       margin: 0;
+
+      /* 左端の余白5pxに、線対称のアニメーションで本体が左にはみ出す24pxを加える。 */
+      margin-inline-start: calc(5px + 24px);
       line-height: 1.5;
     }
 
@@ -401,13 +410,7 @@
   }
 
   & .share-button-div {
-    display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 12px;
-    align-items: center;
-    justify-content: center;
-    margin: 5px;
-    color: #333388;
+    margin-block: 5px;
 
     & > .flex {
       grid-column: 1;
@@ -457,6 +460,7 @@
 }
 
 #dialog-help .credits-button {
+  justify-self: center;
   background-color: #ededff;
 }
 
