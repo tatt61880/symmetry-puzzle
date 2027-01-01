@@ -102,8 +102,8 @@ describe('UI', () => {
     const [ja, en] = result;
     assert.equal(ja.share, 'このアプリをSNSでシェア');
     assert.equal(en.share, 'Share this app');
-    assert.match(ja.text, /収益化もできます/);
-    assert.match(en.text, /Monetization is allowed/);
+    assert.match(ja.text, /収益化を含めて自由です/);
+    assert.match(en.text, /monetize this content/);
     for (const { url, returned } of result) {
       assert.equal(url, 'https://tatt61880.github.io/symmetry-puzzle/');
       assert.ok(returned);

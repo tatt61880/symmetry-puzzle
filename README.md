@@ -26,21 +26,23 @@
 
 ## 動画・配信での利用
 
-対称パズルのプレイ動画、生配信、スクリーンショットの公開は、個人・法人を問わず自由です。収益化もできます。事前の連絡は要りません。
+対称パズルのプレイ動画、生配信、スクリーンショットの公開は、個人・法人を問わず、収益化を含めて自由です。事前の連絡は不要です。
 
 解き方などのネタバレもOKです。<br>
 ゲーム内の音もそのまま使えます。
 
-ゲームのURL（<https://tatt61880.github.io/symmetry-puzzle/>）を載せていただけると嬉しいです。
+ゲームのURLを載せていただけると嬉しいです。<br>
+<https://tatt61880.github.io/symmetry-puzzle/>
 
 ## Videos and streaming
 
-Individuals and organizations are free to share gameplay videos and screenshots of Symmetry Puzzle and to stream the game live. Monetization is allowed. There's no need to contact me in advance.
+Individuals and organizations are free to share gameplay videos and screenshots of Symmetry Puzzle, livestream the game, and monetize this content. No advance notice is required.
 
-Spoilers, including solutions, are fine.<br>
-You can also include the in-game audio.
+Spoilers, including puzzle solutions, are OK too.<br>
+You can use the in-game audio as is.
 
-I'd appreciate a link to the game (<https://tatt61880.github.io/symmetry-puzzle/>).
+I’d appreciate it if you included a link to the game.<br>
+<https://tatt61880.github.io/symmetry-puzzle/>
 
 ## レベルと記録の仕組み
 
