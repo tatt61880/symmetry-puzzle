@@ -188,6 +188,7 @@
     & .user-block-point,
     & .user-block-special {
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
     & .help-mode-title {
@@ -526,6 +527,7 @@
       background: none;
       border: none;
       border-radius: 0.4em;
+      -webkit-tap-highlight-color: transparent;
 
       &:lang(en) {
         margin-inline-start: 0.25em;

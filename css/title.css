@@ -21,6 +21,7 @@
   & .logo-special-s,
   & .user-block-title {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
