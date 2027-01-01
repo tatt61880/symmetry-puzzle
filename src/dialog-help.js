@@ -15,6 +15,7 @@
     { input: help.tabSpecial, key: 'o', mode: app.Level.CHECK_MODE.SPECIAL },
   ];
   const redrawBlocks = [];
+  const blockSize = 32;
 
   window.app = window.app || {};
   window.app.dialog = window.app.dialog || {};
@@ -35,6 +36,18 @@
     help.langEn.addEventListener('click', () => selectLang('en'));
     help.langJa.addEventListener('click', () => selectLang('ja'));
     initChildDialog(app.elems.streaming);
+    for (const button of app.elems.streaming.dialog.querySelectorAll('.streaming-character')) {
+      const svg = button.querySelector('svg');
+      const block = createBlock('s', app.Level.CHECK_MODE.SPECIAL, true);
+      const jump = block.querySelector('.animation-jump-small');
+      jump.classList.add('animation-on-click');
+      svg.setAttribute('viewBox', `0 0 ${blockSize} ${blockSize}`);
+      svg.replaceChildren(block);
+      button.addEventListener('click', () => {
+        app.sound.playStep();
+        app.common.replayIconAnimation(jump, false);
+      });
+    }
 
     for (const { input } of tabs) {
       input.addEventListener('change', () => app.sound.playButton());
@@ -84,10 +97,13 @@
     }
   }
 
-  function drawBlock(svg, char, checkMode, smallJumpFlag) {
+  function createBlock(char, checkMode, smallJumpFlag) {
     const level = new app.Level({ levelObj: { w: 1, h: 1, s: char }, checkMode });
-    const blockSize = 32;
-    const g = level.createSvgG({ blockSize, smallJumpFlag, drawBackground: false, x0: 1, y0: 1, width: 1, height: 1 });
+    return level.createSvgG({ blockSize, smallJumpFlag, drawBackground: false, x0: 1, y0: 1, width: 1, height: 1 });
+  }
+
+  function drawBlock(svg, char, checkMode, smallJumpFlag) {
+    const g = createBlock(char, checkMode, smallJumpFlag);
     const marginTop = blockSize / 4;
     g.setAttribute('transform', `translate(0, ${marginTop})`);
     svg.setAttribute('width', blockSize);
