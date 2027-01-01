@@ -41,7 +41,7 @@ Individuals and organizations are free to share gameplay videos and screenshots 
 Spoilers, including puzzle solutions, are OK too.<br>
 You can use the in-game audio as is.
 
-I’d appreciate it if you included a link to the game.<br>
+I'd appreciate it if you included a link to the game.<br>
 <https://tatt61880.github.io/symmetry-puzzle/>
 
 ## レベルと記録の仕組み
