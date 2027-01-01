@@ -20,6 +20,7 @@
   window.app.dialog = window.app.dialog || {};
   window.app.dialog.help = {
     init,
+    initChildDialog,
     handleKey,
     toggle,
     show,
@@ -33,6 +34,7 @@
     help.dialogDiv.addEventListener('click', (e) => e.stopPropagation());
     help.langEn.addEventListener('click', () => selectLang('en'));
     help.langJa.addEventListener('click', () => selectLang('ja'));
+    initChildDialog(app.elems.streaming);
 
     for (const { input } of tabs) {
       input.addEventListener('change', () => app.sound.playButton());
@@ -42,6 +44,30 @@
     initBlockExamples('.user-block-point', 's', app.Level.CHECK_MODE.POINT);
     initBlockExamples('.user-block-special', 's', app.Level.CHECK_MODE.SPECIAL);
     initBlockExamples('.target-block', '1');
+  }
+
+  function initChildDialog({ button, dialog, close }, onOpen) {
+    button.addEventListener('click', (event) => {
+      app.sound.playUiOpen();
+      button.focus({ preventScroll: true });
+      dialog.showModal();
+      onOpen?.();
+      // 末尾の「閉じる」にフォーカスして冒頭が隠れるのを防ぎます。
+      if (event.detail > 0 || dialog.scrollHeight > dialog.clientHeight) {
+        dialog.focus({ preventScroll: true });
+        dialog.scrollTop = 0;
+      }
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog && event.target !== close) return;
+      if (event.target === close && event.detail === 0) return;
+      event.preventDefault();
+      dialog.close();
+      if (event.detail > 0) help.dialog.focus({ preventScroll: true });
+    });
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) app.sound.playUiClose();
+    });
   }
 
   function initBlockExamples(selector, char, checkMode) {

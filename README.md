@@ -24,6 +24,22 @@
 
 同じレベルでも、異なる形でクリアできることがあります。見つけた完成形は「形状」で確認できます。クリア手数と完成形はブラウザに自動保存され、タイトル画面の王冠ボタンから記録のバックアップと復元ができます。
 
+## 動画・配信での利用
+
+対称パズルのプレイ動画、生配信、スクリーンショットの公開は、個人・法人を問わず自由です。収益化もできます。事前の連絡は要りません。
+
+解き方などのネタバレもOKです。ゲーム内の音もそのまま使えます。
+
+ゲームのURL（<https://tatt61880.github.io/symmetry-puzzle/>）を載せていただけると嬉しいです。
+
+## Videos and streaming
+
+Individuals and organizations are free to share gameplay videos and screenshots of Symmetry Puzzle and to stream the game live. Monetization is allowed. There's no need to contact me in advance.
+
+Spoilers, including solutions, are fine. You can also include the in-game audio.
+
+I'd appreciate a link to the game (<https://tatt61880.github.io/symmetry-puzzle/>).
+
 ## レベルと記録の仕組み
 
 レベルのURLでは、`mode` でパズルの種類を、`id` でレベル番号を指定します。`r` に手順を指定した場合は、再生ボタンを押すと手順の再生が始まります。再生結果は記録に残りません。

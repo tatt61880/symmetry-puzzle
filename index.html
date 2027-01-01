@@ -310,9 +310,9 @@
               </div>
 
               <hr>
-              <!-- SNS シェアボタン -->
+              <!-- アプリのシェアと動画・配信の案内 -->
               <div class="share-button-div">
-                <div class="translatable-toggle bold" data-en="Share this app on social media" data-ja="このアプリをSNSでシェア"></div>
+                <div class="translatable-toggle bold" data-en="Share this app" data-ja="このアプリをSNSでシェア"></div>
                 <div class="flex">
                   <!-- X -->
                   <a class="share-button share-button-x active-hover button-press focus-ring translatable-toggle" href="./"
@@ -336,6 +336,8 @@
                     </svg>
                   </a>
                 </div>
+                <button id="help-show-streaming" class="credits-button active-hover button-press focus-ring translatable-toggle" type="button"
+                  aria-haspopup="dialog" aria-controls="dialog-streaming" data-ja="動画・配信について" data-en="Videos and streaming">動画・配信について</button>
               </div>
 
               <hr>
@@ -553,6 +555,31 @@
             </label>
           </div>
         </div>
+      </div>
+    </dialog>
+
+    <dialog id="dialog-streaming" aria-labelledby="streaming-title">
+      <div>
+        <h2 id="streaming-title" class="translatable-toggle" data-ja="動画・配信での利用" data-en="Videos and streaming">動画・配信での利用</h2>
+        <div class="translatable ja" lang="ja">
+          <p>対称パズルのプレイ動画、生配信、スクリーンショットの公開は、個人・法人を問わず自由です。収益化もできます。事前の連絡は要りません。</p>
+          <p>解き方などのネタバレもOKです。ゲーム内の音もそのまま使えます。</p>
+          <p>ゲームのURLを載せていただけると嬉しいです。<br>
+            <a class="focus-ring" href="https://tatt61880.github.io/symmetry-puzzle/" target="_blank"
+              rel="noopener noreferrer">https://tatt61880.github.io/symmetry-puzzle/</a></p>
+        </div>
+        <div class="translatable en" lang="en">
+          <p>Individuals and organizations are free to share gameplay videos and screenshots of Symmetry Puzzle and to stream the game live.
+            Monetization is allowed. There's no need to contact me in advance.</p>
+          <p>Spoilers, including solutions, are fine. You can also include the in-game audio.</p>
+          <p>I'd appreciate a link to the game.<br>
+            <a class="focus-ring" href="https://tatt61880.github.io/symmetry-puzzle/" target="_blank"
+              rel="noopener noreferrer">https://tatt61880.github.io/symmetry-puzzle/</a></p>
+        </div>
+        <form method="dialog">
+          <button id="streaming-close" class="credits-button active-hover button-press focus-ring translatable-toggle" type="submit" autofocus
+            data-ja="閉じる" data-en="Close">閉じる</button>
+        </form>
       </div>
     </dialog>
 

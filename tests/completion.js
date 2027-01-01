@@ -209,6 +209,29 @@ async function run() {
     return { normal, help, dialogs, pan, unpainted, tap, restored, pinch, drag };
   }
 
+  if (location.search === '?streaming') {
+    const { help, streaming, credits } = app.elems;
+    app.dialog.help.show();
+    help.tabApp.click();
+    const result = [];
+    for (const language of [help.langJa, help.langEn]) {
+      language.click();
+      streaming.button.click();
+      const { dialog } = streaming;
+      const text = dialog.innerText;
+      const url = dialog.querySelector('.translatable:not(.hide-lang) a').href;
+      const share = help.dialog.querySelector('.share-button-div .bold').textContent;
+      press('t');
+      streaming.close.click();
+      const returned = !dialog.open && help.dialog.open && help.tabApp.checked && doc.activeElement === streaming.button;
+      result.push({ text, url, share, returned });
+    }
+    credits.button.click();
+    const creditsOpened = credits.dialog.open;
+    credits.close.click();
+    return { result, creditsOpened, returnedToHelp: help.dialog.open && !credits.dialog.open };
+  }
+
   if (location.search === '?sound') {
     app.dialog.help.show();
     const button = doc.querySelector('dialog[open] .sound-toggle');

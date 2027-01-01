@@ -97,6 +97,20 @@ async function runInChrome(t, scenario, level = { id: 1 }) {
 }
 
 describe('UI', () => {
+  test('ヘルプの言語に合わせて動画・配信の案内を表示し、閉じると同じタブに戻ること', async (t) => {
+    const { result, creditsOpened, returnedToHelp } = await runInChrome(t, 'streaming');
+    const [ja, en] = result;
+    assert.equal(ja.share, 'このアプリをSNSでシェア');
+    assert.equal(en.share, 'Share this app');
+    assert.match(ja.text, /収益化もできます/);
+    assert.match(en.text, /Monetization is allowed/);
+    for (const { url, returned } of result) {
+      assert.equal(url, 'https://tatt61880.github.io/symmetry-puzzle/');
+      assert.ok(returned);
+    }
+    assert.ok(creditsOpened && returnedToHelp);
+  });
+
   describe('クリア後の画面動作と記録の保存', { concurrency: 2 }, () => {
     test('ズレ表示で同率候補を切り替え、再生位置に追従して表示を更新できること', async (t) => {
       const result = await runInChrome(t, 'diff', { id: 1, diff: '', r: '1121' });

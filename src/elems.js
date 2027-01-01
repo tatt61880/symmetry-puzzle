@@ -48,6 +48,12 @@
       version: 'dialog-help-version',
     },
 
+    streaming: {
+      button: 'help-show-streaming',
+      dialog: 'dialog-streaming',
+      close: 'streaming-close',
+    },
+
     credits: {
       button: 'help-show-credits',
       dialog: 'dialog-credits',

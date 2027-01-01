@@ -10,28 +10,15 @@
   app.dialog.credits = { init };
 
   function init() {
-    elems.button.addEventListener('click', (event) => {
-      app.sound.playUiOpen();
-      elems.button.focus({ preventScroll: true });
-      elems.dialog.showModal();
-      play(event.detail > 0);
-    });
+    app.dialog.help.initChildDialog(elems, play);
     elems.replay.addEventListener('click', (event) => {
       app.sound.playButton();
       play(event.detail > 0);
-    });
-    elems.dialog.addEventListener('click', (event) => {
-      if (event.target !== elems.dialog && event.target !== elems.close) return;
-      if (event.target === elems.close && event.detail === 0) return;
-      event.preventDefault();
-      elems.dialog.close();
-      if (event.detail > 0) app.elems.help.dialog.focus({ preventScroll: true });
     });
     elems.dialog.addEventListener('close', () => {
       if (elems.dialog.open) return;
       clearTimeout(timer);
       elems.board.replaceChildren();
-      app.sound.playUiClose();
     });
     reducedMotion.addEventListener('change', () => {
       if (elems.dialog.open) play();

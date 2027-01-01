@@ -1777,8 +1777,8 @@
           // シークバー・倍率選択・ダイアログでは、ブラウザーにフォーカスを移させます。
           if (playbackInputs.includes(e.target) || [elems.auto.speed, elems.replay.speed].includes(document.activeElement)) return;
           if (e.target === elems.auto.searchCancel) return;
-          // ログの文字選択とコピーボタンへのフォーカス移動を妨げません。
-          if (elems.console.log.contains(e.target)) return;
+          // ログや動画・配信の案内で文字を選択できるようにします。
+          if (elems.console.log.contains(e.target) || elems.streaming.dialog.contains(e.target)) return;
           if (e.detail === 1 && e.target.closest('button[aria-haspopup="dialog"], dialog button')) return;
           // ダブルタップしたときの画面の拡大縮小をしないようにする。
           e.preventDefault();
@@ -1794,7 +1794,12 @@
             // ピンチ操作と拡大中の画面移動は、ダイアログを閉じた後もブラウザーに任せます。
             if (e.touches && (e.touches.length > 1 || isViewportZoomed())) return;
             if (playbackInputs.includes(e.target)) return;
-            if (elems.help.dialogDiv.contains(e.target) || elems.edit.normalizeDialog.open || common.isShownElem(elems.console.widget)) {
+            if (
+              elems.help.dialogDiv.contains(e.target) ||
+              elems.streaming.dialog.open ||
+              elems.edit.normalizeDialog.open ||
+              common.isShownElem(elems.console.widget)
+            ) {
               return;
             }
             // 通常倍率では盤面操作で画面がずれないようにします。
