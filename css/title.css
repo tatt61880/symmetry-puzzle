@@ -19,13 +19,13 @@
   & .logo-line-s,
   & .logo-point-s,
   & .logo-special-s,
-  & .user-block-title {
+  & .user-block-title:not(:empty) {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    & .user-block-title {
+    & .user-block-title:not(:empty) {
       cursor: default;
     }
   }

@@ -73,6 +73,55 @@ async function run() {
     return { off, switched, unchanged, retained, solved, reset, hidden: !overlay() && !count.textContent };
   }
 
+  if (location.search === '?title-characters') {
+    press('Home');
+    const strip = doc.querySelector('.user-block-title');
+    const cells = () => strip.querySelectorAll('.group-elem');
+    const empty = cells().length === 0;
+    const mode = app.Level.CHECK_MODE.POINT;
+    const { levelsList } = app.common.getLevelLists(mode);
+    const steps = {};
+    const counts = [];
+    const random = game.Math.random;
+    try {
+      game.Math.random = () => 0; // 押せる最長のブロックを選びます。
+      for (let i = 1; i <= 50; i++) {
+        const level = levelsList[i];
+        steps[app.Level.getUrlQuery(level, mode)] = level.r;
+        if (i !== 1 && i % 10 !== 9 && i % 10 !== 0) continue;
+        await app.savedata.restoreBackupData({ steps, shapes: {} });
+        app.savedata.onchange();
+        press('z');
+        press('Home');
+        counts.push(cells().length);
+      }
+      const left = strip.getBoundingClientRect().left;
+      const outside = [...cells()].every((cell) => cell.getBoundingClientRect().right <= left);
+
+      // 点対称50面と線点対称1面。重み10対5の各区間の中央を引いて青キャラの形を比べます。
+      const characterShape = () => strip.querySelector('.player-eye').closest('.group-elem').querySelector('path').getAttribute('d');
+      const pointShape = characterShape();
+      const special = app.Level.CHECK_MODE.SPECIAL;
+      const first = app.common.getLevelLists(special).levelsList[1];
+      steps[app.Level.getUrlQuery(first, special)] = first.r;
+      await app.savedata.restoreBackupData({ steps, shapes: {} });
+      app.savedata.onchange();
+      let pointCount = 0;
+      for (let i = 0; i < 15; i++) {
+        game.Math.random = () => (i + 0.5) / 15;
+        press('z');
+        press('Home');
+        if (characterShape() === pointShape) pointCount++;
+      }
+
+      await app.savedata.restoreBackupData({ steps: {}, shapes: {} });
+      app.savedata.onchange();
+      return { empty, counts, outside, pointCount, cleared: cells().length === 0 };
+    } finally {
+      game.Math.random = random;
+    }
+  }
+
   if (location.search === '?sequence') {
     press('Home');
     const seqTitle = () =>

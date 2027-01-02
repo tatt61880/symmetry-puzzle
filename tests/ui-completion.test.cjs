@@ -97,6 +97,13 @@ async function runInChrome(t, scenario, level = { id: 1 }) {
 }
 
 describe('UI', () => {
+  test('クリア数に応じてタイトルの青キャラの出現率とブロックの最大長が変わり、左端の外から入ること', async (t) => {
+    const { empty, counts, outside, pointCount, cleared } = await runInChrome(t, 'title-characters', { mode: 'point', id: 1 });
+    assert.ok(empty && outside && cleared);
+    assert.deepEqual(counts, [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
+    assert.equal(pointCount, 10);
+  });
+
   test('ヘルプの言語に合わせて動画・配信の案内を表示し、閉じると同じタブに戻ること', async (t) => {
     const { result, creditsOpened, returnedToHelp } = await runInChrome(t, 'streaming');
     const [ja, en] = result;

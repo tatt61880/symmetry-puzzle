@@ -38,6 +38,7 @@
   };
 
   let seqModeUnlocked = false;
+  let updateTitleCharacters;
   let autoPaused = true;
   let urlReplay = null;
   let sourceLevelObj; // URL の鏡映・回転を適用する前の初期盤面。
@@ -1357,40 +1358,66 @@
     );
   }
 
-  function initBlock() {
-    for (const elem of document.getElementsByClassName('user-block-title')) {
-      let timer;
-      function start(first = true) {
-        clearInterval(timer);
-        timer = initTitleCharacter(elem, first, () => start(false));
-      }
-      reducedMotion.addEventListener('change', () => start());
-      start();
+  function initTitleCharacters() {
+    const elem = elems.category.title.querySelector('.user-block-title');
+    let characters = [];
+    let currentMode;
+    let blockCount = 0;
+    let timer;
+
+    function chooseBlockCount(stars) {
+      // 星の数が押せる最大マス数。星5個なら0～5マスの重みは順に32, 16, 8, 4, 2, 1。
+      const tickets = 2 ** (stars + 1) - 1;
+      const draw = 1 + Math.floor(Math.random() * tickets);
+      return stars - Math.floor(Math.log2(draw));
     }
+
+    function start(first = true) {
+      clearInterval(timer);
+      elem.onpointerup = null;
+      elem.replaceChildren();
+      if (characters.length === 0) {
+        currentMode = null;
+        return;
+      }
+      const draw = Math.random() * characters.at(-1).cumulativeWeight;
+      const { checkMode, stars } = characters.find(({ cumulativeWeight }) => draw < cumulativeWeight);
+      currentMode = checkMode;
+      blockCount = first || reducedMotion.matches ? 0 : chooseBlockCount(stars);
+      timer = initTitleCharacter(elem, checkMode, blockCount, () => start(false));
+    }
+
+    reducedMotion.addEventListener('change', () => start());
+    return (enteringTitle = false) => {
+      const first = characters.length === 0;
+      characters = [];
+      let cumulativeWeight = 0;
+      for (const checkMode of Object.values(app.Level.CHECK_MODE)) {
+        const { solved, stars } = app.dialog.achievements.getModeProgress(checkMode);
+        if (solved === 0) continue;
+        // 1面クリアで重み5、以降10面クリアごとに1ずつ増やします。
+        cumulativeWeight += 5 + stars;
+        characters.push({ checkMode, stars, cumulativeWeight });
+      }
+      // 別タブで記録が増えても、歩いているキャラはそのまま通過させます。
+      const canContinue = characters.some(({ checkMode, stars }) => checkMode === currentMode && blockCount <= stars);
+      if (enteringTitle || !canContinue) start(first);
+    };
   }
 
-  function initTitleCharacter(elem, firstFlag, restart) {
+  function initTitleCharacter(elem, checkMode, blockCount, restart) {
     const getRand = (min, max) => Math.floor(Math.random() * (max - min + 1) + min);
 
     const interval = MOVE_INTERVAL_MSEC * (1.5 + 0.4 * getRand(1, 5));
-    const checkMode = (() => {
-      switch (getRand(1, 3)) {
-        case 1:
-          return app.Level.CHECK_MODE.LINE;
-        case 2:
-          return app.Level.CHECK_MODE.POINT;
-        case 3:
-          return app.Level.CHECK_MODE.SPECIAL;
-      }
-    })();
 
-    const widthNum = 19;
-
+    // 表示領域は10マス。3マス以上押すときは左右の画面外を同じだけ延ばします。
+    const margin = 4.5 + Math.max(0, blockCount - 2);
+    const widthNum = 10 + 2 * margin;
     const level = new app.Level({
       levelObj: {
         w: widthNum,
         h: 1,
-        s: reducedMotion.matches ? '000000000s' : 's' + (firstFlag ? '' : '1'.repeat(getRand(0, 16) ** 2 / 100)),
+        s: reducedMotion.matches ? '000000000s' : 's' + '1'.repeat(blockCount),
       },
       checkMode,
     });
@@ -1400,11 +1427,8 @@
     const dy = 0;
 
     let blinkRequested = false;
-    if (reducedMotion.matches) {
-      elem.onpointerup = null;
-      drawCharacter(false);
-      return null;
-    }
+    drawCharacter(false);
+    if (reducedMotion.matches) return null;
     // pointerdown だと、スワイプ操作の無効化との相性が悪いので、 pointerup にします。
     elem.onpointerup = () => {
       blinkRequested = true;
@@ -1453,7 +1477,7 @@
       elem.setAttribute('width', blockSize * widthNum);
       elem.setAttribute('height', blockSize * 1.4);
       elem.appendChild(g);
-      g.setAttribute('transform', `translate(${-4.5 * blockSize},${blockSize * 0.3})`);
+      g.setAttribute('transform', `translate(${-margin * blockSize},${blockSize * 0.3})`);
     }
   }
 
@@ -1488,6 +1512,7 @@
   function refreshRecords() {
     if (common.checkMode === null) {
       updateTitleSeqModeButton();
+      updateTitleCharacters();
     } else if (!editMode) {
       refreshLevelRecords();
     }
@@ -1515,7 +1540,7 @@
     };
 
     initElems();
-    initBlock();
+    updateTitleCharacters = initTitleCharacters();
     updateEditMode(false);
 
     initViewport();
@@ -1567,6 +1592,7 @@
   }
 
   function gotoTitlePage() {
+    const enteringTitle = common.isHiddenElem(elems.category.title);
     releaseGameInput();
     stopReplay();
     levelRecordsRead = null;
@@ -1587,6 +1613,7 @@
 
     // ある程度クリアするまで連番モードを隠します。
     updateTitleSeqModeButton();
+    updateTitleCharacters(enteringTitle);
   }
 
   function onloadId(id_, idFlag = true, replayStr = null) {

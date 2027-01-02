@@ -14,6 +14,7 @@
     refresh,
     close,
     getCrownedModes,
+    getModeProgress,
   };
 
   const elems = app.elems;
@@ -75,7 +76,8 @@
       }
     }
     const total = lists.levelsList.length - 1;
-    return { solved, crowns, total, crowned: crowns === total };
+    const stars = Math.min(starsPerMode, Math.floor(solved / levelsPerStar));
+    return { solved, stars, crowns, total, crowned: crowns === total };
   }
 
   function getModes() {
@@ -115,7 +117,7 @@
       const starRow = document.createElement('span');
       starRow.className = 'achievement-star-row';
       const stars = document.createElement('span');
-      const starNum = Math.floor(num / levelsPerStar);
+      const starNum = progress.stars;
       const remainder = num % levelsPerStar;
       if (starNum >= starsPerMode) completedStarRows.push(stars);
       for (let i = 0; i < starsPerMode; i++) {
